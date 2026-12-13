@@ -13,6 +13,8 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Docker-образ: мінімальний сервер без node_modules (Vercel цю змінну не задає)
+  output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   async redirects() {
     // Кабінет переїхав з /profile (+ хеш-вкладки) у /dashboard
     return [

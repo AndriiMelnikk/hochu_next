@@ -4,7 +4,11 @@ import { cookies } from 'next/headers';
 import type { IAuthResponse } from '@/entities/auth';
 import { authResponseSchema } from '@/entities/auth/schemas/authSchema';
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://hochu-nest.vercel.app';
+// Лише сервер: API_INTERNAL_URL — прямий доступ до бекенду всередині VPS
+const apiBaseUrl =
+  process.env.API_INTERNAL_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  'https://hochu-nest.vercel.app';
 
 async function exchangeGoogleToken(idToken: string): Promise<IAuthResponse> {
   const cookieStore = await cookies();

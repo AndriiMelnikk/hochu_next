@@ -1,4 +1,14 @@
-export const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://shukayu-nest.vercel.app';
+const publicApiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://shukayu-nest.vercel.app';
+
+/**
+ * Адреса бекенду. У браузері — публічна (NEXT_PUBLIC_API_BASE_URL).
+ * На сервері (SSR, route handlers), якщо задано API_INTERNAL_URL, запити йдуть
+ * напряму до контейнера бекенду на тому ж VPS, без виходу в інтернет.
+ */
+export const apiBaseUrl =
+  typeof window === 'undefined' && process.env.API_INTERNAL_URL
+    ? process.env.API_INTERNAL_URL.replace(/\/+$/, '')
+    : publicApiBaseUrl;
 
 /** Канонічний публічний домен сайту (для canonical, hreflang, sitemap, OG) */
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://shukayu.com.ua';
