@@ -1,4 +1,4 @@
-const publicApiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://shukayu-nest.vercel.app';
+const publicApiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://shukayu.com.ua/backend';
 
 /**
  * Адреса бекенду. У браузері — публічна (NEXT_PUBLIC_API_BASE_URL).

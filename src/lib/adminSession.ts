@@ -13,7 +13,7 @@ export const adminApiBaseUrl = () =>
     process.env.ADMIN_API_URL ||
     process.env.API_INTERNAL_URL ||
     process.env.NEXT_PUBLIC_API_BASE_URL ||
-    'https://shukayu-nest.vercel.app'
+    'https://shukayu.com.ua/backend'
   ).replace(/\/+$/, '');
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 8; // 8 годин
 

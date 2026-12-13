@@ -3,7 +3,8 @@ name: Deploy web to VPS
 # Збирає Docker-образ фронтенду, пушить у GHCR і оновлює контейнер на VPS.
 # Потрібні secrets: VPS_HOST, VPS_SSH_KEY, VPS_KNOWN_HOSTS
 # Потрібні variables (Settings → Secrets and variables → Actions → Variables):
-#   NEXT_PUBLIC_API_BASE_URL, NEXT_PUBLIC_SITE_URL, (опц.) NEXT_PUBLIC_GTM_ID,
+#   (усі опційні; за замовчуванням API = https://shukayu.com.ua/backend)
+#   NEXT_PUBLIC_API_BASE_URL, NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_GTM_ID,
 #   NEXT_PUBLIC_LOGO_URL, NEXT_PUBLIC_SOCIAL_PROFILES, NEXT_PUBLIC_UI_KIT
 
 on:
@@ -58,8 +59,8 @@ jobs:
             APP_VERSION=${{ steps.meta.outputs.version }}
             APP_COMMIT=${{ github.sha }}
             APP_BUILT_AT=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
-            NEXT_PUBLIC_API_BASE_URL=${{ vars.NEXT_PUBLIC_API_BASE_URL }}
-            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
+            NEXT_PUBLIC_API_BASE_URL=${{ vars.NEXT_PUBLIC_API_BASE_URL || 'https://shukayu.com.ua/backend' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://shukayu.com.ua' }}
             NEXT_PUBLIC_GTM_ID=${{ vars.NEXT_PUBLIC_GTM_ID }}
             NEXT_PUBLIC_LOGO_URL=${{ vars.NEXT_PUBLIC_LOGO_URL }}
             NEXT_PUBLIC_SOCIAL_PROFILES=${{ vars.NEXT_PUBLIC_SOCIAL_PROFILES }}

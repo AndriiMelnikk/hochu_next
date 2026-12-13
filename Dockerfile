@@ -12,8 +12,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # NEXT_PUBLIC_* вшиваються в бандл під час збірки — передаються як build-args
-ARG NEXT_PUBLIC_API_BASE_URL
-ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_API_BASE_URL=https://shukayu.com.ua/backend
+ARG NEXT_PUBLIC_SITE_URL=https://shukayu.com.ua
 ARG NEXT_PUBLIC_GTM_ID
 ARG NEXT_PUBLIC_LOGO_URL
 ARG NEXT_PUBLIC_SOCIAL_PROFILES
