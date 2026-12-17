@@ -8,7 +8,6 @@ import { getDefaultMetadata } from '@/locales/route-metadata';
 import { messages as enMessages } from '@/locales/en/create';
 import { messages as ukMessages } from '@/locales/uk/create';
 import { AppFrame, SiteHeader, SiteFooter } from '@/ui-v2';
-import { Analytics } from '@vercel/analytics/next';
 import { GoogleTagManager } from '@next/third-parties/google';
 import { JsonLd } from '@/shared/seo/JsonLd';
 import { getOrganizationJsonLd, getWebSiteJsonLd } from '@/shared/seo/schemas';
@@ -78,7 +77,6 @@ export default async function RootLayout({ children, params }: Props) {
             {children}
           </AppFrame>
         </Providers>
-        <Analytics />
       </body>
     </html>
   );
