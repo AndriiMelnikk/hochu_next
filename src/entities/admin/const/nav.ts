@@ -29,7 +29,6 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     labelKey: 'admin.nav.traffic',
     permission: 'analytics.traffic',
     group: 'analytics',
-    mock: true,
   },
   {
     id: 'requests',
@@ -63,14 +62,6 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     mock: true,
   },
   {
-    id: 'subscriptions',
-    href: '/admin/moderation/subscriptions',
-    labelKey: 'admin.nav.subscriptions',
-    permission: 'notifications.subscriptions',
-    group: 'moderation',
-    mock: 'auto',
-  },
-  {
     id: 'blog',
     href: '/admin/content/blog',
     labelKey: 'admin.nav.blog',
@@ -99,6 +90,13 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     href: '/admin/staff',
     labelKey: 'admin.nav.staff',
     permission: 'staff.manage',
+    group: 'staff',
+  },
+  {
+    id: 'roles',
+    href: '/admin/roles',
+    labelKey: 'admin.nav.roles',
+    permission: 'roles.manage',
     group: 'staff',
   },
 ];

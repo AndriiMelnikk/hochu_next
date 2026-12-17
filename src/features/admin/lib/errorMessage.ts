@@ -7,6 +7,10 @@ const BY_CODE: Record<string, string> = {
   cannot_modify_self: 'admin.error.selfModify',
   last_admin: 'admin.error.lastAdmin',
   wrong_password: 'admin.error.wrongPassword',
+  role_not_found: 'admin.error.roleNotFound',
+  role_key_taken: 'admin.error.roleKeyTaken',
+  role_in_use: 'admin.error.roleInUse',
+  system_role: 'admin.error.systemRole',
 };
 
 /** Людське повідомлення про помилку адмін-API (без технічних деталей бекенду). */

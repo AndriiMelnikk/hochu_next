@@ -19,7 +19,7 @@ import {
   ADMIN_NAV_ITEMS,
   hasPermission,
   useAdminPreviewStore,
-  useAdminRole,
+  useAdminPermissions,
   type IAdminNavItem,
 } from '@/entities/admin';
 import { MockTag, RolePreviewSelect } from '@/features/admin';
@@ -52,7 +52,7 @@ export function AdminRail() {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const currentPath = stripLocale(usePathname());
-  const previewRole = useAdminRole();
+  const permissions = useAdminPermissions();
   const router = useLocalizedRouter();
   const queryClient = useQueryClient();
 
@@ -66,11 +66,11 @@ export function AdminRail() {
   };
 
   const groups = useMemo(() => {
-    const allowed = ADMIN_NAV_ITEMS.filter((item) => hasPermission(previewRole, item.permission));
+    const allowed = ADMIN_NAV_ITEMS.filter((item) => hasPermission(permissions, item.permission));
     const map = new Map<IAdminNavItem['group'], IAdminNavItem[]>();
     for (const item of allowed) map.set(item.group, [...(map.get(item.group) ?? []), item]);
     return Array.from(map.entries());
-  }, [previewRole]);
+  }, [permissions]);
 
   const isItemActive = (item: IAdminNavItem) =>
     currentPath === item.href ||

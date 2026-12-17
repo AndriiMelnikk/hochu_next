@@ -4,7 +4,14 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, Shield } from 'lucide-react';
 import { useLingui } from '@lingui/react';
-import { ADMIN_NAV_ITEMS, hasPermission, useAdminMe, useAdminRole } from '@/entities/admin';
+import {
+  ADMIN_NAV_ITEMS,
+  hasPermission,
+  useAdminMe,
+  useAdminPermissions,
+  useAdminRole,
+  useRoleName,
+} from '@/entities/admin';
 import { ChangePasswordModal, MockZone, RolePreviewSelect } from '@/features/admin';
 import { AdminNav } from '@/widgets/admin/AdminNav';
 import { AdminRail } from '@/widgets/admin/AdminRail';
@@ -36,14 +43,16 @@ export function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const locale = useCurrentLocale();
+  const permissions = useAdminPermissions();
   const previewRole = useAdminRole();
+  const roleName = useRoleName();
   const isLoginPage = stripLocale(pathname) === '/admin/login';
   const { data: me, isLoading: meLoading } = useAdminMe({ enabled: !isLoginPage });
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const allowedItems = useMemo(
-    () => ADMIN_NAV_ITEMS.filter((item) => hasPermission(previewRole, item.permission)),
-    [previewRole],
+    () => ADMIN_NAV_ITEMS.filter((item) => hasPermission(permissions, item.permission)),
+    [permissions],
   );
 
   useEffect(() => {
@@ -62,18 +71,18 @@ export function AdminShell({ children }: AdminShellProps) {
       .sort((a, b) => b.href.length - a.href.length)
       .find((item) => currentPath === item.href || currentPath.startsWith(`${item.href}/`));
 
-    if (required && !hasPermission(previewRole, required.permission)) {
+    if (required && !hasPermission(permissions, required.permission)) {
       const first = allowedItems[0];
       if (first) {
         router.replace(localizeHref(locale, first.href));
       }
     }
-  }, [allowedItems, locale, me, pathname, previewRole, router]);
+  }, [allowedItems, locale, me, pathname, permissions, router]);
 
   const roleBadge = (
     <Badge tone="danger">
       <Shield className="mr-1.5 size-4" />
-      {t(`admin.roles.${previewRole}`)}
+      {roleName(previewRole)}
     </Badge>
   );
 

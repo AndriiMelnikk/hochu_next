@@ -1,10 +1,15 @@
-import { ROLE_PERMISSIONS } from '../const/permissions';
-import type { StaffPermission, StaffRole } from '../types/admin';
+import type { StaffPermission } from '../types/admin';
 
-export function hasPermission(role: StaffRole, permission: StaffPermission): boolean {
-  return ROLE_PERMISSIONS[role].includes(permission);
+export function hasPermission(
+  permissions: readonly StaffPermission[] | undefined,
+  permission: StaffPermission,
+): boolean {
+  return permissions?.includes(permission) ?? false;
 }
 
-export function hasAnyPermission(role: StaffRole, permissions: StaffPermission[]): boolean {
-  return permissions.some((permission) => hasPermission(role, permission));
+export function hasAnyPermission(
+  permissions: readonly StaffPermission[] | undefined,
+  required: StaffPermission[],
+): boolean {
+  return required.some((permission) => hasPermission(permissions, permission));
 }

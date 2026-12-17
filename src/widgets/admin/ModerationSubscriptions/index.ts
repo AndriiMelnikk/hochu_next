@@ -1,1 +1,0 @@
-export { ModerationSubscriptions } from './ModerationSubscriptions';

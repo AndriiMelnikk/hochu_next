@@ -1,17 +1,18 @@
-export type StaffRole = 'admin' | 'moderator' | 'editor' | 'analyst';
+/** Ключ ролі з бекенду (`admin` — системна роль з усіма правами). */
+export type StaffRole = string;
 
 export type StaffPermission =
   | 'moderation.requests'
   | 'moderation.proposals'
   | 'moderation.reports'
   | 'users.block'
-  | 'notifications.subscriptions'
   | 'content.blog'
   | 'content.pricing'
   | 'content.pages'
   | 'analytics.view'
   | 'analytics.traffic'
-  | 'staff.manage';
+  | 'staff.manage'
+  | 'roles.manage';
 
 export type AnalyticsRange = '7d' | '30d' | '90d';
 
@@ -199,6 +200,7 @@ export interface IAdminMe {
   login: string;
   name: string;
   role: StaffRole;
+  roleName: string;
   permissions: StaffPermission[];
 }
 
@@ -209,18 +211,28 @@ export interface AdminStaffInput {
   role: StaffRole;
 }
 
-export interface IAdminRequestSubscription {
+/** Роль персоналу (відповідь `GET /admin/roles`). */
+export interface IAdminRole {
   id: string;
-  sellerProfileId: string;
-  sellerName: string;
-  accountId: string;
-  accountEmail: string;
-  categories: string[];
-  location: string | null;
-  budgetMin: number | null;
-  budgetMax: number | null;
-  enabled: boolean;
-  channels: string[];
-  telegramLinked: boolean;
+  key: StaffRole;
+  name: string;
+  description: string;
+  permissions: StaffPermission[];
+  isSystem: boolean;
+  staffCount: number;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface IAdminRolesResult {
+  count: number;
+  results: IAdminRole[];
+  permissions: StaffPermission[];
+}
+
+export interface AdminRoleInput {
+  key: string;
+  name: string;
+  description?: string;
+  permissions: StaffPermission[];
 }

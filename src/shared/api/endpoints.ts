@@ -77,8 +77,4 @@ export const ENDPOINTS = {
     LINK_TOKEN: '/api/users/me/telegram/link-token',
     UNLINK: '/api/users/me/telegram',
   },
-  ADMIN: {
-    REQUEST_SUBSCRIPTIONS: '/api/admin/request-subscriptions',
-    TELEGRAM_UNLINK: (accountId: string) => `/api/admin/users/${accountId}/telegram`,
-  },
 } as const;

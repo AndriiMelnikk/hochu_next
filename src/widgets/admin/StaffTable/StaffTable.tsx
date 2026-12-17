@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { KeyRound, UserPlus } from 'lucide-react';
+import { KeyRound, Pencil, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
 import {
-  STAFF_ROLES,
   useAdminMe,
+  useAdminRoles,
   useAdminStaff,
   useStaffMutations,
   type IAdminStaffMember,
@@ -33,13 +33,16 @@ import {
 } from '@/ui-v2';
 import { formatDateTime } from '@/widgets/admin/ModerationRequests/formatDateTime';
 import { CreateStaffModal } from './CreateStaffModal';
+import { EditStaffNameModal } from './EditStaffNameModal';
 
 export function StaffTable() {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const { data: me } = useAdminMe();
   const { data, isLoading, isError, refetch } = useAdminStaff();
+  const { data: roles } = useAdminRoles();
   const { update, resetPassword } = useStaffMutations();
+  const [renaming, setRenaming] = useState<IAdminStaffMember | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [resetFor, setResetFor] = useState<IAdminStaffMember | null>(null);
 
@@ -118,11 +121,14 @@ export function StaffTable() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {STAFF_ROLES.map((role) => (
-                          <SelectItem key={role} value={role}>
-                            {t(`admin.roles.${role}`)}
+                        {(roles?.results ?? []).map((role) => (
+                          <SelectItem key={role.key} value={role.key}>
+                            {role.name}
                           </SelectItem>
                         ))}
+                        {roles && !roles.results.some((r) => r.key === member.role) && (
+                          <SelectItem value={member.role}>{member.role}</SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                   </TableCell>
@@ -140,14 +146,24 @@ export function StaffTable() {
                       : t('admin.staff.never')}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="ghost"
-                      shape="circle"
-                      aria-label={t('admin.staff.resetPassword')}
-                      onClick={() => setResetFor(member)}
-                    >
-                      <KeyRound className="h-4 w-4" />
-                    </Button>
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        shape="circle"
+                        aria-label={t('admin.staff.editName')}
+                        onClick={() => setRenaming(member)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        shape="circle"
+                        aria-label={t('admin.staff.resetPassword')}
+                        onClick={() => setResetFor(member)}
+                      >
+                        <KeyRound className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               );
@@ -157,6 +173,9 @@ export function StaffTable() {
       )}
 
       <CreateStaffModal open={createOpen} onOpenChange={setCreateOpen} />
+      {renaming && (
+        <EditStaffNameModal key={renaming.id} member={renaming} onClose={() => setRenaming(null)} />
+      )}
       <PasswordFormModal
         open={Boolean(resetFor)}
         onOpenChange={(open) => !open && setResetFor(null)}

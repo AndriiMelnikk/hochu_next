@@ -7,7 +7,7 @@ import {
   ADMIN_NAV_GROUP_KEYS,
   ADMIN_NAV_ITEMS,
   hasPermission,
-  useAdminRole,
+  useAdminPermissions,
   type IAdminNavItem,
 } from '@/entities/admin';
 import { MockTag } from '@/features/admin';
@@ -28,10 +28,10 @@ export function AdminNav({ onNavigate, className }: AdminNavProps) {
   const t = (id: string) => i18n._(id);
   const pathname = usePathname();
   const currentPath = stripLocale(pathname);
-  const previewRole = useAdminRole();
+  const permissions = useAdminPermissions();
 
   const groups = useMemo(() => {
-    const allowed = ADMIN_NAV_ITEMS.filter((item) => hasPermission(previewRole, item.permission));
+    const allowed = ADMIN_NAV_ITEMS.filter((item) => hasPermission(permissions, item.permission));
     const map = new Map<IAdminNavItem['group'], IAdminNavItem[]>();
     for (const item of allowed) {
       const list = map.get(item.group) ?? [];
@@ -39,7 +39,7 @@ export function AdminNav({ onNavigate, className }: AdminNavProps) {
       map.set(item.group, list);
     }
     return Array.from(map.entries());
-  }, [previewRole]);
+  }, [permissions]);
 
   if (groups.length === 0) {
     return <p className="px-3 py-4 text-sm text-v2-muted">{t('admin.nav.empty')}</p>;

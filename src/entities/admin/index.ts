@@ -1,5 +1,8 @@
 export type {
   StaffRole,
+  IAdminRole,
+  IAdminRolesResult,
+  AdminRoleInput,
   StaffPermission,
   AnalyticsRange,
   IAdminKpi,
@@ -30,10 +33,10 @@ export type {
   IAdminStaffMember,
   IAdminMe,
   AdminStaffInput,
-  IAdminRequestSubscription,
 } from './types/admin';
 
-export { ALL_STAFF_PERMISSIONS, STAFF_ROLES, ROLE_PERMISSIONS } from './const/permissions';
+export { ALL_STAFF_PERMISSIONS, PERMISSION_GROUPS, SYSTEM_ADMIN_ROLE } from './const/permissions';
+export { adminRolesService } from './services/adminRolesService';
 export { ADMIN_NAV_ITEMS, ADMIN_NAV_GROUP_KEYS, type IAdminNavItem } from './const/nav';
 export { hasPermission, hasAnyPermission } from './lib/can';
 export { useAdminPreviewStore } from './store/adminPreviewStore';
@@ -49,6 +52,10 @@ export {
   ADMIN_ME_KEY,
   useAdminMe,
   useAdminRole,
+  useAdminRoles,
+  useAdminPermissions,
+  useRoleMutations,
+  useRoleName,
   useCanDo,
   useAdminStaff,
   useStaffMutations,
@@ -60,11 +67,6 @@ export {
   useBulkModerate,
 } from './hooks/useModeration';
 export {
-  adminNotificationService,
-  type IGetAdminRequestSubscriptionsParams,
-  type IAdminRequestSubscriptionsResult,
-} from './services/adminNotificationService';
-export {
   adminMockData,
   productAnalytics,
   moderationProposals,
@@ -73,7 +75,6 @@ export {
   adminBlogPosts,
   adminPricingPlans,
   adminInfoPages,
-  adminRequestSubscriptions,
 } from './mocks/adminMockData';
 export { adminTrafficService } from './services/adminTrafficService';
 export { useTrafficAnalytics } from './hooks/useTrafficAnalytics';

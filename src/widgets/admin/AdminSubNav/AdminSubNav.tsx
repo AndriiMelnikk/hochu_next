@@ -7,7 +7,7 @@ import {
   ADMIN_NAV_GROUP_KEYS,
   ADMIN_NAV_ITEMS,
   hasPermission,
-  useAdminRole,
+  useAdminPermissions,
 } from '@/entities/admin';
 import { MockTag } from '@/features/admin';
 import Link from '@shared/ui/link';
@@ -20,10 +20,10 @@ export function AdminSubNav() {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const currentPath = stripLocale(usePathname());
-  const previewRole = useAdminRole();
+  const permissions = useAdminPermissions();
 
   const { group, items } = useMemo(() => {
-    const allowed = ADMIN_NAV_ITEMS.filter((i) => hasPermission(previewRole, i.permission));
+    const allowed = ADMIN_NAV_ITEMS.filter((i) => hasPermission(permissions, i.permission));
     const current = [...ADMIN_NAV_ITEMS]
       .sort((a, b) => b.href.length - a.href.length)
       .find((i) => currentPath === i.href || currentPath.startsWith(`${i.href}/`));
@@ -31,7 +31,7 @@ export function AdminSubNav() {
       group: current?.group,
       items: current ? allowed.filter((i) => i.group === current.group) : [],
     };
-  }, [currentPath, previewRole]);
+  }, [currentPath, permissions]);
 
   if (!group || items.length < 2) return null;
 

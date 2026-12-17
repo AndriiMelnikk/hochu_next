@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
-import { STAFF_ROLES, useStaffMutations, type StaffRole } from '@/entities/admin';
+import { useAdminRoles, useStaffMutations, type StaffRole } from '@/entities/admin';
 import { PASSWORD_MIN, getAdminErrorMessage } from '@/features/admin';
 import {
   Button,
@@ -34,6 +34,7 @@ export function CreateStaffModal({
   const { i18n } = useLingui();
   const t = (id: string, v?: Record<string, string | number>) => i18n._(id, v);
   const { create } = useStaffMutations();
+  const { data: roles } = useAdminRoles();
   const [login, setLogin] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -105,9 +106,9 @@ export function CreateStaffModal({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {STAFF_ROLES.map((r) => (
-                    <SelectItem key={r} value={r}>
-                      {t(`admin.roles.${r}`)}
+                  {(roles?.results ?? []).map((r) => (
+                    <SelectItem key={r.key} value={r.key}>
+                      {r.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
