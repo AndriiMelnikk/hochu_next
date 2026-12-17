@@ -114,33 +114,129 @@ export interface IBulkModerationResult {
   failed: { id: string; error: string }[];
 }
 
-export interface IModerationProposal {
-  id: string;
-  requestId: string;
-  author: string;
-  price: string;
-  date: string;
-  status: 'pending' | 'approved' | 'rejected';
+export interface IPagedList<T, C> {
+  count: number;
+  page: number;
+  pageSize: number;
+  counts: C;
+  results: T[];
 }
 
-export interface IModerationReport {
-  id: string;
-  targetType: 'user' | 'request' | 'proposal';
-  targetLabel: string;
-  reporter: string;
-  reason: string;
-  date: string;
-  status: 'open' | 'resolved';
+export type ProposalVisibilityFilter = 'visible' | 'hidden' | 'all';
+
+export interface IProposalModerationLogEntry {
+  action: 'hidden' | 'restored';
+  reason?: string;
+  by: string;
+  at: string;
 }
 
-export interface IModerationUser {
+/** Пропозиція продавця (відповідь `GET /admin/proposals`). */
+export interface IAdminProposal {
   id: string;
+  title: string;
+  price: number;
+  status: 'pending' | 'accepted' | 'rejected' | 'completed' | 'withdrawn';
+  hidden: boolean;
+  moderationReason: string | null;
+  moderatedBy: string | null;
+  moderatedAt: string | null;
+  createdAt: string;
+  reportsCount: number;
+  seller: {
+    profileId: string;
+    accountId: string | null;
+    name: string;
+    email: string | null;
+  } | null;
+  request: { id: string; title: string } | null;
+  /** Є лише у відповіді `GET /admin/proposals/:id`. */
+  description?: string;
+  estimatedTime?: number;
+  warranty?: number | null;
+  itemCondition?: string | null;
+  images?: string[];
+  moderationLog?: IProposalModerationLogEntry[];
+}
+
+export type IAdminProposalList = IPagedList<IAdminProposal, { visible: number; hidden: number }>;
+
+export type UserFilter = 'all' | 'reported' | 'blocked';
+export type BlockDuration = '24h' | '7d' | '30d' | 'permanent';
+
+export interface IAdminUserProfile {
+  id: string;
+  type: 'buyer' | 'seller';
   name: string;
-  email: string;
-  reason: string;
-  reports: number;
-  status: 'active' | 'blocked';
+  avatar: string | null;
+  rating: number;
+  completedDeals: number;
+  blocked: boolean;
+  blockedUntil: string | null;
+  blockReason: string | null;
+  blockedAt: string | null;
+  blockedBy: string | null;
 }
+
+/** Акаунт користувача сайту (відповідь `GET /admin/users`). */
+export interface IAdminUser {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+  status: 'active' | 'blocked';
+  blockedUntil: string | null;
+  blockReason: string | null;
+  reports: number;
+  profiles: IAdminUserProfile[];
+}
+
+export interface IAdminUserDetail extends IAdminUser {
+  stats: { requests: number; proposals: number };
+  recentRequests: { id: string; title: string; status: string; createdAt: string }[];
+  recentProposals: {
+    id: string;
+    title: string;
+    price: number;
+    status: string;
+    hidden: boolean;
+    requestId: string;
+    createdAt: string;
+  }[];
+}
+
+export type IAdminUserList = IPagedList<IAdminUser, { reported: number; blocked: number }>;
+
+export type ReportStatusFilter = 'pending' | 'resolved' | 'rejected' | 'all';
+export type ReportTargetType = 'request' | 'proposal' | 'user' | 'discussion';
+
+/** Скарга (відповідь `GET /admin/reports`). */
+export interface IAdminReport {
+  id: string;
+  reason: string;
+  details: string | null;
+  status: 'pending' | 'resolved' | 'rejected';
+  createdAt: string;
+  resolvedBy: string | null;
+  resolvedAt: string | null;
+  resolutionNote: string | null;
+  reporter: { accountId: string; email: string | null };
+  target: {
+    type: ReportTargetType;
+    id: string;
+    title: string;
+    status: string | null;
+    hidden: boolean;
+    requestId: string | null;
+    owner: { accountId: string; name: string; email: string | null } | null;
+    exists: boolean;
+  };
+}
+
+export type IAdminReportList = IPagedList<
+  IAdminReport,
+  { pending: number; resolved: number; rejected: number }
+>;
 
 export type IAdminBlogPost = IAdminContentItem;
 

@@ -18,6 +18,7 @@ import {
   ModalHeader,
   ModalTitle,
 } from '@/ui-v2';
+import Link from '@shared/ui/link';
 import { RequestStatusBadge } from './RequestStatusBadge';
 import { formatDateTime } from './formatDateTime';
 
@@ -48,7 +49,12 @@ function Body({ request }: { request: IModerationRequest }) {
             <>
               {request.buyer.name}
               {request.buyer.email && (
-                <span className="block text-sm text-v2-muted">{request.buyer.email}</span>
+                <Link
+                  href={`/admin/moderation/users?q=${encodeURIComponent(request.buyer.email)}`}
+                  className="block text-sm text-v2-link hover:underline"
+                >
+                  {request.buyer.email}
+                </Link>
               )}
             </>
           ) : (
@@ -56,6 +62,18 @@ function Body({ request }: { request: IModerationRequest }) {
           )}
         </Field>
         <Field label={t('admin.requests.detail.category')}>{request.category?.title || '—'}</Field>
+        {request.status === 'active' && (
+          <Field label={t('admin.requests.detail.publicPage')}>
+            <Link
+              href={`/request/${request.id}`}
+              target="_blank"
+              rel="noopener"
+              className="text-v2-link hover:underline"
+            >
+              {t('admin.requests.detail.openOnSite')}
+            </Link>
+          </Field>
+        )}
         <Field label={t('admin.requests.detail.budget')}>{formatBudget(request, t, locale)}</Field>
         <Field label={t('admin.requests.detail.location')}>{request.location || '—'}</Field>
         <Field label={t('admin.requests.table.date')}>

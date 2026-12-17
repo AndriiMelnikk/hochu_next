@@ -19,9 +19,21 @@ export type {
   IBulkModerationResult,
   ModerationStatus,
   ModerationFilter,
-  IModerationProposal,
-  IModerationReport,
-  IModerationUser,
+  IPagedList,
+  ProposalVisibilityFilter,
+  IProposalModerationLogEntry,
+  IAdminProposal,
+  IAdminProposalList,
+  UserFilter,
+  BlockDuration,
+  IAdminUserProfile,
+  IAdminUser,
+  IAdminUserDetail,
+  IAdminUserList,
+  ReportStatusFilter,
+  ReportTargetType,
+  IAdminReport,
+  IAdminReportList,
   IAdminBlogPost,
   IAdminPricingPlan,
   IAdminInfoPage,
@@ -69,12 +81,24 @@ export {
 export {
   adminMockData,
   productAnalytics,
-  moderationProposals,
-  moderationReports,
-  moderationUsers,
   adminBlogPosts,
   adminPricingPlans,
   adminInfoPages,
 } from './mocks/adminMockData';
 export { adminTrafficService } from './services/adminTrafficService';
 export { useTrafficAnalytics } from './hooks/useTrafficAnalytics';
+export {
+  adminProposalsService,
+  adminUsersService,
+  adminReportsService,
+} from './services/adminContentModerationService';
+export {
+  useAdminProposals,
+  useAdminProposal,
+  useProposalModeration,
+  useAdminUsers,
+  useAdminUser,
+  useUserBlocking,
+  useAdminReports,
+  useReportResolution,
+} from './hooks/useContentModeration';

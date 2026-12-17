@@ -2,9 +2,6 @@ import type {
   IAdminBlogPost,
   IAdminInfoPage,
   IAdminPricingPlan,
-  IModerationProposal,
-  IModerationReport,
-  IModerationUser,
   IProductAnalytics,
 } from '../types/admin';
 
@@ -45,65 +42,6 @@ export const productAnalytics: IProductAnalytics = {
     { name: 'Other', value: 26 },
   ],
 };
-
-export const moderationProposals: IModerationProposal[] = [
-  {
-    id: '1',
-    requestId: '1',
-    author: 'Олексій Шевченко',
-    price: '5000',
-    date: '2024-03-15 15:45',
-    status: 'pending',
-  },
-  {
-    id: '2',
-    requestId: '2',
-    author: 'Дмитро Іваненко',
-    price: '3200',
-    date: '2024-03-15 12:10',
-    status: 'pending',
-  },
-];
-
-export const moderationReports: IModerationReport[] = [
-  {
-    id: '1',
-    targetType: 'user',
-    targetLabel: 'Сергій Бондаренко',
-    reporter: 'Анна Литвин',
-    reason: 'Порушення правил спілкування',
-    date: '2024-03-15 11:20',
-    status: 'open',
-  },
-  {
-    id: '2',
-    targetType: 'request',
-    targetLabel: '#42 — Копіювання чужого ТЗ',
-    reporter: 'Ігор Савченко',
-    reason: 'Підозра на шахрайство',
-    date: '2024-03-14 09:40',
-    status: 'open',
-  },
-];
-
-export const moderationUsers: IModerationUser[] = [
-  {
-    id: '1',
-    name: 'Сергій Бондаренко',
-    email: 'sergiy@example.com',
-    reason: 'Порушення правил спілкування',
-    reports: 3,
-    status: 'active',
-  },
-  {
-    id: '2',
-    name: 'Василь Кравчук',
-    email: 'vasyl@example.com',
-    reason: 'Спам у пропозиціях',
-    reports: 5,
-    status: 'blocked',
-  },
-];
 
 export const adminBlogPosts: IAdminBlogPost[] = [
   {
@@ -197,9 +135,6 @@ export const adminInfoPages: IAdminInfoPage[] = [
 
 export const adminMockData = {
   productAnalytics,
-  moderationProposals,
-  moderationReports,
-  moderationUsers,
   adminBlogPosts,
   adminPricingPlans,
   adminInfoPages,

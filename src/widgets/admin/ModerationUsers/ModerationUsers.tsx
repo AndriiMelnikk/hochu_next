@@ -1,48 +1,53 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { Eye } from 'lucide-react';
 import { useLingui } from '@lingui/react';
-import { useClientPagination } from '@/shared/hooks/useClientPagination';
-import { moderationUsers, type IModerationUser } from '@/entities/admin';
+import { useAdminUsers, type UserFilter } from '@/entities/admin';
 import { BlockUserActions, PermissionGate } from '@/features/admin';
 import {
-  Pagination,
   Badge,
+  Button,
   Heading,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  Tabs,
+  TabsList,
+  TabsTrigger,
 } from '@/ui-v2';
+import { formatDateTime } from '../ModerationRequests/formatDateTime';
+import { ListState } from '../shared/ListState';
+import { usePagedSearch } from '../shared/usePagedSearch';
+import { UserDetailModal } from './UserDetailModal';
 
-type Filter = 'all' | 'reported' | 'blocked';
+const PAGE_SIZE = 20;
+const FILTERS: UserFilter[] = ['all', 'reported', 'blocked'];
 
 export function ModerationUsers() {
   const { i18n } = useLingui();
-  const t = (id: string) => i18n._(id);
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [items, setItems] = useState<IModerationUser[]>(moderationUsers);
+  const t = (id: string, v?: Record<string, string | number>) => i18n._(id, v);
+  const locale = i18n.locale;
+  const [filter, setFilter] = useState<UserFilter>('all');
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const { page, setPage, searchInput, changeSearch, q } = usePagedSearch();
+  const { data, isLoading, isError, isFetching, refetch } = useAdminUsers({
+    filter,
+    q,
+    page,
+    pageSize: PAGE_SIZE,
+  });
+  const items = data?.results ?? [];
+  const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / PAGE_SIZE));
 
-  const filtered = useMemo(() => {
-    let list = items;
-    if (filter === 'reported') list = list.filter((u) => u.reports > 0);
-    if (filter === 'blocked') list = list.filter((u) => u.status === 'blocked');
-    const q = query.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
-      (u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q),
-    );
-  }, [filter, items, query]);
-  const { page, setPage, totalPages, pageItems } = useClientPagination(filtered);
+  const tabLabel = (f: UserFilter) => {
+    const base = t(`admin.users.filter.${f}`);
+    return f !== 'all' && data ? `${base} (${data.counts[f]})` : base;
+  };
 
   return (
     <section className="space-y-6">
@@ -53,89 +58,115 @@ export function ModerationUsers() {
         <p className="mt-1 text-v2-muted">{t('admin.users.description')}</p>
       </header>
       <div className="space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex-1">
-            <Input
-              search
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('admin.users.searchPlaceholder')}
-            />
-          </div>
-          <Select value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('admin.users.filter.all')}</SelectItem>
-              <SelectItem value="reported">{t('admin.users.filter.reported')}</SelectItem>
-              <SelectItem value="blocked">{t('admin.users.filter.blocked')}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {filtered.length === 0 ? (
-          <div className="flex flex-col items-center py-12 text-center">
-            <p className="text-base font-semibold">{t('admin.empty.title')}</p>
-            <p className="mt-2 max-w-sm text-sm text-v2-muted">{t('admin.empty.users')}</p>
-          </div>
-        ) : (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('admin.users.table.id')}</TableHead>
-                  <TableHead>{t('admin.users.table.name')}</TableHead>
-                  <TableHead>{t('admin.users.table.email')}</TableHead>
-                  <TableHead>{t('admin.users.table.reports')}</TableHead>
-                  <TableHead>{t('admin.users.table.reason')}</TableHead>
-                  <TableHead>{t('admin.users.table.status')}</TableHead>
-                  <TableHead>{t('admin.users.table.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {pageItems.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell>#{user.id}</TableCell>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>{user.reports}</TableCell>
-                    <TableCell>{user.reason}</TableCell>
-                    <TableCell>
-                      <Badge tone={user.status === 'blocked' ? 'danger' : 'success'}>
-                        {t(`admin.users.status.${user.status}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
+        <Tabs
+          value={filter}
+          onValueChange={(v) => {
+            setFilter(v as UserFilter);
+            setPage(1);
+          }}
+        >
+          <TabsList className="overflow-x-auto">
+            {FILTERS.map((f) => (
+              <TabsTrigger key={f} value={f}>
+                {tabLabel(f)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Input
+          search
+          value={searchInput}
+          onChange={(e) => changeSearch(e.target.value)}
+          placeholder={t('admin.users.searchPlaceholder')}
+        />
+        <ListState
+          isError={isError}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isEmpty={items.length === 0}
+          emptyText={t('admin.empty.users')}
+          onRetry={() => void refetch()}
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('admin.users.table.name')}</TableHead>
+                <TableHead>{t('admin.users.table.profiles')}</TableHead>
+                <TableHead>{t('admin.users.table.reports')}</TableHead>
+                <TableHead>{t('admin.users.table.status')}</TableHead>
+                <TableHead>{t('admin.users.table.registered')}</TableHead>
+                <TableHead>{t('admin.users.table.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell>
+                    <span className="font-medium">{user.name || '—'}</span>
+                    <span className="block text-sm text-v2-muted">{user.email}</span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {user.profiles.map((p) => (
+                        <Badge key={p.id} tone={p.type === 'seller' ? 'info' : 'neutral'}>
+                          {t(`admin.users.profile.${p.type}`)}
+                        </Badge>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    {user.reports > 0 ? (
+                      <Badge tone="warning">{user.reports}</Badge>
+                    ) : (
+                      <span className="text-v2-muted">0</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Badge tone={user.status === 'blocked' ? 'danger' : 'success'}>
+                      {t(`admin.users.status.${user.status}`)}
+                    </Badge>
+                    {user.status === 'blocked' && (
+                      <span className="mt-1 block text-xs text-v2-muted">
+                        {user.blockedUntil
+                          ? t('admin.users.until', {
+                              date: formatDateTime(user.blockedUntil, locale),
+                            })
+                          : t('admin.users.blockedForever')}
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {formatDateTime(user.createdAt, locale)}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        shape="circle"
+                        aria-label={t('admin.actions.view')}
+                        onClick={() => setDetailId(user.id)}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
                       <PermissionGate permission="users.block">
                         <BlockUserActions
-                          userName={user.name}
+                          accountId={user.id}
+                          userName={user.name || user.email}
                           status={user.status}
-                          onChanged={(next) =>
-                            setItems((prev) =>
-                              prev.map((item) =>
-                                item.id === user.id ? { ...item, status: next } : item,
-                              ),
-                            )
-                          }
                         />
                       </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {totalPages > 1 && (
-              <Pagination
-                className="mt-4"
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={setPage}
-              />
-            )}
-          </>
-        )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </ListState>
       </div>
+      <UserDetailModal userId={detailId} onClose={() => setDetailId(null)} />
     </section>
   );
 }

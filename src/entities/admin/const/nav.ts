@@ -43,7 +43,6 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     labelKey: 'admin.nav.proposals',
     permission: 'moderation.proposals',
     group: 'moderation',
-    mock: true,
   },
   {
     id: 'reports',
@@ -51,7 +50,6 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     labelKey: 'admin.nav.reports',
     permission: 'moderation.reports',
     group: 'moderation',
-    mock: true,
   },
   {
     id: 'users',
@@ -59,7 +57,6 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     labelKey: 'admin.nav.users',
     permission: 'users.block',
     group: 'moderation',
-    mock: true,
   },
   {
     id: 'blog',
