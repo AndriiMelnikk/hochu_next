@@ -7,7 +7,6 @@ import type {
   IModerationReport,
   IModerationUser,
   IProductAnalytics,
-  ITrafficAnalytics,
 } from '../types/admin';
 
 export const productAnalytics: IProductAnalytics = {
@@ -45,60 +44,6 @@ export const productAnalytics: IProductAnalytics = {
     { name: 'Design', value: 22 },
     { name: 'Marketing', value: 18 },
     { name: 'Other', value: 26 },
-  ],
-};
-
-export const trafficAnalytics: ITrafficAnalytics = {
-  visitors: 18420,
-  pageviews: 51230,
-  onlineApprox: 47,
-  series: {
-    '7d': [
-      { date: 'Mon', visitors: 420, pageviews: 1100 },
-      { date: 'Tue', visitors: 510, pageviews: 1320 },
-      { date: 'Wed', visitors: 480, pageviews: 1250 },
-      { date: 'Thu', visitors: 560, pageviews: 1480 },
-      { date: 'Fri', visitors: 610, pageviews: 1600 },
-      { date: 'Sat', visitors: 390, pageviews: 980 },
-      { date: 'Sun', visitors: 350, pageviews: 900 },
-    ],
-    '30d': [
-      { date: 'W1', visitors: 2800, pageviews: 7200 },
-      { date: 'W2', visitors: 3100, pageviews: 8100 },
-      { date: 'W3', visitors: 2950, pageviews: 7800 },
-      { date: 'W4', visitors: 3400, pageviews: 9000 },
-    ],
-    '90d': [
-      { date: 'M1', visitors: 11200, pageviews: 29800 },
-      { date: 'M2', visitors: 12800, pageviews: 34100 },
-      { date: 'M3', visitors: 14100, pageviews: 37200 },
-    ],
-  },
-  sources: [
-    { ref: 'google', visits: 8420 },
-    { ref: 'direct', visits: 4180 },
-    { ref: 'facebook', visits: 2100 },
-    { ref: 'telegram', visits: 1640 },
-    { ref: 'other', visits: 2080 },
-  ],
-  devices: [
-    { device: 'mobile', visits: 10240 },
-    { device: 'desktop', visits: 6880 },
-    { device: 'tablet', visits: 1300 },
-  ],
-  countries: [
-    { country: 'UA', visits: 12100 },
-    { country: 'PL', visits: 2100 },
-    { country: 'DE', visits: 1480 },
-    { country: 'US', visits: 920 },
-    { country: 'Other', visits: 1820 },
-  ],
-  topPaths: [
-    { path: '/', visits: 9200 },
-    { path: '/request', visits: 6100 },
-    { path: '/pricing', visits: 2800 },
-    { path: '/blog', visits: 2100 },
-    { path: '/how-it-works', visits: 1600 },
   ],
 };
 
@@ -301,7 +246,6 @@ export const adminRequestSubscriptions: IAdminRequestSubscription[] = [
 
 export const adminMockData = {
   productAnalytics,
-  trafficAnalytics,
   moderationProposals,
   moderationReports,
   moderationUsers,

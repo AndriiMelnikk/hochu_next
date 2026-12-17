@@ -65,10 +65,10 @@ export const messages: Messages = {
   'admin.analytics.popularCategories': 'Популярні категорії запитів',
 
   'admin.traffic.title': 'Аналітика трафіку',
-  'admin.traffic.description': 'Візити, джерела, пристрої та країни (mock)',
+  'admin.traffic.description': 'Дані з Google Analytics 4',
   'admin.traffic.visitors': 'Відвідувачі',
   'admin.traffic.pageviews': 'Перегляди',
-  'admin.traffic.online': 'Онлайн зараз',
+  'admin.traffic.online': 'Зараз на сайті',
   'admin.traffic.trend': 'Динаміка',
   'admin.traffic.trendDescription': 'Відвідувачі та перегляди',
   'admin.traffic.sources': 'Джерела',
@@ -78,6 +78,17 @@ export const messages: Messages = {
   'admin.traffic.table.country': 'Країна',
   'admin.traffic.table.path': 'Шлях',
   'admin.traffic.table.visits': 'Візити',
+  'admin.traffic.sessions': 'Сесії',
+  'admin.traffic.updated': 'оновлено о',
+  'admin.traffic.loading': 'Завантаження даних з Google Analytics…',
+  'admin.traffic.error': 'Не вдалося отримати дані з Google Analytics. Спробуйте пізніше.',
+  'admin.traffic.notConfigured.title': 'Google Analytics не підключено',
+  'admin.traffic.notConfigured.description':
+    'На сервері не задано GA_PROPERTY_ID і ключ сервісного акаунта (скрипт set-ga-credentials.sh).',
+  'admin.traffic.bySessions': 'За кількістю сесій',
+  'admin.traffic.empty': 'Поки немає даних',
+  'admin.traffic.table.sessions': 'Сесії',
+  'admin.traffic.table.views': 'Перегляди',
 
   'admin.requests.title': 'Запити на модерацію',
   'admin.requests.description':

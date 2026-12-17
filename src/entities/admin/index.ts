@@ -6,12 +6,10 @@ export type {
   IRegistrationPoint,
   ICategoryShare,
   IProductAnalytics,
-  ITrafficSource,
-  IDeviceShare,
-  ICountryShare,
-  ITopPath,
   ITrafficPoint,
+  ITrafficBreakdownRow,
   ITrafficAnalytics,
+  TrafficAnalyticsResponse,
   IModerationRequest,
   IModerationList,
   IModerationLogEntry,
@@ -69,7 +67,6 @@ export {
 export {
   adminMockData,
   productAnalytics,
-  trafficAnalytics,
   moderationProposals,
   moderationReports,
   moderationUsers,
@@ -78,3 +75,5 @@ export {
   adminInfoPages,
   adminRequestSubscriptions,
 } from './mocks/adminMockData';
+export { adminTrafficService } from './services/adminTrafficService';
+export { useTrafficAnalytics } from './hooks/useTrafficAnalytics';

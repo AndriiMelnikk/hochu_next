@@ -39,42 +39,35 @@ export interface IProductAnalytics {
   categories: ICategoryShare[];
 }
 
-export interface ITrafficSource {
-  ref: string;
-  visits: number;
-}
-
-export interface IDeviceShare {
-  device: string;
-  visits: number;
-}
-
-export interface ICountryShare {
-  country: string;
-  visits: number;
-}
-
-export interface ITopPath {
-  path: string;
-  visits: number;
-}
-
 export interface ITrafficPoint {
+  /** YYYY-MM-DD */
   date: string;
   visitors: number;
   pageviews: number;
 }
 
+export interface ITrafficBreakdownRow {
+  label: string;
+  value: number;
+}
+
+/** Звіт з Google Analytics 4 (бекенд кешує його на 5 хв). */
 export interface ITrafficAnalytics {
+  configured: true;
+  range: AnalyticsRange;
   visitors: number;
   pageviews: number;
-  onlineApprox: number;
-  series: Record<AnalyticsRange, ITrafficPoint[]>;
-  sources: ITrafficSource[];
-  devices: IDeviceShare[];
-  countries: ICountryShare[];
-  topPaths: ITopPath[];
+  sessions: number;
+  onlineNow: number;
+  series: ITrafficPoint[];
+  sources: ITrafficBreakdownRow[];
+  devices: ITrafficBreakdownRow[];
+  countries: ITrafficBreakdownRow[];
+  topPaths: ITrafficBreakdownRow[];
+  generatedAt: string;
 }
+
+export type TrafficAnalyticsResponse = ITrafficAnalytics | { configured: false };
 
 export type ModerationStatus = 'pending' | 'active' | 'rejected';
 export type ModerationFilter = ModerationStatus | 'all';

@@ -65,7 +65,7 @@ export const messages: Messages = {
   'admin.analytics.popularCategories': 'Popular request categories',
 
   'admin.traffic.title': 'Traffic analytics',
-  'admin.traffic.description': 'Visits, sources, devices and countries (mock)',
+  'admin.traffic.description': 'Data from Google Analytics 4',
   'admin.traffic.visitors': 'Visitors',
   'admin.traffic.pageviews': 'Pageviews',
   'admin.traffic.online': 'Online now',
@@ -78,6 +78,17 @@ export const messages: Messages = {
   'admin.traffic.table.country': 'Country',
   'admin.traffic.table.path': 'Path',
   'admin.traffic.table.visits': 'Visits',
+  'admin.traffic.sessions': 'Sessions',
+  'admin.traffic.updated': 'updated at',
+  'admin.traffic.loading': 'Loading Google Analytics data…',
+  'admin.traffic.error': 'Could not load Google Analytics data. Try again later.',
+  'admin.traffic.notConfigured.title': 'Google Analytics is not connected',
+  'admin.traffic.notConfigured.description':
+    'GA_PROPERTY_ID and the service account key are not set on the server (set-ga-credentials.sh).',
+  'admin.traffic.bySessions': 'By sessions',
+  'admin.traffic.empty': 'No data yet',
+  'admin.traffic.table.sessions': 'Sessions',
+  'admin.traffic.table.views': 'Views',
 
   'admin.requests.title': 'Requests for moderation',
   'admin.requests.description':
