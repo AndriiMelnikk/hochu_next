@@ -527,4 +527,7 @@ export const messages: Messages = {
   'admin.reports.empty.resolved': 'Підтверджених скарг немає',
   'admin.reports.empty.rejected': 'Відхилених скарг немає',
   'admin.reports.empty.all': 'Скарг ще не було',
+  'admin.requests.status.closed': 'Закрито',
+  'admin.requests.status.completed': 'Завершено',
+  'admin.requests.status.cancelled': 'Скасовано',
 };

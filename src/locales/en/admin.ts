@@ -528,4 +528,7 @@ export const messages: Messages = {
   'admin.reports.empty.resolved': 'No confirmed reports',
   'admin.reports.empty.rejected': 'No rejected reports',
   'admin.reports.empty.all': 'No reports yet',
+  'admin.requests.status.closed': 'Closed',
+  'admin.requests.status.completed': 'Completed',
+  'admin.requests.status.cancelled': 'Cancelled',
 };

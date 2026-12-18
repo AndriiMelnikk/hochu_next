@@ -60,6 +60,7 @@ export function ProposalActions({
         onOpenChange={setHideOpen}
         title={t('admin.proposals.hideTitle')}
         description={proposal.title}
+        confirmLabel={t('admin.proposals.hide')}
         onConfirm={async (reason) => {
           await hide.mutateAsync({ id: proposal.id, reason });
           toast.success(t('admin.proposals.hidden'));

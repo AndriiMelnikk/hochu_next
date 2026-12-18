@@ -24,6 +24,8 @@ interface RejectReasonDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** Підпис кнопки підтвердження (типово «Відхилити»). */
+  confirmLabel?: string;
   /** Має кинути помилку, якщо відхилення не вдалось: діалог лишиться відкритим. */
   onConfirm: (reason: string) => Promise<void>;
 }
@@ -34,6 +36,7 @@ export function RejectReasonDialog({
   onOpenChange,
   title,
   description,
+  confirmLabel,
   onConfirm,
 }: RejectReasonDialogProps) {
   const { i18n } = useLingui();
@@ -106,7 +109,7 @@ export function RejectReasonDialog({
             {t('admin.requests.reject.cancel')}
           </Button>
           <Button variant="danger" onClick={submit} disabled={busy || tooShort}>
-            {t('admin.requests.reject.confirm')}
+            {confirmLabel ?? t('admin.requests.reject.confirm')}
           </Button>
         </ModalFooter>
       </ModalContent>

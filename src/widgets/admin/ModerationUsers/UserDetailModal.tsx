@@ -103,7 +103,9 @@ export function UserDetailModal({
                         >
                           {r.title}
                         </Link>
-                        <span className="shrink-0 text-v2-muted">{r.status}</span>
+                        <span className="shrink-0 text-v2-muted">
+                          {t(`admin.requests.status.${r.status}`)}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -123,7 +125,9 @@ export function UserDetailModal({
                           {p.title}
                         </Link>
                         <span className="shrink-0 text-v2-muted">
-                          {p.hidden ? t('admin.proposals.hiddenBadge') : p.status}
+                          {p.hidden
+                            ? t('admin.proposals.hiddenBadge')
+                            : t(`admin.proposals.status.${p.status}`)}
                         </span>
                       </li>
                     ))}
