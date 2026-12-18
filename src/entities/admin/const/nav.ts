@@ -21,7 +21,6 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     labelKey: 'admin.nav.analytics',
     permission: 'analytics.view',
     group: 'analytics',
-    mock: true,
   },
   {
     id: 'traffic',

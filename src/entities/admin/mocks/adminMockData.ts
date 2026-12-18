@@ -1,47 +1,4 @@
-import type {
-  IAdminBlogPost,
-  IAdminInfoPage,
-  IAdminPricingPlan,
-  IProductAnalytics,
-} from '../types/admin';
-
-export const productAnalytics: IProductAnalytics = {
-  kpi: {
-    totalUsers: 1247,
-    activeRequests: 89,
-    totalProposals: 456,
-    revenue: '124,580',
-    growth: '+15.3%',
-  },
-  registrations: {
-    '7d': [
-      { date: 'Mon', count: 12 },
-      { date: 'Tue', count: 18 },
-      { date: 'Wed', count: 15 },
-      { date: 'Thu', count: 22 },
-      { date: 'Fri', count: 19 },
-      { date: 'Sat', count: 9 },
-      { date: 'Sun', count: 11 },
-    ],
-    '30d': [
-      { date: 'W1', count: 78 },
-      { date: 'W2', count: 92 },
-      { date: 'W3', count: 85 },
-      { date: 'W4', count: 101 },
-    ],
-    '90d': [
-      { date: 'M1', count: 310 },
-      { date: 'M2', count: 356 },
-      { date: 'M3', count: 402 },
-    ],
-  },
-  categories: [
-    { name: 'Web', value: 34 },
-    { name: 'Design', value: 22 },
-    { name: 'Marketing', value: 18 },
-    { name: 'Other', value: 26 },
-  ],
-};
+import type { IAdminBlogPost, IAdminInfoPage, IAdminPricingPlan } from '../types/admin';
 
 export const adminBlogPosts: IAdminBlogPost[] = [
   {
@@ -134,7 +91,6 @@ export const adminInfoPages: IAdminInfoPage[] = [
 ];
 
 export const adminMockData = {
-  productAnalytics,
   adminBlogPosts,
   adminPricingPlans,
   adminInfoPages,

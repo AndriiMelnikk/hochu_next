@@ -16,28 +16,47 @@ export type StaffPermission =
 
 export type AnalyticsRange = '7d' | '30d' | '90d';
 
-export interface IAdminKpi {
-  totalUsers: number;
-  activeRequests: number;
-  totalProposals: number;
-  revenue: string;
-  growth: string;
+export interface IProductCounter {
+  /** За вибраний період. */
+  current: number;
+  /** За такий самий попередній період. */
+  previous: number;
 }
 
-export interface IRegistrationPoint {
+export interface IProductPoint {
+  /** YYYY-MM-DD */
   date: string;
+  users: number;
+  requests: number;
+  proposals: number;
+}
+
+export interface IProductCategoryShare {
+  /** 'other' — решта категорій одним рядком; null — запити без категорії. */
+  id: string | null;
+  title: { uk: string; en: string } | null;
   count: number;
 }
 
-export interface ICategoryShare {
-  name: string;
-  value: number;
-}
-
+/** Продуктові показники з бази (бекенд: GET admin/analytics). */
 export interface IProductAnalytics {
-  kpi: IAdminKpi;
-  registrations: Record<AnalyticsRange, IRegistrationPoint[]>;
-  categories: ICategoryShare[];
+  range: AnalyticsRange;
+  totals: {
+    users: number;
+    buyers: number;
+    sellers: number;
+    activeRequests: number;
+    activeWithoutProposals: number;
+    proposals: number;
+  };
+  period: {
+    users: IProductCounter;
+    requests: IProductCounter;
+    proposals: IProductCounter;
+  };
+  series: IProductPoint[];
+  categories: IProductCategoryShare[];
+  generatedAt: string;
 }
 
 export interface ITrafficPoint {

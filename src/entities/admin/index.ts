@@ -5,9 +5,9 @@ export type {
   AdminRoleInput,
   StaffPermission,
   AnalyticsRange,
-  IAdminKpi,
-  IRegistrationPoint,
-  ICategoryShare,
+  IProductCounter,
+  IProductPoint,
+  IProductCategoryShare,
   IProductAnalytics,
   ITrafficPoint,
   ITrafficBreakdownRow,
@@ -80,13 +80,14 @@ export {
 } from './hooks/useModeration';
 export {
   adminMockData,
-  productAnalytics,
   adminBlogPosts,
   adminPricingPlans,
   adminInfoPages,
 } from './mocks/adminMockData';
 export { adminTrafficService } from './services/adminTrafficService';
 export { useTrafficAnalytics } from './hooks/useTrafficAnalytics';
+export { adminProductAnalyticsService } from './services/adminProductAnalyticsService';
+export { useProductAnalytics } from './hooks/useProductAnalytics';
 export {
   adminProposalsService,
   adminUsersService,
