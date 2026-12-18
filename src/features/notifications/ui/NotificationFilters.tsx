@@ -40,9 +40,10 @@ export const NotificationFilters = ({
   const t = (id: string) => i18n._(id);
 
   return (
-    <div className="bg-v2-surface rounded-v2-2xl  p-6 mb-8 border border-v2-border">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="mb-4 grid gap-4">
+    // Один рядок фільтрів без окремої картки — як на сторінці запитів
+    <div className="mb-6">
+      <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-3">
+        <div>
           <div className="flex h-10 items-center gap-2">
             <Switch
               id="unread-only"
@@ -53,7 +54,7 @@ export const NotificationFilters = ({
           </div>
         </div>
 
-        <div className="mb-4 grid gap-4">
+        <div>
           <Select value={scope} onValueChange={(v) => onScopeChange(v as NotificationScope)}>
             <SelectTrigger>
               <SelectValue />
@@ -78,7 +79,7 @@ export const NotificationFilters = ({
         </div>
 
         {scope === 'all' && (
-          <div className="mb-4 grid gap-4">
+          <div>
             <Select
               value={category || 'all'}
               onValueChange={(v) => onCategoryChange(v === 'all' ? '' : v)}

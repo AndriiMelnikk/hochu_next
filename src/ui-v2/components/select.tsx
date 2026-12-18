@@ -29,7 +29,7 @@ export const SelectTrigger = React.forwardRef<
   >
     <span className="truncate">{children}</span>
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="size-6 shrink-0 text-v2-ink" />
+      <ChevronDown className="size-4 shrink-0 text-v2-muted" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));

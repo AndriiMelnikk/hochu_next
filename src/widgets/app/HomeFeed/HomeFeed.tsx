@@ -7,7 +7,7 @@ import { CheckCircle2, SearchX } from 'lucide-react';
 import { routes } from '@/app/router/routes';
 import { useAuthStore } from '@/entities/auth/store/authStore';
 import { useRequests, type IRequest } from '@/entities/request';
-import { RequestCard, RequestFiltersSheet } from '@/features/requests';
+import { RequestCard } from '@/features/requests';
 import Link from '@/shared/ui/link';
 import UserRequestsList from '@/widgets/app/UserRequestsList';
 import {
@@ -24,10 +24,10 @@ import {
   TextLink,
 } from '@/ui-v2';
 
-function RequestRows({ category, pageSize }: { category?: string; pageSize: number }) {
+function RequestRows({ pageSize }: { pageSize: number }) {
   const { i18n } = useLingui();
   const [page, setPage] = useState(1);
-  const params = useMemo(() => ({ page, pageSize, category }), [page, pageSize, category]);
+  const params = useMemo(() => ({ page, pageSize }), [page, pageSize]);
   const { data, isLoading, isError } = useRequests(params);
 
   if (isLoading) return <RowSkeleton />;
@@ -128,7 +128,6 @@ function Onboarding({ isBuyer }: { isBuyer: boolean; name: string }) {
 export default function HomeFeed() {
   const { i18n } = useLingui();
   const [tab, setTab] = useState<string | null>(null);
-  const [category, setCategory] = useState('');
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
   const user = useAuthStore((s) => s.user);
   if (!user) return null;
@@ -168,7 +167,7 @@ export default function HomeFeed() {
           </TabsContent>
         )}
         <TabsContent value="latest" className="pt-6">
-          <RequestRows pageSize={10} category={category || undefined} />
+          <RequestRows pageSize={10} />
           <div className="mt-6">
             <TextLink asChild>
               <Link href={routes.REQUEST}>{t('home.feed.viewAll')}</Link>
@@ -176,10 +175,6 @@ export default function HomeFeed() {
           </div>
         </TabsContent>
       </Tabs>
-
-      {(tab ?? tabs[0]) === 'latest' && (
-        <RequestFiltersSheet category={category} onApply={setCategory} />
-      )}
     </Container>
   );
 }
