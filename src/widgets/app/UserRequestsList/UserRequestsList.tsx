@@ -1,5 +1,8 @@
 import { useMemo, useEffect, useState } from 'react';
 import { useLingui } from '@lingui/react';
+import { FileText, Inbox } from 'lucide-react';
+import { routes } from '@/app/router/routes';
+import Link from '@/shared/ui/link';
 import { useRequestStore, REQUEST_STATUS_LABELS } from '@/entities/request';
 import { useCategories } from '@/entities/category';
 import { useDebounce, useQueryPagination } from '@shared/hooks';
@@ -7,6 +10,8 @@ import { RequestStatus } from '@/entities/request/types/Request';
 import { RequestCard } from '@/features/requests';
 import { useAuth, useAuthStore } from '@/entities/auth';
 import {
+  Button,
+  EmptyState,
   ErrorState,
   Input,
   LoadingState,
@@ -27,7 +32,7 @@ interface UserRequestsListProps {
 
 export default function UserRequestsList({ userId, userType }: UserRequestsListProps) {
   const { i18n } = useLingui();
-  const t = (id: string) => i18n._(id);
+  const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
 
   const paginationOptions = useMemo(() => ({}), []);
   const { page, pageSize, setPage, filters, setFilter } = useQueryPagination<{
@@ -108,11 +113,34 @@ export default function UserRequestsList({ userId, userType }: UserRequestsListP
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const hasFilters = Boolean(filters.category || filters.search || filters.status);
+  const isBuyer = userType === 'buyer';
+
+  // Порожньо й без фільтрів — замість панелі фільтрів одразу підказка, що робити далі
+  if (!isRequestsLoading && !requestsError && totalCount === 0 && !hasFilters) {
+    return (
+      <EmptyState
+        icon={isBuyer ? <FileText /> : <Inbox />}
+        title={t(isBuyer ? 'request.mine.emptyTitle' : 'request.mine.emptyTitleSeller')}
+        action={
+          <Button asChild>
+            <Link href={isBuyer ? routes.CREATE : routes.REQUEST}>
+              {t(isBuyer ? 'common.nav.createRequest' : 'common.nav.viewRequests')}
+            </Link>
+          </Button>
+        }
+        className="rounded-v2-2xl border border-dashed border-v2-border"
+      >
+        {t(isBuyer ? 'request.mine.emptyHint' : 'request.mine.emptyHintSeller')}
+      </EmptyState>
+    );
+  }
+
   return (
     <>
-      {/* Search and Filters */}
-      <div className="mb-8 rounded-v2-2xl border border-v2-border bg-v2-surface p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Пошук і фільтри — один рядок без окремої картки */}
+      <div className="mb-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {/* Search Bar */}
           <div className="grid gap-4">
             <Input
@@ -152,10 +180,10 @@ export default function UserRequestsList({ userId, userType }: UserRequestsListP
               onValueChange={(value) => setFilter('status', value === 'all' ? '' : value)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Всі статуси" />
+                <SelectValue placeholder={t('request.mine.allStatuses')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Всі статуси</SelectItem>
+                <SelectItem value="all">{t('request.mine.allStatuses')}</SelectItem>
                 {Object.values(RequestStatus).map((status) => (
                   <SelectItem key={status} value={status}>
                     {t(REQUEST_STATUS_LABELS[status as keyof typeof REQUEST_STATUS_LABELS])}
@@ -175,9 +203,9 @@ export default function UserRequestsList({ userId, userType }: UserRequestsListP
             <ErrorState variant="inline" message={t('request.list.loadingError')} />
           ) : (
             <>
-              {userType === 'buyer'
-                ? `Усі запити: ${totalCount}`
-                : `Зроблені пропозиції: ${totalCount}`}
+              {t(isBuyer ? 'request.mine.count' : 'request.mine.countSeller', {
+                count: totalCount,
+              })}
             </>
           )}
         </p>
@@ -190,6 +218,11 @@ export default function UserRequestsList({ userId, userType }: UserRequestsListP
         <ErrorState variant="block" message={t('request.list.requestsError')} />
       ) : (
         <div className="mb-8">
+          {requestResults.length === 0 && (
+            <EmptyState title={t('request.list.emptyTitle')}>
+              {t('request.list.emptyHint')}
+            </EmptyState>
+          )}
           {requestResults.map((request) => (
             <RequestCard
               key={request._id.toString()}

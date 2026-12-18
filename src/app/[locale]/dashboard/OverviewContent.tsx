@@ -13,7 +13,9 @@ export default function OverviewContent() {
   return (
     <div className="space-y-6">
       <Heading level="title" as="h1">
-        {i18n._('profile.tabs.overview')}
+        {i18n._(
+          user.profile.type === 'seller' ? 'profile.tabs.myProposals' : 'profile.tabs.myRequests',
+        )}
       </Heading>
       <UserRequestsList userId={user.profile._id} userType={user.profile.type} />
     </div>

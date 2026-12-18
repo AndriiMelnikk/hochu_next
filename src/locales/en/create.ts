@@ -666,10 +666,6 @@ export const messages: Messages = {
   'common.nav.account': 'Account',
   'request.list.clearFilters': 'Clear filters',
   'request.list.applyFilters': 'Apply filters',
-  'home.feed.quick.create': 'Create request',
-  'home.feed.quick.dashboard': 'My account',
-  'home.feed.quick.notifications': 'Notifications',
-  'home.feed.quick.requests': 'All requests',
   'common.nav.openMenu': 'Open menu',
   'common.nav.closeMenu': 'Close menu',
   'common.nav.categories': 'Categories',
@@ -687,9 +683,6 @@ export const messages: Messages = {
   'common.rail.requests': 'Requests',
   'common.rail.categories': 'Categories',
   'common.rail.create': 'Create',
-  'common.rail.dashboard': 'Dashboard',
-  'common.rail.flyout.allRequests': 'All requests',
-  'common.rail.flyout.myRequests': 'My requests',
   'common.rail.flyout.allCategories': 'All categories',
   'common.rail.notifications': 'Alerts',
   'home.feed.welcome': 'Welcome, {name}',
@@ -698,7 +691,6 @@ export const messages: Messages = {
   'home.feed.viewAll': 'View all',
   'home.feed.tab.mine': 'My requests',
   'home.feed.tab.latest': 'New requests',
-  'home.feed.tab.categories': 'By category',
   'common.nav.profile': 'Profile',
 
   // Home - Hero section
@@ -911,4 +903,13 @@ export const messages: Messages = {
   'common.home.hero.hire.hint': 'Free · sellers send you offers themselves',
   'common.home.hero.work.hint':
     'Buyers already set a budget and city — be the first to send an offer',
+  'request.mine.emptyTitle': 'You have no requests yet',
+  'request.mine.emptyHint': 'Describe what you need — sellers will send offers with a price.',
+  'request.mine.emptyTitleSeller': 'You have not sent any offers yet',
+  'request.mine.emptyHintSeller': 'Browse buyer requests and offer your price.',
+  'request.mine.allStatuses': 'All statuses',
+  'request.mine.count': 'Requests: {count}',
+  'request.mine.countSeller': 'Requests with your offers: {count}',
+  'profile.tabs.myRequests': 'My requests',
+  'profile.tabs.myProposals': 'My offers',
 };

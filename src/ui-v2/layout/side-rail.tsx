@@ -3,11 +3,11 @@
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Bell, CirclePlus, Grid2x2, Home, LayoutList, LogOut, UserRound } from 'lucide-react';
+import { Bell, CirclePlus, Grid2x2, Home, LayoutList, LogOut } from 'lucide-react';
 import { useLingui } from '@lingui/react';
 
 import { cn } from '@/lib/utils';
-import { routes, DASHBOARD_NOTIFICATION_SETTINGS } from '@app/router/routes';
+import { routes } from '@app/router/routes';
 import { useAuthStore } from '@/entities/auth';
 import { useCategories } from '@/entities/category';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
@@ -65,7 +65,8 @@ function FlyoutLinks({ links, close }: { links: FlyoutLink[]; close: () => void 
   );
 }
 
-function RailAccount() {
+/** Аватар — єдиний вхід у кабінет (огляд, профілі, відгуки, налаштування) і вихід. */
+function RailAccount({ active }: { active: boolean }) {
   const { i18n } = useLingui();
   const router = useLocalizedRouter();
   const user = useAuthStore((s) => s.user);
@@ -79,7 +80,11 @@ function RailAccount() {
         <button
           type="button"
           aria-label={i18n._('common.nav.profile')}
-          className="rounded-v2-pill outline-none focus-visible:ring-2 focus-visible:ring-v2-primary"
+          aria-current={active ? 'page' : undefined}
+          className={cn(
+            'rounded-v2-pill outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-v2-primary',
+            active && 'ring-2 ring-v2-primary',
+          )}
         >
           <Avatar size="sm" fallback={name?.[0]} />
         </button>
@@ -119,7 +124,6 @@ const ITEMS = [
   { href: routes.REQUEST, key: 'requests', icon: LayoutList },
   { href: routes.CATEGORIES, key: 'categories', icon: Grid2x2 },
   { href: routes.CREATE, key: 'create', icon: CirclePlus },
-  { href: routes.DASHBOARD, key: 'dashboard', icon: UserRound },
   { href: routes.DASHBOARD_NOTIFICATIONS, key: 'notifications', icon: Bell },
 ] as const;
 
@@ -128,7 +132,6 @@ export function SideRail() {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const pathname = usePathname().replace(/^\/(uk|en)(?=\/|$)/, '') || '/';
-  const accountItems = useAccountItems();
   const { data: categories = [] } = useCategories();
 
   const topCategories = React.useMemo(
@@ -142,22 +145,10 @@ export function SideRail() {
 
   const flyoutLinks = (key: (typeof ITEMS)[number]['key']): FlyoutLink[] => {
     switch (key) {
-      case 'requests':
-        return [
-          { href: routes.REQUEST, label: t('common.rail.flyout.allRequests') },
-          { href: routes.DASHBOARD, label: t('common.rail.flyout.myRequests') },
-        ];
       case 'categories':
         return [
           { href: routes.CATEGORIES, label: t('common.rail.flyout.allCategories') },
           ...topCategories,
-        ];
-      case 'dashboard':
-        return accountItems.filter((i) => i.href !== routes.DASHBOARD_NOTIFICATIONS);
-      case 'notifications':
-        return [
-          { href: routes.DASHBOARD_NOTIFICATIONS, label: t('profile.tabs.notifications') },
-          { href: DASHBOARD_NOTIFICATION_SETTINGS, label: t('profile.tabs.settings') },
         ];
       default:
         return [];
@@ -166,12 +157,6 @@ export function SideRail() {
 
   const isActive = (href: string) => {
     if (href === routes.HOME) return pathname === '/';
-    if (href === routes.DASHBOARD) {
-      return (
-        pathname === href ||
-        (pathname.startsWith(href) && !pathname.startsWith(routes.DASHBOARD_NOTIFICATIONS))
-      );
-    }
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -185,7 +170,12 @@ export function SideRail() {
         S
       </Link>
       <div className="mb-4">
-        <RailAccount />
+        <RailAccount
+          active={
+            pathname.startsWith(routes.DASHBOARD) &&
+            !pathname.startsWith(routes.DASHBOARD_NOTIFICATIONS)
+          }
+        />
       </div>
 
       <nav aria-label="Main" className="flex flex-1 flex-col items-center gap-1 overflow-y-auto">

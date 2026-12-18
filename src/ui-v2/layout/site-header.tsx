@@ -145,10 +145,13 @@ export function AccountMenu({
 export function useAccountItems(): NavItem[] {
   const { i18n } = useLingui();
   const profileId = useAuthStore((s) => s.user?.profile?._id);
+  const isSeller = useAuthStore((s) => s.user?.profile?.type === 'seller');
   if (!profileId) return [];
   return [
-    { href: routes.DASHBOARD, label: i18n._('profile.tabs.overview') },
-    { href: routes.DASHBOARD_NOTIFICATIONS, label: i18n._('profile.tabs.notifications') },
+    {
+      href: routes.DASHBOARD,
+      label: i18n._(isSeller ? 'profile.tabs.myProposals' : 'profile.tabs.myRequests'),
+    },
     { href: routes.DASHBOARD_PROFILES, label: i18n._('profile.tabs.profiles') },
     { href: routes.DASHBOARD_REVIEWS, label: i18n._('profile.tabs.reviews') },
     { href: routes.DASHBOARD_SETTINGS, label: i18n._('profile.tabs.settings') },

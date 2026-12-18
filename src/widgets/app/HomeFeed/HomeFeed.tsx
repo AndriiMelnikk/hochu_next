@@ -2,26 +2,19 @@
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useLingui } from '@lingui/react';
-import { Bell, CheckCircle2, ChevronDown, CirclePlus, SearchX, UserRound } from 'lucide-react';
+import { CheckCircle2, SearchX } from 'lucide-react';
 
 import { routes } from '@/app/router/routes';
 import { useAuthStore } from '@/entities/auth/store/authStore';
-import { useCategories } from '@/entities/category';
 import { useRequests, type IRequest } from '@/entities/request';
 import { RequestCard, RequestFiltersSheet } from '@/features/requests';
 import Link from '@/shared/ui/link';
-import { cn } from '@/lib/utils';
-import { useAccountItems } from '@/ui-v2/layout/site-header';
 import UserRequestsList from '@/widgets/app/UserRequestsList';
 import {
-  Button,
   Container,
   EmptyState,
   ErrorState,
   Heading,
-  ListRow,
-  ListRowGroup,
-  LoadingState,
   Pagination,
   RowSkeleton,
   Tabs,
@@ -67,53 +60,6 @@ function RequestRows({ category, pageSize }: { category?: string; pageSize: numb
           onPageChange={setPage}
         />
       )}
-    </div>
-  );
-}
-
-function CategoryRow({ id, title }: { id: string; title: string }) {
-  const { i18n } = useLingui();
-  const params = useMemo(() => ({ page: 1, pageSize: 3, category: id }), [id]);
-  const { data } = useRequests(params);
-  const results = data?.results ?? [];
-  if (results.length === 0) return null;
-
-  return (
-    <section className="mb-10">
-      <div className="mb-3 flex items-baseline justify-between gap-4">
-        <Heading level="h4" as="h2">
-          {title}
-        </Heading>
-        <TextLink asChild>
-          <Link href={`${routes.REQUEST}?category=${id}`}>{i18n._('home.feed.viewAll')}</Link>
-        </TextLink>
-      </div>
-      <div>
-        {results.map((request) => (
-          <RequestCard
-            key={request._id}
-            request={request as IRequest}
-            categoryName={request.category?.name}
-            variant="row"
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ByCategory() {
-  const { i18n } = useLingui();
-  const { data: categories = [], isLoading } = useCategories();
-  const top = useMemo(() => categories.filter((c) => !c.parentId).slice(0, 6), [categories]);
-
-  if (isLoading) return <LoadingState />;
-  if (top.length === 0) return <EmptyState>{i18n._('request.list.empty')}</EmptyState>;
-  return (
-    <div>
-      {top.map((category) => (
-        <CategoryRow key={category._id} id={category._id} title={category.title} />
-      ))}
     </div>
   );
 }
@@ -174,47 +120,11 @@ function Onboarding({ isBuyer }: { isBuyer: boolean; name: string }) {
   );
 }
 
-/** Головна для залогінених: стрічка запитів з вкладками (як Home в Upwork). */
-/** «Мій кабінет»: розкривний список вкладок кабінету замість переходу на огляд. */
-function DashboardRow({ label }: { label: string }) {
-  const [open, setOpen] = useState(false);
-  const items = useAccountItems();
-  return (
-    <li>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left text-base font-[450] text-v2-ink outline-none transition-colors duration-150 ease-v2-out hover:bg-v2-hover active:bg-v2-hover focus-visible:bg-v2-hover"
-      >
-        <UserRound aria-hidden className="size-6 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            'size-5 shrink-0 transition-transform duration-200 ease-v2-out',
-            open && 'rotate-180',
-          )}
-        />
-      </button>
-      {open && (
-        <ul className="border-t border-v2-border bg-v2-surface-subtle py-1">
-          {items.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className="flex min-h-12 items-center pl-14 pr-4 text-base text-v2-ink hover:bg-v2-hover active:bg-v2-hover"
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
-
+/**
+ * Головна для залогінених. Навігація (створити, запити, категорії, сповіщення, кабінет)
+ * живе в боковій панелі / мобільному меню, тож тут лише контент:
+ * покупець — свої запити й нові запити, продавець — стрічка нових запитів.
+ */
 export default function HomeFeed() {
   const { i18n } = useLingui();
   const [tab, setTab] = useState<string | null>(null);
@@ -224,7 +134,7 @@ export default function HomeFeed() {
   if (!user) return null;
 
   const isBuyer = user.profile.type === 'buyer';
-  const tabs = isBuyer ? ['mine', 'latest', 'categories'] : ['latest', 'categories'];
+  const tabs = isBuyer ? ['mine', 'latest'] : ['latest'];
 
   return (
     <Container className="ui-v2">
@@ -237,39 +147,20 @@ export default function HomeFeed() {
             {isBuyer ? t('home.feed.subtitleBuyer') : t('home.feed.subtitleSeller')}
           </p>
         </div>
-        {isBuyer && (
-          <Button asChild className="max-md:hidden">
-            <Link href={routes.CREATE}>
-              <CirclePlus />
-              {t('common.nav.createRequest')}
-            </Link>
-          </Button>
-        )}
       </div>
-
-      {/* Швидкі посилання на мобільному (Upwork: My Proposals / My Profile / Dashboard) */}
-      <ListRowGroup className="-mx-4 mb-6 md:hidden">
-        {isBuyer && (
-          <ListRow icon={<CirclePlus />} asChild>
-            <Link href={routes.CREATE}>{t('home.feed.quick.create')}</Link>
-          </ListRow>
-        )}
-        <ListRow icon={<Bell />} asChild>
-          <Link href={routes.DASHBOARD_NOTIFICATIONS}>{t('home.feed.quick.notifications')}</Link>
-        </ListRow>
-        <DashboardRow label={t('home.feed.quick.dashboard')} />
-      </ListRowGroup>
 
       <Onboarding isBuyer={isBuyer} name={user.profile.name} />
 
       <Tabs value={tab ?? tabs[0]} onValueChange={setTab}>
-        <TabsList className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {tabs.map((tab) => (
-            <TabsTrigger key={tab} value={tab}>
-              {t(`home.feed.tab.${tab}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        {tabs.length > 1 && (
+          <TabsList className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {tabs.map((tab) => (
+              <TabsTrigger key={tab} value={tab}>
+                {t(`home.feed.tab.${tab}`)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        )}
 
         {isBuyer && (
           <TabsContent value="mine" className="pt-6">
@@ -283,9 +174,6 @@ export default function HomeFeed() {
               <Link href={routes.REQUEST}>{t('home.feed.viewAll')}</Link>
             </TextLink>
           </div>
-        </TabsContent>
-        <TabsContent value="categories" className="pt-6">
-          <ByCategory />
         </TabsContent>
       </Tabs>
 
