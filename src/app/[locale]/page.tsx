@@ -3,10 +3,7 @@ import LatestRequests from '@/widgets/app/LatestRequests';
 import Trust from '@/widgets/app/Trust';
 import Categories from '@/widgets/app/Categories';
 import Plans from '@/widgets/app/Plans';
-import Quiz from '@/widgets/app/Quiz';
-import Testimonials from '@/widgets/app/Testimonials';
 import CtaSection from '@/widgets/app/CtaSection';
-import Features from '@/widgets/app/Features';
 import HowItWorks from '@/widgets/app/HowItWorks';
 import PlatformIntro from '@/widgets/app/PlatformIntro';
 import Faq from '@/widgets/app/Faq';
@@ -37,17 +34,15 @@ export default async function HomePage() {
 
   return (
     <HomeSwitch>
+      {/* Порядок: що це → реальні запити → як працює → для кого → питання → SEO-текст → дія */}
       <Hero />
       <Trust />
       <Categories />
       <LatestRequests initialData={latestRequests} />
-      <Plans />
-      <Quiz />
       <HowItWorks />
-      <Features />
-      <Testimonials />
-      <PlatformIntro />
+      <Plans />
       <Faq />
+      <PlatformIntro />
       <CtaSection />
     </HomeSwitch>
   );

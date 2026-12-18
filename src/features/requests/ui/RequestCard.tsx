@@ -80,7 +80,7 @@ export const RequestCard = ({
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="neutral" className="max-w-full truncate">
-                {categoryName || request.category.name}
+                {categoryName || request.category?.name}
               </Badge>
               {isUrgent && <Badge tone="warning">{t('request.card.urgent')}</Badge>}
               {request.proposalsCount === 0 && (
@@ -133,7 +133,7 @@ export const RequestCard = ({
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="info" className="max-w-full truncate">
-              {categoryName || request.category.name}
+              {categoryName || request.category?.name}
             </Badge>
             {isUrgent && <Badge tone="warning">{t('request.card.urgent')}</Badge>}
             {status && (

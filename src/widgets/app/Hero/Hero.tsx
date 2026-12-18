@@ -6,8 +6,8 @@ import { ArrowRight, MapPin, Search, Sparkles, Star } from 'lucide-react';
 import { useLingui } from '@lingui/react';
 
 import { routes } from '@/app/router/routes';
-import Link from '@/shared/ui/link';
-import { Container, PromoBanner, SegmentedControl } from '@/ui-v2';
+import { Container, SegmentedControl } from '@/ui-v2';
+import { saveCreateDraftTitle } from '@/features/requests/lib/createDraft';
 
 type Mode = 'hire' | 'work';
 
@@ -65,7 +65,11 @@ const HeroVisual = ({ t }: { t: (id: string) => string }) => (
   </div>
 );
 
-/** Hero у стилі Upwork: промо-смуга + велика темна картка з перемикачем «Шукаю / Пропоную». */
+/**
+ * Hero: темна картка з перемикачем «Шукаю / Пропоную».
+ * «Шукаю» — поле стає назвою нового запиту (переноситься у форму створення, навіть через вхід);
+ * «Пропоную» — поле шукає серед запитів покупців.
+ */
 const Hero = () => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
@@ -76,24 +80,18 @@ const Hero = () => {
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const q = query.trim();
+    if (mode === 'hire') {
+      saveCreateDraftTitle(q);
+      router.push(routes.CREATE);
+      return;
+    }
     router.push(q ? `${routes.REQUEST}?search=${encodeURIComponent(q)}` : routes.REQUEST);
   };
 
   return (
     <section className="ui-v2 py-4 md:py-6">
       <Container>
-        <PromoBanner
-          action={
-            <Link href={routes.CREATE} className="inline-flex items-center gap-1">
-              {t('common.home.promo.link')}
-              <ArrowRight className="size-4" />
-            </Link>
-          }
-        >
-          {t('common.home.promo.text')}
-        </PromoBanner>
-
-        <div className="relative mt-6 overflow-hidden rounded-v2-2xl bg-gradient-to-br from-[#0a1b45] via-[#12307a] to-[#121826] px-6 py-10 text-white md:min-h-[560px] md:px-16 md:py-16">
+        <div className="relative overflow-hidden rounded-v2-2xl bg-gradient-to-br from-[#0a1b45] via-[#12307a] to-[#121826] px-6 py-10 text-white md:min-h-[560px] md:px-16 md:py-16">
           {/* Заглушка під фонове фото/відео */}
           <div
             aria-hidden
@@ -118,35 +116,35 @@ const Hero = () => {
               {t(`common.home.hero.${mode}.subtitle`)}
             </p>
 
-            {mode === 'hire' ? (
-              <form
-                onSubmit={onSubmit}
-                className="flex w-full max-w-xl items-center gap-2 rounded-v2-pill bg-white p-1.5 pl-5 text-v2-ink focus-within:ring-2 focus-within:ring-white/70"
-              >
-                <Search className="size-5 shrink-0 text-v2-subtle" aria-hidden />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t('common.home.hero.search.placeholder')}
-                  aria-label={t('common.home.hero.search.button')}
-                  className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none placeholder:text-v2-subtle"
-                />
-                <button
-                  type="submit"
-                  className="h-11 shrink-0 rounded-v2-pill bg-v2-primary px-6 text-base font-semibold text-white transition-[transform,background-color] duration-150 ease-v2-out hover:bg-v2-primary-hover active:scale-[0.97]"
-                >
-                  {t('common.home.hero.search.button')}
-                </button>
-              </form>
-            ) : null}
-
-            <Link
-              href={mode === 'hire' ? routes.CREATE : routes.REQUEST}
-              className="mt-6 inline-flex h-14 items-center gap-3 rounded-v2-pill bg-v2-primary px-8 text-lg font-semibold text-white shadow-[0_0_24px_rgba(47,107,255,0.55)] transition-[transform,background-color] duration-150 ease-v2-out hover:bg-v2-primary-hover active:scale-[0.97]"
+            <form
+              onSubmit={onSubmit}
+              className="flex w-full max-w-xl items-center gap-2 rounded-v2-pill bg-white p-1.5 pl-5 text-v2-ink focus-within:ring-2 focus-within:ring-white/70"
             >
-              {t(`common.home.hero.${mode}.cta`)}
-              <ArrowRight className="size-5" />
-            </Link>
+              {mode === 'hire' ? (
+                <Sparkles className="size-5 shrink-0 text-v2-primary" aria-hidden />
+              ) : (
+                <Search className="size-5 shrink-0 text-v2-subtle" aria-hidden />
+              )}
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                maxLength={100}
+                placeholder={t(`common.home.hero.${mode}.placeholder`)}
+                aria-label={t(`common.home.hero.${mode}.placeholder`)}
+                className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none focus-visible:outline-none placeholder:text-v2-subtle"
+              />
+              <button
+                type="submit"
+                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-v2-pill bg-v2-primary px-5 text-base font-semibold text-white transition-[transform,background-color] duration-150 ease-v2-out hover:bg-v2-primary-hover active:scale-[0.97] sm:px-6"
+              >
+                <span className="hidden sm:inline">{t(`common.home.hero.${mode}.cta`)}</span>
+                <ArrowRight
+                  className="size-5 sm:hidden"
+                  aria-label={t(`common.home.hero.${mode}.cta`)}
+                />
+              </button>
+            </form>
+            <p className="mt-4 text-sm text-white/70">{t(`common.home.hero.${mode}.hint`)}</p>
           </div>
         </div>
       </Container>

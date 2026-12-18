@@ -123,7 +123,7 @@ export function CatalogView({
                 <RequestCard
                   key={request._id}
                   request={request}
-                  categoryName={request.category.name}
+                  categoryName={request.category?.name}
                 />
               ))}
             </div>

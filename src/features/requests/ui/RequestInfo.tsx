@@ -147,7 +147,7 @@ export const RequestInfo = ({
                 {t(REQUEST_STATUS_LABELS[request.status as keyof typeof REQUEST_STATUS_LABELS])}
               </Badge>
               <Badge tone="info" className="mb-3 ml-1">
-                {request.category.name}
+                {request.category?.name}
               </Badge>
             </div>
             {isOwner && request.status === RequestStatus.PENDING && (

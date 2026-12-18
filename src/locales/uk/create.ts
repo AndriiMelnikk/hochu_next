@@ -738,15 +738,13 @@ export const messages: Messages = {
   'common.home.audience.sellers.description':
     'Переглядайте актуальні запити та пропонуйте свої умови тим, кому це справді потрібно.',
   'common.home.audience.sellers.cta': 'Переглянути запити',
-  'common.home.testimonials.title': 'Що кажуть користувачі',
   'common.home.promo.link': 'Почати',
   'common.home.hero.tab.hire': 'Шукаю',
   'common.home.hero.tab.work': 'Пропоную',
   'common.home.hero.hire.cta': 'Створити запит',
-  'common.home.hero.work.cta': 'Переглянути запити',
+  'common.home.hero.work.cta': 'Знайти запити',
   'common.home.plans.title': 'Оберіть, як ви хочете користуватись',
   'common.home.plans.subtitle': 'Гнучкі можливості для покупців і продавців',
-  'common.home.plans.popular': 'Популярне',
   'common.home.plans.buyer.name': 'Покупець',
   'common.home.plans.buyer.goal': 'Для разових покупок і замовлень',
   'common.home.plans.buyer.desc': 'Опублікуйте запит і порівняйте пропозиції без зайвих клопотів.',
@@ -765,10 +763,6 @@ export const messages: Messages = {
   'common.home.plans.seller.f3': 'Профіль продавця — рейтинг і відгуки',
   'common.home.plans.seller.f4': 'Сповіщення — не пропускайте нові запити',
   'common.home.plans.seller.cta': 'Переглянути запити',
-  'common.home.quiz.eyebrow': 'Допомога зі стартом',
-  'common.home.quiz.title': 'Не знаєте, з чого почати?',
-  'common.home.quiz.subtitle': 'Оберіть категорію — і ми допоможемо оформити запит.',
-  'common.home.quiz.question': 'Що вам потрібно знайти?',
   'common.home.hiw.title': 'Як це працює',
   'common.home.hiw.tab.buy': 'Для покупців',
   'common.home.hiw.tab.sell': 'Для продавців',
@@ -777,19 +771,15 @@ export const messages: Messages = {
   'common.home.hiw.buy.1.cta': 'Створити запит',
   'common.home.hiw.buy.2.title': 'Отримуйте пропозиції',
   'common.home.hiw.buy.2.desc': 'Продавці самі надсилають ціну та умови.',
-  'common.home.hiw.buy.2.cta': 'Дивитися запити',
   'common.home.hiw.buy.3.title': 'Обирайте найкращу',
   'common.home.hiw.buy.3.desc': 'Порівняйте пропозиції та домовтесь із продавцем.',
-  'common.home.hiw.buy.3.cta': 'Усі категорії',
   'common.home.hiw.sell.1.title': 'Знаходьте клієнтів',
   'common.home.hiw.sell.1.desc': 'Переглядайте актуальні запити у вашій категорії.',
   'common.home.hiw.sell.1.cta': 'Переглянути запити',
   'common.home.hiw.sell.2.title': 'Надсилайте пропозиції',
   'common.home.hiw.sell.2.desc': 'Запропонуйте свою ціну та умови.',
-  'common.home.hiw.sell.2.cta': 'Усі категорії',
   'common.home.hiw.sell.3.title': 'Отримуйте замовлення',
   'common.home.hiw.sell.3.desc': 'Домовтесь із покупцем і виконайте замовлення.',
-  'common.home.hiw.sell.3.cta': 'Переглянути запити',
   'common.home.estimate.title': 'Опишіть запит — ми допоможемо його оформити',
   'common.home.estimate.subtitle':
     'Розкажіть коротко, що вам потрібно, і ми підготуємо чернетку запиту.',
@@ -802,22 +792,6 @@ export const messages: Messages = {
   'support.hero.subtitle': 'Відповіді на поширені питання та зв’язок із командою.',
 
   // Home - Features section
-  'common.home.features.title.prefix': 'Чому',
-  'common.home.features.subtitle': 'Ми змінюємо традиційний підхід до купівлі-продажу',
-  'common.home.features.buyers.title': 'Для покупців',
-  'common.home.features.buyers.description':
-    'Створіть запит за 5 хвилин, отримайте десятки пропозицій і оберіть найкращу',
-  'common.home.features.sellers.title': 'Для продавців',
-  'common.home.features.sellers.description':
-    'Знаходьте клієнтів активно — бачте, які товари шукають покупці, і пропонуйте свої варіанти',
-  'common.home.features.fastSimple.title': 'Швидко і просто',
-  'common.home.features.fastSimple.description':
-    'Без нескінченних пошуків — швидке поєднання попиту та пропозиції',
-  'common.home.features.safe.title': 'Безпечно',
-  'common.home.features.safe.description':
-    'Рейтинги, відгуки, верифікація користувачів та захист від шахрайства',
-
-  // Home - Latest requests section
   'common.home.latestRequests.title.prefix': 'Останні',
   'common.home.latestRequests.title.emphasis': 'запити',
   'common.home.latestRequests.subtitle': 'Перегляньте нещодавно опубліковані запити від покупців',
@@ -933,36 +907,14 @@ export const messages: Messages = {
   'common.home.trust.proposals.label': 'щоб описати, що потрібно',
   'common.home.trust.rating.value': '1 акаунт',
   'common.home.trust.rating.label': 'для покупця й продавця',
-  'common.home.testimonials.subtitle':
-    'Приклади того, як покупці й продавці використовують Shukayu',
   'common.home.cta.title': 'Готові отримати пропозиції?',
   'common.home.cta.description':
     'Опублікуйте перший запит безкоштовно або знайдіть клієнтів серед нових запитів покупців.',
   'common.home.cta.create': 'Створити запит',
-  'common.home.testimonials.1.quote':
-    'Шукала велосипед для сина. За вечір отримала чотири пропозиції — порівняла ціни, поспілкувалась у чаті й забрала покупку того ж вихідного.',
-  'common.home.testimonials.1.name': 'Олена К.',
-  'common.home.testimonials.1.role': 'Покупець · Львів',
-  'common.home.testimonials.2.quote':
-    'Раніше чекав дзвінків від клієнтів. Тепер сам відкриваю стрічку, бачу, хто що шукає, і пишу першим. За місяць знайшов двох постійних клієнтів.',
-  'common.home.testimonials.2.name': 'Андрій М.',
-  'common.home.testimonials.2.role': 'Майстер із ремонту техніки · Київ',
-  'common.home.testimonials.3.quote':
-    'Потрібні були меблі на замовлення. Додала до запиту фото кімнати — майстри самі прорахували вартість і терміни, лишилось обрати.',
-  'common.home.testimonials.3.name': 'Ірина Л.',
-  'common.home.testimonials.3.role': 'Покупець · Одеса',
-  'common.home.testimonials.4.quote':
-    'Зручно, що в запиті одразу є бюджет і місто. Не витрачаю час на «а скільки коштує» — надсилаю конкретну пропозицію й чекаю відповіді.',
-  'common.home.testimonials.4.name': 'Максим Б.',
-  'common.home.testimonials.4.role': 'Магазин електроніки · Дніпро',
-  'common.home.testimonials.5.quote':
-    'Шукав запчастини до старого авто. В оголошеннях тиша, а тут за день відгукнулося троє продавців — один навіть привіз до міста.',
-  'common.home.testimonials.5.name': 'Тарас Г.',
-  'common.home.testimonials.5.role': 'Покупець · Івано-Франківськ',
-  'common.home.testimonials.6.quote':
-    'Побачила, що люди шукають подарунки ручної роботи, і запропонувала свої. Подобається, що покупець бачить мій рейтинг і відгуки.',
-  'common.home.testimonials.6.name': 'Наталія С.',
-  'common.home.testimonials.6.role': 'Майстриня хендмейду · Харків',
   'request.detail.photoAlt': 'Фото',
   'proposal.item.unknownSeller': 'Продавець',
+  'common.home.hero.hire.placeholder': 'Напр.: велосипед, ремонт iPhone',
+  'common.home.hero.work.placeholder': 'Напр.: меблі, запчастини, ремонт',
+  'common.home.hero.hire.hint': 'Безкоштовно · пропозиції приходять від продавців самі',
+  'common.home.hero.work.hint': 'Покупці вже вказали бюджет і місто — надсилайте пропозицію першим',
 };

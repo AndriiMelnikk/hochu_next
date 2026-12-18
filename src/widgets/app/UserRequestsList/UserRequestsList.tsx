@@ -194,7 +194,7 @@ export default function UserRequestsList({ userId, userType }: UserRequestsListP
             <RequestCard
               key={request._id.toString()}
               request={request}
-              categoryName={request.category.name}
+              categoryName={request.category?.name}
               status={request.status as RequestStatus}
               variant="row"
             />

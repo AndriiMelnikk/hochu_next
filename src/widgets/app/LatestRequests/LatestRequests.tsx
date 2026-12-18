@@ -52,7 +52,7 @@ const LatestRequests = ({ initialData }: { initialData?: IGetRequestsResponse })
               <RequestCard
                 key={request._id}
                 request={request as IRequest}
-                categoryName={request.category.name}
+                categoryName={request.category?.name}
               />
             ))}
           </div>

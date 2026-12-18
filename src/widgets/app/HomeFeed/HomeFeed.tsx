@@ -55,7 +55,7 @@ function RequestRows({ category, pageSize }: { category?: string; pageSize: numb
         <RequestCard
           key={request._id}
           request={request as IRequest}
-          categoryName={request.category.name}
+          categoryName={request.category?.name}
           variant="row"
         />
       ))}
@@ -93,7 +93,7 @@ function CategoryRow({ id, title }: { id: string; title: string }) {
           <RequestCard
             key={request._id}
             request={request as IRequest}
-            categoryName={request.category.name}
+            categoryName={request.category?.name}
             variant="row"
           />
         ))}

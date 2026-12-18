@@ -733,15 +733,13 @@ export const messages: Messages = {
   'common.home.audience.sellers.description':
     'Browse live requests and offer your terms to people who actually need it.',
   'common.home.audience.sellers.cta': 'Browse requests',
-  'common.home.testimonials.title': 'What users say',
   'common.home.promo.link': 'Get started',
   'common.home.hero.tab.hire': 'Buy',
   'common.home.hero.tab.work': 'Sell',
-  'common.home.hero.hire.cta': 'Create a request',
-  'common.home.hero.work.cta': 'Browse requests',
+  'common.home.hero.hire.cta': 'Create request',
+  'common.home.hero.work.cta': 'Find requests',
   'common.home.plans.title': 'Choose how you want to use it',
   'common.home.plans.subtitle': 'Flexible options for buyers and sellers',
-  'common.home.plans.popular': 'Popular',
   'common.home.plans.buyer.name': 'Buyer',
   'common.home.plans.buyer.goal': 'For one-off purchases and orders',
   'common.home.plans.buyer.desc': 'Post a request and compare offers without the hassle.',
@@ -760,10 +758,6 @@ export const messages: Messages = {
   'common.home.plans.seller.f3': 'Seller profile - rating and reviews',
   'common.home.plans.seller.f4': 'Notifications - never miss a new request',
   'common.home.plans.seller.cta': 'Browse requests',
-  'common.home.quiz.eyebrow': 'Help getting started',
-  'common.home.quiz.title': 'Not sure where to start?',
-  'common.home.quiz.subtitle': 'Pick a category and we will help you shape your request.',
-  'common.home.quiz.question': 'What do you need to find?',
   'common.home.hiw.title': 'How it works',
   'common.home.hiw.tab.buy': 'For buyers',
   'common.home.hiw.tab.sell': 'For sellers',
@@ -772,19 +766,15 @@ export const messages: Messages = {
   'common.home.hiw.buy.1.cta': 'Create a request',
   'common.home.hiw.buy.2.title': 'Get offers',
   'common.home.hiw.buy.2.desc': 'Sellers send their price and terms.',
-  'common.home.hiw.buy.2.cta': 'Browse requests',
   'common.home.hiw.buy.3.title': 'Choose the best one',
   'common.home.hiw.buy.3.desc': 'Compare offers and agree with the seller.',
-  'common.home.hiw.buy.3.cta': 'All categories',
   'common.home.hiw.sell.1.title': 'Find customers',
   'common.home.hiw.sell.1.desc': 'Browse active requests in your category.',
   'common.home.hiw.sell.1.cta': 'Browse requests',
   'common.home.hiw.sell.2.title': 'Send offers',
   'common.home.hiw.sell.2.desc': 'Propose your price and terms.',
-  'common.home.hiw.sell.2.cta': 'All categories',
   'common.home.hiw.sell.3.title': 'Get orders',
   'common.home.hiw.sell.3.desc': 'Agree with the buyer and complete the order.',
-  'common.home.hiw.sell.3.cta': 'Browse requests',
   'common.home.estimate.title': 'Describe your request - we will help shape it',
   'common.home.estimate.subtitle':
     'Tell us briefly what you need and we will prepare a draft request.',
@@ -797,22 +787,6 @@ export const messages: Messages = {
   'support.hero.subtitle': 'Answers to common questions and a way to reach our team.',
 
   // Home - Features section
-  'common.home.features.title.prefix': 'Why',
-  'common.home.features.subtitle': 'We change the traditional approach to buying and selling',
-  'common.home.features.buyers.title': 'For buyers',
-  'common.home.features.buyers.description':
-    'Create a request in 5 minutes, get dozens of proposals and choose the best one',
-  'common.home.features.sellers.title': 'For sellers',
-  'common.home.features.sellers.description':
-    'Find clients actively — see which goods buyers are looking for and offer your options',
-  'common.home.features.fastSimple.title': 'Fast and simple',
-  'common.home.features.fastSimple.description':
-    'No endless searching — a fast match between demand and supply',
-  'common.home.features.safe.title': 'Safe',
-  'common.home.features.safe.description':
-    'Ratings, reviews, user verification and fraud protection',
-
-  // Home - Latest requests section
   'common.home.latestRequests.title.prefix': 'Latest',
   'common.home.latestRequests.title.emphasis': 'requests',
   'common.home.latestRequests.subtitle': 'Browse recently published requests from buyers',
@@ -926,35 +900,15 @@ export const messages: Messages = {
   'common.home.trust.proposals.label': 'to describe what you need',
   'common.home.trust.rating.value': '1 account',
   'common.home.trust.rating.label': 'for both buyer and seller',
-  'common.home.testimonials.subtitle': 'Examples of how buyers and sellers use Shukayu',
   'common.home.cta.title': 'Ready to get offers?',
   'common.home.cta.description':
     'Post your first request for free or find customers among new buyer requests.',
   'common.home.cta.create': 'Create a request',
-  'common.home.testimonials.1.quote':
-    'I was looking for a bike for my son. By the evening I had four offers — compared prices, chatted, and picked it up that weekend.',
-  'common.home.testimonials.1.name': 'Olena K.',
-  'common.home.testimonials.1.role': 'Buyer · Lviv',
-  'common.home.testimonials.2.quote':
-    'I used to wait for customers to call. Now I open the feed, see who needs what, and write first. Found two regular clients in a month.',
-  'common.home.testimonials.2.name': 'Andrii M.',
-  'common.home.testimonials.2.role': 'Appliance repair · Kyiv',
-  'common.home.testimonials.3.quote':
-    'I needed custom furniture. I attached a photo of the room and craftsmen priced it and gave timelines themselves — I only had to choose.',
-  'common.home.testimonials.3.name': 'Iryna L.',
-  'common.home.testimonials.3.role': 'Buyer · Odesa',
-  'common.home.testimonials.4.quote':
-    "It's convenient that a request already has a budget and a city. No time wasted on “how much is it” — I send a concrete offer and wait.",
-  'common.home.testimonials.4.name': 'Maksym B.',
-  'common.home.testimonials.4.role': 'Electronics store · Dnipro',
-  'common.home.testimonials.5.quote':
-    'I needed parts for an old car. Classifieds were silent, but here three sellers replied within a day — one even delivered to my city.',
-  'common.home.testimonials.5.name': 'Taras H.',
-  'common.home.testimonials.5.role': 'Buyer · Ivano-Frankivsk',
-  'common.home.testimonials.6.quote':
-    'I saw people searching for handmade gifts and offered mine. I like that buyers can see my rating and reviews.',
-  'common.home.testimonials.6.name': 'Nataliia S.',
-  'common.home.testimonials.6.role': 'Handmade maker · Kharkiv',
   'request.detail.photoAlt': 'Photo',
   'proposal.item.unknownSeller': 'Seller',
+  'common.home.hero.hire.placeholder': 'E.g. a bike, iPhone repair',
+  'common.home.hero.work.placeholder': 'E.g. furniture, parts, repairs',
+  'common.home.hero.hire.hint': 'Free · sellers send you offers themselves',
+  'common.home.hero.work.hint':
+    'Buyers already set a budget and city — be the first to send an offer',
 };

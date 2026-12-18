@@ -36,7 +36,6 @@ const Plans = () => {
           />
           <PlanCard
             highlighted
-            badge={t('common.home.plans.popular')}
             name={t('common.home.plans.seller.name')}
             goal={t('common.home.plans.seller.goal')}
             description={t('common.home.plans.seller.desc')}

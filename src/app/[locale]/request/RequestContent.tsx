@@ -185,7 +185,7 @@ export default function RequestContent({ initialData, initialParams }: RequestCo
                 <RequestCard
                   key={request._id.toString()}
                   request={request}
-                  categoryName={request.category.name}
+                  categoryName={request.category?.name}
                   variant="row"
                 />
               ))}

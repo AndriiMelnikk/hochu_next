@@ -28,6 +28,7 @@ import {
   REQUEST_URGENCY_LABELS,
 } from '@/entities/request';
 import { routes } from '@/app/router/routes';
+import { clearCreateDraftTitle, readCreateDraftTitle } from '../lib/createDraft';
 import {
   Button,
   Form,
@@ -75,7 +76,7 @@ export const CreateRequestForm = () => {
   const form = useForm<ICreateRequestRequest>({
     resolver: zodResolver(createRequestSchema),
     defaultValues: {
-      title: '',
+      title: readCreateDraftTitle(),
       description: '',
       category: '',
       budgetMin: undefined,
@@ -123,6 +124,7 @@ export const CreateRequestForm = () => {
   const onSubmit = async (data: ICreateRequestRequest) => {
     try {
       const created = await createRequest(data);
+      clearCreateDraftTitle();
       toast.success(t('request.create.success'));
       router.push(routes.REQUEST_ID(created._id));
     } catch (err: unknown) {
