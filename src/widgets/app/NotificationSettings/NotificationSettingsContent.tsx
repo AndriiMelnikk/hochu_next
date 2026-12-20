@@ -28,7 +28,7 @@ import {
   TelegramConnectSection,
   ToggleRow,
 } from '@/features/notifications';
-import { Button, CityCombobox, Label, LoadingState, Pagination } from '@/ui-v2';
+import { Button, CityCombobox, ErrorState, Label, LoadingState, Pagination } from '@/ui-v2';
 
 type ProfileType = 'buyer' | 'seller';
 
@@ -92,7 +92,12 @@ export default function NotificationSettingsContent() {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
 
-  const { data: profiles = [], isLoading: isProfilesLoading } = useProfiles();
+  const {
+    data: profiles = [],
+    isLoading: isProfilesLoading,
+    isError: isProfilesError,
+    refetch: refetchProfiles,
+  } = useProfiles();
   const sellerProfile = profiles.find((p) => p.type === 'seller');
   const { data: telegramStatus } = useTelegramLinkStatus();
   const telegramLinked = telegramStatus?.linked ?? false;
@@ -108,6 +113,7 @@ export default function NotificationSettingsContent() {
     prefsById[p._id] = prefsResults[i]?.data;
   });
   const prefsLoading = prefsResults.some((r) => r.isLoading);
+  const prefsError = prefsResults.some((r) => r.isError);
 
   const savePreferences = useUpdateNotificationPreferencesBatch({
     meta: { errorMessage: t('profile.notifications.saveError') },
@@ -184,6 +190,23 @@ export default function NotificationSettingsContent() {
 
   if (isProfilesLoading || prefsLoading) {
     return <LoadingState variant="inline" />;
+  }
+
+  // Без збережених налаштувань не показуємо перемикачі з дефолтами — інакше збереження
+  // перезапише реальні налаштування користувача.
+  if (isProfilesError || prefsError) {
+    return (
+      <ErrorState
+        message={t('profile.notifications.loadError')}
+        retry={{
+          label: t('common.error.retry'),
+          onClick: () => {
+            if (isProfilesError) void refetchProfiles();
+            prefsResults.forEach((r) => r.isError && void r.refetch());
+          },
+        }}
+      />
+    );
   }
 
   return (
@@ -328,7 +351,10 @@ function SubscriptionsSection({ sellerProfileId }: { sellerProfileId: string }) 
   const t = (id: string) => i18n._(id);
   const [page, setPage] = useState(1);
   const pageSize = 10;
-  const { data, isLoading } = useRequestSubscriptions(sellerProfileId, { page, pageSize });
+  const { data, isLoading, isError, isRefetching, refetch } = useRequestSubscriptions(
+    sellerProfileId,
+    { page, pageSize },
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<IRequestSubscription | null>(null);
   const deleteSubscription = useDeleteRequestSubscription(sellerProfileId, {
@@ -368,7 +394,18 @@ function SubscriptionsSection({ sellerProfileId }: { sellerProfileId: string }) 
       </div>
 
       {isLoading && <LoadingState variant="inline" />}
-      {!isLoading && subscriptions.length === 0 && (
+      {isError && (
+        <ErrorState
+          className="py-6"
+          message={t('profile.notifications.subscriptions.loadError')}
+          retry={{
+            label: t('common.error.retry'),
+            onClick: () => void refetch(),
+            loading: isRefetching,
+          }}
+        />
+      )}
+      {!isLoading && !isError && subscriptions.length === 0 && (
         <p className="text-sm text-v2-muted">{t('profile.notifications.subscriptions.empty')}</p>
       )}
 

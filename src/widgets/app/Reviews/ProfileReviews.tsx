@@ -3,7 +3,15 @@ import { Star } from 'lucide-react';
 import { useLingui } from '@lingui/react';
 import { useReviewStats } from '@entities/review';
 import { ReviewsList } from '@entities/review/ui/ReviewsList/ReviewsList';
-import { LoadingState, Rating, Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui-v2';
+import {
+  ErrorState,
+  LoadingState,
+  Rating,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/ui-v2';
 
 interface ProfileReviewsProps {
   profileId: string;
@@ -12,7 +20,7 @@ interface ProfileReviewsProps {
 export const ProfileReviews: FC<ProfileReviewsProps> = ({ profileId }) => {
   const { i18n } = useLingui();
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
-  const { data: reviewStats, isLoading } = useReviewStats(profileId);
+  const { data: reviewStats, isLoading, isRefetching, refetch } = useReviewStats(profileId);
   const [activeTab, setActiveTab] = useState('about-me');
 
   const avgRating = useMemo(() => {
@@ -37,7 +45,16 @@ export const ProfileReviews: FC<ProfileReviewsProps> = ({ profileId }) => {
   }
 
   if (!reviewStats) {
-    return <p className="py-8 text-center text-v2-muted">{t('review.statsError')}</p>;
+    return (
+      <ErrorState
+        message={t('review.statsError')}
+        retry={{
+          label: t('common.error.retry'),
+          onClick: () => void refetch(),
+          loading: isRefetching,
+        }}
+      />
+    );
   }
 
   return (

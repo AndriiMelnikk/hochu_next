@@ -132,7 +132,7 @@ export const messages: Messages = {
   'request.detail.changes.photosUpdated': 'Photos updated',
   'request.detail.clarification': 'Clarification',
   'request.detail.photos': 'Photos ({count})',
-  'request.detail.proposalsLoadError': 'Failed to load proposals. Please try again later.',
+  'request.detail.proposalsLoadError': 'Couldn’t load proposals',
   'request.detail.proposalsEmpty': 'No proposals yet.',
   'request.detail.acceptedProposal.title': 'Selected proposal',
 
@@ -175,9 +175,10 @@ export const messages: Messages = {
   'request.sidebar.buyer': 'Buyer',
   'request.sidebar.memberSince': 'Member since {date}',
   'request.sidebar.rating': 'Rating',
+  'request.sidebar.reviewsCount': '({count, plural, one {# review} other {# reviews}})',
+  'request.sidebar.noReviews': 'No reviews yet',
   'request.sidebar.completedDeals': 'Completed deals',
-  'request.sidebar.buyerTrust':
-    'This user has a good history on the platform. Check reviews before collaborating.',
+  'request.sidebar.buyerTrust': 'Check the buyer’s profile and reviews before making a deal.',
   'request.sidebar.competition': 'Competition',
   'request.sidebar.otherProposals': 'other proposals',
   'request.sidebar.competitionHint':
@@ -282,6 +283,7 @@ export const messages: Messages = {
   'proposal.cancelAccepted.error': 'Failed to cancel selected seller',
 
   'proposal.contact.title': 'Contact seller',
+  'proposal.contact.loadError': 'Couldn’t load contacts',
   'proposal.contact.noContacts': 'No contacts to contact',
   'contact.channel.phone': 'Phone',
   'contact.channel.email': 'Email',
@@ -600,6 +602,8 @@ export const messages: Messages = {
   'profile.notifications.subscriptions.description':
     'Get notified about new requests matching your filters',
   'profile.notifications.subscriptions.add': 'Add subscription',
+  'profile.notifications.loadError': 'Couldn’t load notification settings',
+  'profile.notifications.subscriptions.loadError': 'Couldn’t load subscriptions',
   'profile.notifications.subscriptions.empty': 'No subscriptions yet',
   'profile.notifications.subscriptions.active': 'Active subscription',
   'profile.notifications.subscriptions.inactive': 'Inactive subscription',
@@ -723,6 +727,7 @@ export const messages: Messages = {
   'common.home.trust.title': 'Shukayu in numbers',
   'common.home.categories.title': 'Pick a category',
   'common.home.categories.subtitle': 'Browse requests by topic or create your own',
+  'common.home.categories.error': 'Couldn’t load categories',
   'common.home.categories.viewAll': 'All categories',
   'common.home.audience.buyers.title': 'Looking for a product or service?',
   'common.home.audience.buyers.description':

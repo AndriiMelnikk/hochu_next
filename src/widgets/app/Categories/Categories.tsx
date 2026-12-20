@@ -19,7 +19,15 @@ import { useLingui } from '@lingui/react';
 import { routes } from '@/app/router/routes';
 import { useCategories } from '@/entities/category';
 import Link from '@/shared/ui/link';
-import { CategoryTile, Container, LoadingState, Section, SectionHeader, TextLink } from '@/ui-v2';
+import {
+  CategoryTile,
+  Container,
+  ErrorState,
+  LoadingState,
+  Section,
+  SectionHeader,
+  TextLink,
+} from '@/ui-v2';
 
 const ICONS: LucideIcon[] = [
   Atom,
@@ -37,7 +45,7 @@ const ICONS: LucideIcon[] = [
 const Categories = () => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
-  const { data: categories = [], isLoading } = useCategories();
+  const { data: categories = [], isLoading, isError, isRefetching, refetch } = useCategories();
   const top = useMemo(() => categories.filter((c) => !c.parentId).slice(0, 10), [categories]);
 
   return (
@@ -53,6 +61,15 @@ const Categories = () => {
         />
         {isLoading ? (
           <LoadingState />
+        ) : isError ? (
+          <ErrorState
+            message={t('common.home.categories.error')}
+            retry={{
+              label: t('common.error.retry'),
+              onClick: () => void refetch(),
+              loading: isRefetching,
+            }}
+          />
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
             {top.map((c, i) => {

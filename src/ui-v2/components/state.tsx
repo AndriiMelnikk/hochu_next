@@ -3,6 +3,8 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
+import { Button } from './button';
+
 /** Індикатор завантаження: `inline` — текст у рядку, `block` — по центру блоку. */
 export function LoadingState({
   variant = 'block',
@@ -26,17 +28,38 @@ export function LoadingState({
   );
 }
 
+/**
+ * Стан помилки. `retry` додає кнопку повтору (зазвичай `refetch` з React Query) —
+ * блок із запитом не повинен лишатися порожнім чи «вічно» завантажуватись.
+ */
 export function ErrorState({
   variant = 'block',
   message = 'Помилка завантаження',
+  retry,
   className,
 }: {
   variant?: 'inline' | 'block';
   message?: string;
+  retry?: { label: string; onClick: () => void; loading?: boolean };
   className?: string;
 }) {
   if (variant === 'inline')
     return <span className={cn('text-v2-danger', className)}>{message}</span>;
+  if (retry)
+    return (
+      <div
+        role="alert"
+        className={cn('flex flex-col items-center gap-3 py-12 text-center', className)}
+      >
+        <p className="flex items-center gap-2 text-v2-danger">
+          <AlertCircle className="size-5 shrink-0" aria-hidden />
+          {message}
+        </p>
+        <Button variant="outline" onClick={retry.onClick} loading={retry.loading}>
+          {retry.label}
+        </Button>
+      </div>
+    );
   return (
     <div
       role="alert"

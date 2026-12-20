@@ -4,7 +4,11 @@ import { getProposalsResponseSchema } from '../schemas/proposalSchema';
 import type { IGetProposalsRequest } from '../types/requests/GetProposals';
 import { proposalKeys } from './queryKeys';
 
-export const useProposals = (requestId?: string | number, params?: IGetProposalsRequest) => {
+export const useProposals = (
+  requestId?: string | number,
+  params?: IGetProposalsRequest,
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: proposalKeys.list(requestId, params),
     queryFn: async () => {
@@ -12,6 +16,6 @@ export const useProposals = (requestId?: string | number, params?: IGetProposals
       const data = await proposalService.getByRequestId(requestId, params ?? {});
       return getProposalsResponseSchema.parse(data);
     },
-    enabled: !!requestId,
+    enabled: !!requestId && (options?.enabled ?? true),
   });
 };

@@ -298,6 +298,7 @@ export default function RequestDetailContent({
                   buyerId={buyer?._id}
                   type="pending"
                   requestStatus={request.status}
+                  knownCount={request.pendingProposalsCount}
                 />
               </Suspense>
             </TabsContent>
@@ -314,6 +315,7 @@ export default function RequestDetailContent({
                   buyerId={buyer?._id}
                   status={ProposalStatus.REJECTED}
                   type="rejected"
+                  knownCount={request.rejectedProposalsCount}
                 />
               </Suspense>
             </TabsContent>

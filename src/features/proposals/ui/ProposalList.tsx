@@ -4,7 +4,7 @@ import { useLingui } from '@lingui/react';
 import { ProposalItem } from './ProposalItem';
 import { useProposals, type IProposalWithSeller, ProposalStatus } from '@/entities/proposal';
 import { useQueryPagination } from '@shared/hooks';
-import { LoadingState, Pagination } from '@/ui-v2';
+import { EmptyState, ErrorState, LoadingState, Pagination } from '@/ui-v2';
 import { useMemo } from 'react';
 import { RequestStatus } from '@/entities/request';
 
@@ -18,6 +18,8 @@ interface ProposalListProps {
   status?: ProposalStatus;
   type?: 'pending' | 'rejected';
   requestStatus?: RequestStatus;
+  /** Лічильник із запиту: якщо 0 — не вантажимо список, одразу порожній стан. */
+  knownCount?: number;
 }
 
 export const ProposalList = ({
@@ -30,6 +32,7 @@ export const ProposalList = ({
   status,
   type,
   requestStatus,
+  knownCount,
 }: ProposalListProps) => {
   const { i18n } = useLingui();
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
@@ -37,14 +40,38 @@ export const ProposalList = ({
   const paginationOptions = useMemo(() => ({ pageSize: 100 }), []);
   const { page, pageSize, setPage } = useQueryPagination<Record<string, never>>(paginationOptions);
 
-  const { data, isLoading, error } = useProposals(requestId, { page, pageSize, status });
+  // Прийнята пропозиція показується у вкладці «Активні» лише для закритого запиту,
+  // тож для активного запиту (або вкладки відхилених) нуль у лічильнику = порожній список.
+  const knownEmpty =
+    knownCount === 0 &&
+    (status === ProposalStatus.REJECTED || requestStatus === RequestStatus.ACTIVE);
+
+  const { data, isLoading, isError, isRefetching, refetch } = useProposals(
+    requestId,
+    { page, pageSize, status },
+    { enabled: !knownEmpty },
+  );
+
+  if (knownEmpty) {
+    return <EmptyState className="py-8">{t('request.detail.proposalsEmpty')}</EmptyState>;
+  }
 
   if (isLoading) {
     return <LoadingState className="min-h-[30vh]" />;
   }
 
-  if (error) {
-    return <p className="text-sm text-v2-danger py-4">{t('request.detail.proposalsLoadError')}</p>;
+  if (isError) {
+    return (
+      <ErrorState
+        className="py-8"
+        message={t('request.detail.proposalsLoadError')}
+        retry={{
+          label: t('common.error.retry'),
+          onClick: () => void refetch(),
+          loading: isRefetching,
+        }}
+      />
+    );
   }
 
   const proposals = data?.results ?? [];
@@ -76,7 +103,7 @@ export const ProposalList = ({
   };
 
   if (!acceptedProposal && visibleProposals.length === 0) {
-    return <p className="text-sm text-v2-muted py-4">{t('request.detail.proposalsEmpty')}</p>;
+    return <EmptyState className="py-8">{t('request.detail.proposalsEmpty')}</EmptyState>;
   }
 
   return (

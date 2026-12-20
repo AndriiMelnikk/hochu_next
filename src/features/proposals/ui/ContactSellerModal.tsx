@@ -10,12 +10,19 @@ import {
   Send,
   MessageCircle,
   MessageSquare,
-  Loader2,
 } from 'lucide-react';
 import { useUserContacts } from '@/entities/user/hooks/useUserContacts';
 import { ContactChannel } from '@/entities/user/types/User';
 import Link from '@/shared/ui/link';
-import { Button, Modal, ModalContent, ModalHeader, ModalTitle } from '@/ui-v2';
+import {
+  Button,
+  ErrorState,
+  LoadingState,
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalTitle,
+} from '@/ui-v2';
 
 interface ContactSellerModalProps {
   userId: string;
@@ -61,7 +68,13 @@ export const ContactSellerModal = ({ userId, open, onOpenChange }: ContactSeller
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
 
-  const { data: contacts, isLoading } = useUserContacts(userId, {
+  const {
+    data: contacts,
+    isLoading,
+    isError,
+    isRefetching,
+    refetch,
+  } = useUserContacts(userId, {
     enabled: open,
   });
 
@@ -80,9 +93,17 @@ export const ContactSellerModal = ({ userId, open, onOpenChange }: ContactSeller
 
         <div className="py-4">
           {isLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-v2-primary" />
-            </div>
+            <LoadingState className="py-8" />
+          ) : isError ? (
+            <ErrorState
+              className="py-8"
+              message={t('proposal.contact.loadError')}
+              retry={{
+                label: t('common.error.retry'),
+                onClick: () => void refetch(),
+                loading: isRefetching,
+              }}
+            />
           ) : !hasContacts ? (
             <div className="text-center text-v2-muted py-8">{t('proposal.contact.noContacts')}</div>
           ) : (

@@ -132,7 +132,7 @@ export const messages: Messages = {
   'request.detail.changes.photosUpdated': 'Фото оновлено',
   'request.detail.clarification': 'Уточнення',
   'request.detail.photos': 'Фотографії ({count})',
-  'request.detail.proposalsLoadError': 'Не вдалося завантажити пропозиції. Спробуйте пізніше.',
+  'request.detail.proposalsLoadError': 'Не вдалося завантажити пропозиції',
   'request.detail.proposalsEmpty': 'Пропозицій поки немає.',
   'request.detail.acceptedProposal.title': 'Обрана пропозиція',
 
@@ -175,9 +175,11 @@ export const messages: Messages = {
   'request.sidebar.buyer': 'Замовник',
   'request.sidebar.memberSince': 'На платформі з {date} року',
   'request.sidebar.rating': 'Рейтинг',
+  'request.sidebar.reviewsCount':
+    '({count, plural, one {# відгук} few {# відгуки} many {# відгуків} other {# відгуку}})',
+  'request.sidebar.noReviews': 'Ще немає відгуків',
   'request.sidebar.completedDeals': 'Виконаних угод',
-  'request.sidebar.buyerTrust':
-    'Цей користувач має гарну історію співпраці на платформі. Перевірте відгуки перед співпрацею.',
+  'request.sidebar.buyerTrust': 'Перед угодою перегляньте профіль і відгуки замовника.',
   'request.sidebar.competition': 'Конкуренція',
   'request.sidebar.otherProposals': 'інших пропозицій',
   'request.sidebar.competitionHint':
@@ -282,6 +284,7 @@ export const messages: Messages = {
   'proposal.cancelAccepted.success': 'Вибір продавця скасовано',
   'proposal.cancelAccepted.error': 'Не вдалося скасувати вибір продавця',
   'proposal.contact.title': "Зв'язатися з продавцем",
+  'proposal.contact.loadError': 'Не вдалося завантажити контакти',
   'proposal.contact.noContacts': "Немає контактів для зв'язку",
   'contact.channel.phone': 'Телефон',
   'contact.channel.email': 'Email',
@@ -605,6 +608,8 @@ export const messages: Messages = {
   'profile.notifications.subscriptions.description':
     'Отримуйте сповіщення про нові запити за обраними фільтрами',
   'profile.notifications.subscriptions.add': 'Додати підписку',
+  'profile.notifications.loadError': 'Не вдалося завантажити налаштування сповіщень',
+  'profile.notifications.subscriptions.loadError': 'Не вдалося завантажити підписки',
   'profile.notifications.subscriptions.empty': 'Підписок ще немає',
   'profile.notifications.subscriptions.active': 'Активна підписка',
   'profile.notifications.subscriptions.inactive': 'Неактивна підписка',
@@ -728,6 +733,7 @@ export const messages: Messages = {
   'common.home.trust.title': 'Shukayu у цифрах',
   'common.home.categories.title': 'Оберіть категорію',
   'common.home.categories.subtitle': 'Перегляньте запити за напрямами або створіть власний',
+  'common.home.categories.error': 'Не вдалося завантажити категорії',
   'common.home.categories.viewAll': 'Усі категорії',
   'common.home.audience.buyers.title': 'Шукаєте товар чи послугу?',
   'common.home.audience.buyers.description':

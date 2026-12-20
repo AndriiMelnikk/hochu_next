@@ -34,6 +34,9 @@ export const RequestSidebar = ({
     ? format(new Date(buyer.memberSince), 'd MMMM yyyy', { locale: dateLocale })
     : '';
   const fullName = `${buyer.name} ${buyer.lastName || ''}`.trim();
+  const rating = Number(buyer.rating) || 0;
+  const reviewsCount = buyer.reviewsCount ?? 0;
+  const hasRating = rating > 0;
 
   return (
     <div className="ui-v2 space-y-6 lg:sticky lg:top-24">
@@ -113,11 +116,19 @@ export const RequestSidebar = ({
         <dl className="space-y-3 border-t border-v2-border pt-4 text-sm">
           <div className="flex items-center justify-between">
             <dt className="text-v2-muted">{t('request.sidebar.rating')}</dt>
-            <dd className="flex items-center gap-1 font-semibold">
-              <Rating value={Number(buyer.rating) || 0} />
-              {buyer.rating}
-              <span className="font-[450] text-v2-muted">({buyer.xp || 0})</span>
-            </dd>
+            {hasRating ? (
+              <dd className="flex items-center gap-1 font-semibold">
+                <Rating value={rating} />
+                <span className="tabular-nums">{rating.toFixed(1)}</span>
+                {reviewsCount > 0 && (
+                  <span className="font-[450] text-v2-muted">
+                    {t('request.sidebar.reviewsCount', { count: reviewsCount })}
+                  </span>
+                )}
+              </dd>
+            ) : (
+              <dd className="text-v2-muted">{t('request.sidebar.noReviews')}</dd>
+            )}
           </div>
           <div className="flex items-center justify-between">
             <dt className="text-v2-muted">{t('request.sidebar.completedDeals')}</dt>
