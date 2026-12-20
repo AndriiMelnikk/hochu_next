@@ -924,4 +924,79 @@ export const messages: Messages = {
   'request.mine.countSeller': 'Запитів із вашими пропозиціями: {count}',
   'profile.tabs.myRequests': 'Мої запити',
   'profile.tabs.myProposals': 'Мої пропозиції',
+  // Банер статусу неактивного запиту
+  'request.statusBanner.completed.title': 'Запит виконано',
+  'request.statusBanner.completed.visitor':
+    'Покупець уже отримав товар і закрив угоду. Нові пропозиції не приймаються.',
+  'request.statusBanner.completed.owner':
+    'Угоду завершено. Не забудьте залишити відгук про продавця.',
+  'request.statusBanner.closed.title': 'Продавця вже обрано',
+  'request.statusBanner.closed.visitor':
+    'Покупець обрав пропозицію, угода триває. Нові пропозиції не приймаються.',
+  'request.statusBanner.closed.owner':
+    'Ви обрали продавця. Підтвердіть виконання, коли отримаєте товар.',
+  'request.statusBanner.cancelled.title': 'Запит скасовано',
+  'request.statusBanner.cancelled.visitor':
+    'Покупець скасував цей запит. Нові пропозиції не приймаються.',
+  'request.statusBanner.cancelled.owner':
+    'Ви скасували цей запит. Він більше не приймає пропозиції.',
+  'request.statusBanner.pending.title': 'Запит на модерації',
+  'request.statusBanner.pending.visitor':
+    'Запит ще перевіряють. Подати пропозицію можна буде після схвалення.',
+  'request.statusBanner.pending.owner': '',
+  'request.statusBanner.rejected.title': 'Запит відхилено',
+  'request.statusBanner.rejected.visitor':
+    'Запит не пройшов модерацію і недоступний для пропозицій.',
+  'request.statusBanner.rejected.owner': '',
+  'request.statusBanner.similar': 'Схожі активні запити',
+
+  // Галерея фото запиту
+  'request.gallery.open': 'Відкрити фото {index} з {count}',
+  'request.gallery.show': 'Показати фото {index}',
+  'request.gallery.prev': 'Попереднє фото',
+  'request.gallery.next': 'Наступне фото',
+  'request.gallery.zoom': 'Збільшити',
+
+  // Профілі
+  'profile.profiles.statRating': 'Рейтинг',
+  'profile.profiles.statXp': 'XP',
+  'profile.profiles.statDeals': 'Угод',
+  'profile.profiles.switchTo': 'Перейти',
+
+  // Контакти
+  'profile.contacts.hintOne':
+    'Достатньо одного каналу. Контакти бачить лише той, з ким ви домовились про угоду.',
+
+  // Вибір категорій
+  'profile.notifications.categories.allHint': 'Без обмежень — усі категорії',
+  'profile.notifications.categories.choose': 'Обрати категорії',
+  'profile.notifications.categories.edit': 'Змінити категорії',
+  'profile.notifications.categories.search': 'Пошук категорії…',
+  'profile.notifications.categories.selected': 'Обрано: {count}',
+  'profile.notifications.categories.clear': 'Очистити',
+  'profile.notifications.categories.done': 'Готово',
+  'profile.notifications.categories.expand': 'Показати підкатегорії',
+  'profile.notifications.categories.coveredBy': 'Уже входить у «{name}»',
+
+  // Підписки
+  'profile.notifications.subscriptions.modalHint':
+    'Ми повідомимо, коли з’явиться запит, що відповідає цим умовам.',
+  'profile.notifications.subscriptions.filters': 'Умови',
+  'profile.notifications.subscriptions.anyCity': 'Будь-яке місто',
+  'profile.notifications.subscriptions.currency': 'грн',
+  'profile.notifications.subscriptions.enabledHint': 'Вимкніть, щоб тимчасово не отримувати',
+  'profile.notifications.subscriptions.createSubmit': 'Створити підписку',
+  'profile.notifications.telegram.connectInSettings':
+    'Telegram стане доступним після підключення в налаштуваннях сповіщень',
+
+  // Налаштування сповіщень за профілем
+  'profile.notifications.scope.buyer.title': 'Сповіщення профілю покупця',
+  'profile.notifications.scope.buyer.hint':
+    'Тут лише те, що стосується ваших запитів. Сповіщення продавця — у профілі продавця.',
+  'profile.notifications.scope.seller.title': 'Сповіщення профілю продавця',
+  'profile.notifications.scope.seller.hint':
+    'Тут лише пропозиції та нові запити. Сповіщення покупця — у профілі покупця.',
+  'profile.notifications.scope.switch': 'Змінити профіль',
+  'profile.notifications.scopedGroup.buyer': 'Мої запити',
+  'profile.notifications.scopedGroup.seller': 'Пропозиції та нові запити',
 };

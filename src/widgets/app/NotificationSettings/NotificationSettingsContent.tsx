@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLingui } from '@lingui/react';
-import { Check, Plus } from 'lucide-react';
+import { ArrowLeftRight, Check, Plus, ShoppingCart, Store } from 'lucide-react';
 import { useQueries } from '@tanstack/react-query';
 import { useProfiles } from '@/entities/user';
+import { useAuthStore } from '@/entities/auth';
+import { SwitchProfileModal } from '@/features/user';
 import {
   ALL_NOTIFICATION_CHANNELS,
   DEFAULT_NOTIFICATION_CHANNELS,
@@ -93,12 +95,20 @@ export default function NotificationSettingsContent() {
   const t = (id: string) => i18n._(id);
 
   const {
-    data: profiles = [],
+    data: allProfiles = [],
     isLoading: isProfilesLoading,
     isError: isProfilesError,
     refetch: refetchProfiles,
   } = useProfiles();
-  const sellerProfile = profiles.find((p) => p.type === 'seller');
+  const { user, currentProfileId } = useAuthStore();
+  const activeProfileId = currentProfileId ?? user?.profile?._id;
+  // Налаштування — лише для поточного профілю: покупець бачить своє, продавець — своє
+  const activeProfile =
+    allProfiles.find((p) => p._id === activeProfileId) ?? allProfiles[0] ?? null;
+  const profiles = activeProfile ? [activeProfile] : [];
+  const activeType = activeProfile?.type as ProfileType | undefined;
+  const sellerProfile = activeType === 'seller' ? activeProfile : undefined;
+  const [switchOpen, setSwitchOpen] = useState(false);
   const { data: telegramStatus } = useTelegramLinkStatus();
   const telegramLinked = telegramStatus?.linked ?? false;
 
@@ -209,8 +219,37 @@ export default function NotificationSettingsContent() {
     );
   }
 
+  const ScopeIcon = activeType === 'seller' ? Store : ShoppingCart;
+
   return (
     <div className="space-y-8">
+      {activeType && (
+        <div className="flex flex-col gap-3 rounded-v2-xl border border-v2-border bg-v2-surface-subtle p-4 sm:flex-row sm:items-center">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-v2-primary text-v2-on-primary">
+            <ScopeIcon className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-[550] text-v2-ink">
+              {t(`profile.notifications.scope.${activeType}.title`)}
+            </p>
+            <p className="text-sm text-v2-muted">
+              {t(`profile.notifications.scope.${activeType}.hint`)}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="shrink-0 self-start sm:self-center"
+            onClick={() => setSwitchOpen(true)}
+          >
+            <ArrowLeftRight />
+            {t('profile.notifications.scope.switch')}
+          </Button>
+          <SwitchProfileModal open={switchOpen} onOpenChange={setSwitchOpen} />
+        </div>
+      )}
+
       <Section
         title={t('profile.notifications.channels.title')}
         hint={t('profile.notifications.channels.hint')}
@@ -249,7 +288,14 @@ export default function NotificationSettingsContent() {
         const topics = TOPICS.filter((tp) => tp.group === group && topicProfiles(tp).length > 0);
         if (topics.length === 0) return null;
         return (
-          <Section key={group} title={t(`profile.notifications.group.${group}`)}>
+          <Section
+            key={group}
+            title={t(
+              group === 'general'
+                ? 'profile.notifications.group.general'
+                : `profile.notifications.scopedGroup.${group}`,
+            )}
+          >
             {topics.map((topic) => (
               <ToggleRow
                 key={topic.id}

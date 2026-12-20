@@ -30,6 +30,8 @@ import {
   FormLabel,
   FormMessage,
   Input,
+  ModalBody,
+  ModalFooter,
 } from '@/ui-v2';
 
 interface ContactFormData {
@@ -39,6 +41,9 @@ interface ContactFormData {
 interface EditContactChannelsFormProps {
   user: IUser;
   onSuccess?: () => void;
+  /** У модалці: поля прокручуються в тілі, кнопки — у закріпленому футері. */
+  variant?: 'page' | 'modal';
+  onCancel?: () => void;
 }
 
 const CHANNEL_ICONS: Record<ContactChannel, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
@@ -86,7 +91,12 @@ const SELLER_CHANNELS: ContactChannel[] = [
   'website',
 ];
 
-export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannelsFormProps) => {
+export const EditContactChannelsForm = ({
+  user,
+  onSuccess,
+  variant = 'page',
+  onCancel,
+}: EditContactChannelsFormProps) => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const { setUser } = useAuthStore();
@@ -132,45 +142,77 @@ export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannels
     }
   };
 
+  const fields = (
+    <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+      {activeChannels.map((channel) => {
+        const Icon = CHANNEL_ICONS[channel];
+        return (
+          <FormField
+            key={channel}
+            control={control}
+            name={`contacts.${channel}`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-2">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-v2-info-bg">
+                    <Icon className="size-4 text-v2-primary" />
+                  </span>
+                  {t(`contact.channel.${channel}`) || channel}
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    {...CHANNEL_INPUT_PROPS[channel]}
+                    {...field}
+                    value={field.value || ''}
+                    disabled={isSubmitting}
+                    placeholder={
+                      t(`contact.channel.${channel}.placeholder`) ||
+                      `Введіть ${t(`contact.channel.${channel}`)}`
+                    }
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        );
+      })}
+    </div>
+  );
+
+  const submitLabel = t('profile.contacts.submit') || 'Зберегти контакти';
+
+  if (variant === 'modal') {
+    return (
+      <Form {...form}>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+          <ModalBody className="pt-6">
+            <p className="mb-5 rounded-v2-lg bg-v2-surface-subtle px-3 py-2 text-sm text-v2-muted">
+              {t('profile.contacts.hintOne')}
+            </p>
+            {fields}
+          </ModalBody>
+          <ModalFooter className="py-4">
+            {onCancel && (
+              <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+                {t('common.cancel')}
+              </Button>
+            )}
+            <Button type="submit" loading={isSubmitting}>
+              {submitLabel}
+            </Button>
+          </ModalFooter>
+        </form>
+      </Form>
+    );
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {activeChannels.map((channel) => {
-            const Icon = CHANNEL_ICONS[channel];
-            return (
-              <FormField
-                key={channel}
-                control={control}
-                name={`contacts.${channel}`}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <Icon className="h-4 w-4 text-v2-primary" />
-                      {t(`contact.channel.${channel}`) || channel}
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        {...CHANNEL_INPUT_PROPS[channel]}
-                        {...field}
-                        value={field.value || ''}
-                        disabled={isSubmitting}
-                        placeholder={
-                          t(`contact.channel.${channel}.placeholder`) ||
-                          `Введіть ${t(`contact.channel.${channel}`)}`
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            );
-          })}
-        </div>
-
+        {fields}
         <Button type="submit" className="w-full" loading={isSubmitting}>
-          {t('profile.contacts.submit') || 'Зберегти контакти'}
+          {submitLabel}
         </Button>
       </form>
     </Form>

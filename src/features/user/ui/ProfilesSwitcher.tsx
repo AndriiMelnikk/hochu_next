@@ -79,16 +79,16 @@ export function ProfilesSwitcher({
       </div>
 
       {(canCreateBuyer || canCreateSeller) && (
-        <div className="flex flex-wrap gap-3 pt-4 border-t">
+        <div className="flex flex-wrap gap-3 border-t border-v2-border pt-4">
           {canCreateBuyer && (
-            <Button variant="outline" onClick={() => handleCreate('buyer')}>
-              <Plus className="h-4 w-4 mr-2" />
+            <Button variant="outline" size="sm" onClick={() => handleCreate('buyer')}>
+              <Plus />
               {t('profile.profiles.createBuyer')}
             </Button>
           )}
           {canCreateSeller && (
-            <Button variant="outline" onClick={() => handleCreate('seller')}>
-              <Plus className="h-4 w-4 mr-2" />
+            <Button variant="outline" size="sm" onClick={() => handleCreate('seller')}>
+              <Plus />
               {t('profile.profiles.createSeller')}
             </Button>
           )}

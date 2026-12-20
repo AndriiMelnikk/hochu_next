@@ -36,7 +36,7 @@ import {
 import { EditRequestModal } from './EditRequestModal';
 import { formatChange } from '../utils/formatChanges';
 import { formatBudget } from '../utils/formatBudget';
-import Image from 'next/image';
+import { RequestGallery } from './RequestGallery';
 import { CreateReviewModal } from '@/features/proposals/ui/CreateReviewModal';
 import { ConfirmDialog } from '@/ui-v2';
 
@@ -284,6 +284,16 @@ export const RequestInfo = ({
           />
         </div>
       </div>
+      {/* Фото — головний акцент: велике головне фото, решта — мініатюрами */}
+      {request.images && request.images.length > 0 && (
+        <div className="p-4 md:p-6 md:px-8">
+          <RequestGallery
+            images={request.images}
+            alt={t('request.detail.photoAlt')}
+            onOpen={(index) => onImageClick(request.images, index)}
+          />
+        </div>
+      )}
       {/* Description */}
       <div className="p-4 md:p-6 md:px-8">
         <h2 className="mb-4 text-xl font-[550]">{t('request.detail.description')}</h2>
@@ -348,32 +358,6 @@ export const RequestInfo = ({
           </div>
         )}
       </div>
-
-      {/* Images */}
-      {request.images && request.images.length > 0 && (
-        <div className="p-4 md:p-6 md:px-8">
-          <h2 className="mb-4 text-xl font-[550]">
-            {t('request.detail.photos', { count: request.images.length })}
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {request.images.map((image, index) => (
-              <div
-                key={index}
-                className="aspect-video rounded-v2-lg overflow-hidden border border-v2-border hover:border-v2-primary transition-colors cursor-pointer group"
-                onClick={() => onImageClick(request.images, index)}
-              >
-                <Image
-                  src={image}
-                  alt={`${t('request.detail.photoAlt')} ${index + 1}`}
-                  width={100}
-                  height={100}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

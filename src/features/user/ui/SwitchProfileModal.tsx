@@ -6,7 +6,7 @@ import type { IProfile, ProfileType } from '@entities/user';
 import { ProfilesSwitcher } from './ProfilesSwitcher';
 import { CreateProfileModal } from './CreateProfileModal';
 import { useProfileSwitch } from '../hooks/useProfileSwitch';
-import { Modal, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '@/ui-v2';
+import { Modal, ModalBody, ModalContent, ModalDescription, ModalHeader, ModalTitle } from '@/ui-v2';
 
 interface SwitchProfileModalProps {
   open: boolean;
@@ -38,17 +38,19 @@ export const SwitchProfileModal = ({ open, onOpenChange, onSuccess }: SwitchProf
           onOpenChange(next);
         }}
       >
-        <ModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <ModalContent className="max-w-2xl">
           <ModalHeader>
             <ModalTitle>{t('profile.profiles.title')}</ModalTitle>
             <ModalDescription>{t('profile.profiles.description')}</ModalDescription>
           </ModalHeader>
-          <ProfilesSwitcher
-            compact
-            embedCreateModal={false}
-            onSwitched={handleSwitched}
-            onCreateRequested={setCreateType}
-          />
+          <ModalBody className="pb-6 pt-5">
+            <ProfilesSwitcher
+              compact
+              embedCreateModal={false}
+              onSwitched={handleSwitched}
+              onCreateRequested={setCreateType}
+            />
+          </ModalBody>
         </ModalContent>
       </Modal>
 

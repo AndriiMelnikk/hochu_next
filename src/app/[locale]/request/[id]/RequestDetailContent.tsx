@@ -13,7 +13,7 @@ import {
   useProposals,
   proposalKeys,
 } from '@/entities/proposal';
-import { RequestInfo, RequestSidebar, StatusGuide } from '@/features/requests';
+import { RequestInfo, RequestSidebar, RequestStatusBanner, StatusGuide } from '@/features/requests';
 import { formatBudget } from '@/features/requests/utils/formatBudget';
 import { CreateProposalForm, ProposalList } from '@/features/proposals';
 import { DiscussionForm, DiscussionList } from '@/features/discussions';
@@ -154,11 +154,18 @@ export default function RequestDetailContent({
     noContactsFromList &&
     (canProposeData?.canPropose === true ||
       canProposeData?.reason === ProposalRejectionReason.NO_CONTACTS);
-  const cannotProposeReason = blockedByMissingContacts
+  const rawCannotProposeReason = blockedByMissingContacts
     ? ProposalRejectionReason.NO_CONTACTS
     : !canProposeData?.canPropose && canProposeData?.reason !== ProposalRejectionReason.NO_CONTACTS
       ? canProposeData?.reason
       : undefined;
+  // Неактивний запит пояснює банер статусу вгорі — друге повідомлення про те саме не потрібне
+  const cannotProposeReason =
+    request.status !== RequestStatus.ACTIVE ||
+    rawCannotProposeReason === ProposalRejectionReason.REQUEST_NOT_ACTIVE
+      ? undefined
+      : rawCannotProposeReason;
+  const categorySlug = categoryTrail?.[categoryTrail.length - 1]?.slug;
   const showProposalForm =
     !blockedByMissingContacts &&
     !isContactsLoading &&
@@ -170,6 +177,13 @@ export default function RequestDetailContent({
         categoryId={request.category.id}
         categoryTrail={categoryTrail}
         currentLabel={request.title}
+      />
+
+      <RequestStatusBanner
+        status={request.status}
+        isOwner={isOwner}
+        similarHref={categorySlug ? routes.CATEGORY(categorySlug) : routes.REQUEST}
+        className="mb-6"
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

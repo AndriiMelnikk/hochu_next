@@ -917,4 +917,77 @@ export const messages: Messages = {
   'request.mine.countSeller': 'Requests with your offers: {count}',
   'profile.tabs.myRequests': 'My requests',
   'profile.tabs.myProposals': 'My offers',
+  // Inactive request status banner
+  'request.statusBanner.completed.title': 'Request completed',
+  'request.statusBanner.completed.visitor':
+    'The buyer has received the item and closed the deal. New offers are not accepted.',
+  'request.statusBanner.completed.owner': 'The deal is complete. Remember to review the seller.',
+  'request.statusBanner.closed.title': 'A seller has been chosen',
+  'request.statusBanner.closed.visitor':
+    'The buyer picked an offer and the deal is in progress. New offers are not accepted.',
+  'request.statusBanner.closed.owner':
+    'You chose a seller. Confirm completion once you receive the item.',
+  'request.statusBanner.cancelled.title': 'Request cancelled',
+  'request.statusBanner.cancelled.visitor':
+    'The buyer cancelled this request. New offers are not accepted.',
+  'request.statusBanner.cancelled.owner': 'You cancelled this request. It no longer takes offers.',
+  'request.statusBanner.pending.title': 'Request under review',
+  'request.statusBanner.pending.visitor':
+    'This request is being reviewed. You can send an offer once it is approved.',
+  'request.statusBanner.pending.owner': '',
+  'request.statusBanner.rejected.title': 'Request rejected',
+  'request.statusBanner.rejected.visitor':
+    'This request did not pass moderation and is not open for offers.',
+  'request.statusBanner.rejected.owner': '',
+  'request.statusBanner.similar': 'Similar active requests',
+
+  // Request photo gallery
+  'request.gallery.open': 'Open photo {index} of {count}',
+  'request.gallery.show': 'Show photo {index}',
+  'request.gallery.prev': 'Previous photo',
+  'request.gallery.next': 'Next photo',
+  'request.gallery.zoom': 'Zoom',
+
+  // Profiles
+  'profile.profiles.statRating': 'Rating',
+  'profile.profiles.statXp': 'XP',
+  'profile.profiles.statDeals': 'Deals',
+  'profile.profiles.switchTo': 'Switch',
+
+  // Contacts
+  'profile.contacts.hintOne':
+    'One channel is enough. Only the person you agree a deal with sees your contacts.',
+
+  // Category picker
+  'profile.notifications.categories.allHint': 'No limit — all categories',
+  'profile.notifications.categories.choose': 'Choose categories',
+  'profile.notifications.categories.edit': 'Change categories',
+  'profile.notifications.categories.search': 'Search categories…',
+  'profile.notifications.categories.selected': 'Selected: {count}',
+  'profile.notifications.categories.clear': 'Clear',
+  'profile.notifications.categories.done': 'Done',
+  'profile.notifications.categories.expand': 'Show subcategories',
+  'profile.notifications.categories.coveredBy': 'Already included in “{name}”',
+
+  // Subscriptions
+  'profile.notifications.subscriptions.modalHint':
+    'We will let you know when a request matching these conditions appears.',
+  'profile.notifications.subscriptions.filters': 'Conditions',
+  'profile.notifications.subscriptions.anyCity': 'Any city',
+  'profile.notifications.subscriptions.currency': 'UAH',
+  'profile.notifications.subscriptions.enabledHint': 'Turn off to pause it for a while',
+  'profile.notifications.subscriptions.createSubmit': 'Create subscription',
+  'profile.notifications.telegram.connectInSettings':
+    'Telegram becomes available once you connect it in notification settings',
+
+  // Notification settings per profile
+  'profile.notifications.scope.buyer.title': 'Buyer profile notifications',
+  'profile.notifications.scope.buyer.hint':
+    'Only what concerns your requests. Seller notifications live in the seller profile.',
+  'profile.notifications.scope.seller.title': 'Seller profile notifications',
+  'profile.notifications.scope.seller.hint':
+    'Only offers and new requests. Buyer notifications live in the buyer profile.',
+  'profile.notifications.scope.switch': 'Switch profile',
+  'profile.notifications.scopedGroup.buyer': 'My requests',
+  'profile.notifications.scopedGroup.seller': 'Offers and new requests',
 };

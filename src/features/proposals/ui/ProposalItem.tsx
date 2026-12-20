@@ -68,9 +68,10 @@ export const ProposalItem = ({
   const displayAvatar = seller?.avatar;
 
   const cardBaseClasses = 'border rounded-v2-lg p-4 sm:p-6 transition-colors';
+  // Вибрана пропозиція — світлий фон із рамкою: текст лишається темним і читабельним
   const cardStateClasses = isSelected
-    ? ' border-v2-primary bg-v2-primary '
-    : ' border-v2-border hover:border-v2-primary hover:';
+    ? ' border-v2-primary bg-v2-info-bg ring-1 ring-v2-primary'
+    : ' border-v2-border hover:border-v2-primary';
 
   const avatar = (
     <Link href={routes.PROFILE_BY_ID(proposal.sellerId)}>

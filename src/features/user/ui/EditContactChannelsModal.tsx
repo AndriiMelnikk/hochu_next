@@ -30,12 +30,17 @@ export const EditContactChannelsModal = ({
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <ModalContent className="max-w-2xl">
         <ModalHeader>
           <ModalTitle>{t('profile.contacts.title')}</ModalTitle>
           <ModalDescription>{t('profile.contacts.description')}</ModalDescription>
         </ModalHeader>
-        <EditContactChannelsForm user={user} onSuccess={handleSuccess} />
+        <EditContactChannelsForm
+          user={user}
+          variant="modal"
+          onSuccess={handleSuccess}
+          onCancel={() => onOpenChange(false)}
+        />
       </ModalContent>
     </Modal>
   );
