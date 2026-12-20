@@ -60,7 +60,7 @@ export const messages: Messages = {
   'request.create.descriptionPlaceholder':
     'Опишіть детально що вам потрібно, які є вимоги та очікування…',
   'request.create.filesHintPrimary': 'Перетягніть файли сюди або натисніть для вибору',
-  'request.create.filesHintSecondary': 'Фото, документи (до 5 файлів, макс. 10MB кожен)',
+  'request.create.filesHintSecondary': 'До {max} фото, кожне до 10 МБ',
   'request.create.filesLabel': 'Додати файли',
   'request.create.filesMaxError': 'Максимум 5 фото',
   'request.create.filesTypeError': 'Дозволені лише JPG, PNG, WebP, GIF, HEIC',
@@ -371,6 +371,10 @@ export const messages: Messages = {
     'Для того, щоб створити запит, необхідно авторизуватись.',
   'request.create.authRequired.login': 'Вхід',
   'request.create.authRequired.register': 'Реєстрація',
+  'request.create.authPrompt.title': 'Увійдіть, щоб опублікувати запит',
+  'request.create.authPrompt.description':
+    'Ми зберегли все, що ви заповнили. Після входу чи реєстрації ви повернетесь до запиту й зможете його опублікувати.',
+  'request.create.draftRestored': 'Ваш запит відновлено — перевірте його й опублікуйте',
   'request.create.buyerProfileRequired.title': 'Потрібен профіль покупця',
   'request.create.buyerProfileRequired.description':
     'Для створення запиту вам необхідно мати профіль покупця.',

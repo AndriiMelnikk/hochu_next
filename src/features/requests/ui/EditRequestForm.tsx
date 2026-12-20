@@ -524,7 +524,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                     <Upload className="h-12 w-12 text-v2-muted mx-auto mb-4" />
                     <p className="text-v2-muted mb-2">{t('request.create.filesHintPrimary')}</p>
                     <p className="text-sm text-v2-muted">
-                      {t('request.create.filesHintSecondary')}
+                      {i18n._('request.create.filesHintSecondary', { max: MAX_IMAGES })}
                     </p>
                     {displayItems.length > 0 && (
                       <p className="text-sm text-v2-muted mt-2">

@@ -60,7 +60,7 @@ export const messages: Messages = {
   'request.create.descriptionPlaceholder':
     'Describe in detail what you need, requirements, and expectations…',
   'request.create.filesHintPrimary': 'Drag files here or click to select',
-  'request.create.filesHintSecondary': 'Photos, documents (up to 5 files, max 10MB each)',
+  'request.create.filesHintSecondary': 'Up to {max} photos, 10 MB each',
   'request.create.filesLabel': 'Add files',
   'request.create.filesMaxError': 'Maximum 5 photos',
   'request.create.filesTypeError': 'Only JPG, PNG, WebP, GIF, HEIC are allowed',
@@ -370,6 +370,10 @@ export const messages: Messages = {
   'request.create.authRequired.description': 'To create a request, you must be logged in.',
   'request.create.authRequired.login': 'Login',
   'request.create.authRequired.register': 'Register',
+  'request.create.authPrompt.title': 'Sign in to publish your request',
+  'request.create.authPrompt.description':
+    'We saved everything you filled in. After you sign in or register, you will come back to the request and can publish it.',
+  'request.create.draftRestored': 'Your request is restored — check it and publish',
   'request.create.buyerProfileRequired.title': 'Buyer profile required',
   'request.create.buyerProfileRequired.description':
     'To create a request, you need a buyer profile.',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { useForm, type FieldError, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,7 +8,7 @@ import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import { applyServerFieldErrors, getErrorMessage } from '@shared/api';
-import { FileText, Wallet, MapPin, Clock, Upload, Tag, Package, X, Loader2 } from 'lucide-react';
+import { ImagePlus, Loader2, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useCategories } from '@/entities/category';
@@ -30,7 +30,13 @@ import {
   REQUEST_URGENCY_LABELS,
 } from '@/entities/request';
 import { routes } from '@/app/router/routes';
-import { clearCreateDraftTitle, readCreateDraftTitle } from '../lib/createDraft';
+import {
+  clearCreateDraft,
+  readCreateDraft,
+  readCreateDraftTitle,
+  saveCreateDraft,
+} from '../lib/createDraft';
+import { clearDraftImages, readDraftImages, saveDraftImages } from '../lib/draftImages';
 import {
   Button,
   Form,
@@ -39,7 +45,6 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
   Input,
   Select,
   SelectContent,
@@ -69,7 +74,28 @@ const urgencyOptions = Object.values(REQUEST_URGENCY).map((value) => ({
   labelKey: REQUEST_URGENCY_LABELS[value],
 }));
 
-export const CreateRequestForm = () => {
+const labelClass = 'text-sm font-medium text-v2-ink';
+
+interface CreateRequestFormProps {
+  /**
+   * Гість може заповнити форму, але не опублікувати: після валідації чернетка
+   * зберігається, і викликається onGuestSubmit (сторінка показує «увійдіть або зареєструйтесь»).
+   * Після входу чернетка й фото відновлюються автоматично.
+   */
+  isGuest?: boolean;
+  onGuestSubmit?: () => void;
+}
+
+/** Фото гостя ще не на сервері: тримаємо файл і локальне прев'ю. */
+interface LocalImage {
+  file: File;
+  preview: string;
+}
+
+const toLocalImages = (files: File[]): LocalImage[] =>
+  files.map((file) => ({ file, preview: URL.createObjectURL(file) }));
+
+export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequestFormProps) => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const router = useLocalizedRouter();
@@ -86,7 +112,10 @@ export const CreateRequestForm = () => {
     isError: isCategoriesError,
   } = useCategories();
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
+  // Чернетка (гість заповнив до входу) має пріоритет над назвою з головної
+  const [draft] = useState(readCreateDraft);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(draft?.category ?? '');
+  const [localImages, setLocalImages] = useState<LocalImage[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -101,11 +130,47 @@ export const CreateRequestForm = () => {
       location: '',
       urgency: undefined,
       itemCondition: ItemCondition.NEW,
+      ...draft,
       images: [],
     },
   });
 
   const { handleSubmit, setError, control, watch, setValue, getValues } = form;
+
+  // Фото чернетки: гостю показуємо локально, після входу — одразу завантажуємо на сервер.
+  // Ref, бо StrictMode запускає ефект двічі, а завантажити треба один раз.
+  const restoredImages = useRef(false);
+  useEffect(() => {
+    if (restoredImages.current) return;
+    restoredImages.current = true;
+    void readDraftImages().then(async (files) => {
+      if (!files.length) return;
+      if (isGuest) {
+        setLocalImages(toLocalImages(files));
+        return;
+      }
+      try {
+        const urls = await uploadImages.mutateAsync(files);
+        setValue('images', [...(getValues('images') ?? []), ...urls]);
+        void clearDraftImages();
+      } catch (error) {
+        toast.error(t(getImageUploadErrorMessageKey(error)));
+      }
+    });
+    if (draft && !isGuest) toast.info(t('request.create.draftRestored'));
+    // Лише при першому показі форми
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Звільняємо object URL прев'ю, коли фото прибрали або форма зникла
+  const localImagesRef = useRef(localImages);
+  useEffect(() => {
+    localImagesRef.current = localImages;
+  }, [localImages]);
+  useEffect(
+    () => () => localImagesRef.current.forEach((img) => URL.revokeObjectURL(img.preview)),
+    [],
+  );
 
   const categoryPlaceholder = isCategoriesLoading
     ? t('request.create.categoriesLoading')
@@ -139,9 +204,16 @@ export const CreateRequestForm = () => {
   }, [sortedActiveCategories]);
 
   const onSubmit = async (data: ICreateRequestRequest) => {
+    if (isGuest) {
+      const { images: _images, ...fields } = data;
+      saveCreateDraft(fields);
+      await saveDraftImages(localImages.map((img) => img.file));
+      onGuestSubmit?.();
+      return;
+    }
     try {
       const created = await createRequest.mutateAsync(data);
-      clearCreateDraftTitle();
+      clearCreateDraft();
       router.push(routes.REQUEST_ID(created._id));
     } catch (err) {
       const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
@@ -170,12 +242,16 @@ export const CreateRequestForm = () => {
   };
 
   const uploadedImages = watch('images') ?? [];
+  const previews = isGuest
+    ? localImages.map((img) => ({ key: img.preview, src: img.preview, isDeleting: false }))
+    : uploadedImages.map((url) => ({ key: url, src: url, isDeleting: deletingUrls.includes(url) }));
+  const imagesFull = previews.length >= MAX_IMAGES;
+  const canPickFiles = !isUploading && !isSubmitting && !imagesFull;
 
   const handleFilesChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files?.length) return;
-    const current = getValues('images') ?? [];
-    if (current.length + files.length > MAX_IMAGES) {
+    if (previews.length + files.length > MAX_IMAGES) {
       toast.error(t('request.create.filesMaxError'));
       event.target.value = '';
       return;
@@ -188,9 +264,14 @@ export const CreateRequestForm = () => {
       event.target.value = '';
       return;
     }
+    if (isGuest) {
+      setLocalImages((prev) => [...prev, ...toLocalImages(toUpload)]);
+      event.target.value = '';
+      return;
+    }
     try {
       const urls = await uploadImages.mutateAsync(toUpload);
-      setValue('images', [...current, ...urls]);
+      setValue('images', [...(getValues('images') ?? []), ...urls]);
     } catch (error) {
       toast.error(t(getImageUploadErrorMessageKey(error)));
     } finally {
@@ -198,17 +279,18 @@ export const CreateRequestForm = () => {
     }
   };
 
-  const removeImage = async (index: number) => {
-    const current = getValues('images') ?? [];
-    const urlToDelete = current[index];
-    if (!urlToDelete) return;
-
+  const removeImage = async (key: string) => {
+    if (isGuest) {
+      URL.revokeObjectURL(key);
+      setLocalImages((prev) => prev.filter((img) => img.preview !== key));
+      return;
+    }
     try {
-      await deleteFile.mutateAsync(urlToDelete);
+      await deleteFile.mutateAsync(key);
       // Беремо свіжий список: поки йшов запит, могли видалити інше фото
       setValue(
         'images',
-        (getValues('images') ?? []).filter((url) => url !== urlToDelete),
+        (getValues('images') ?? []).filter((url) => url !== key),
       );
     } catch {
       toast.error(t('request.create.deleteFileError'));
@@ -217,21 +299,17 @@ export const CreateRequestForm = () => {
 
   return (
     <Form {...form}>
-      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-6">
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-5">
         <FormField
           control={control}
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.titleLabel')}
-              </FormLabel>
+              <FormLabel className={labelClass}>{t('request.create.titleLabel')}</FormLabel>
               <FormControl>
                 <Input
                   maxLength={255}
                   placeholder={t('request.create.titlePlaceholder')}
-                  className="text-base"
                   disabled={isSubmitting}
                   {...field}
                 />
@@ -243,68 +321,84 @@ export const CreateRequestForm = () => {
 
         <FormField
           control={control}
-          name="category"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Tag className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.categoryLabel')}
-              </FormLabel>
-              <FormControl>
-                <CascadingSelect
-                  items={cascadingCategoryItems}
-                  value={selectedCategoryId}
-                  onValueChange={(categoryId) => {
-                    handleCategorySelect(categoryId, field.onChange);
-                  }}
-                  clearable
-                  placeholder={categoryPlaceholder}
-                  emptyLabel={categoryEmptyLabel}
-                  disabled={isCategoryDisabled || isSubmitting}
-                  className="text-base"
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-base font-semibold">
-                {t('request.create.descriptionLabel')}
-              </FormLabel>
+              <FormLabel className={labelClass}>{t('request.create.descriptionLabel')}</FormLabel>
               <FormControl>
                 <Textarea
                   maxLength={5000}
                   placeholder={t('request.create.descriptionPlaceholder')}
-                  rows={6}
-                  className="text-base"
+                  rows={4}
                   disabled={isSubmitting}
                   {...field}
                 />
               </FormControl>
+              <FormDescription>{t('request.create.tipText')}</FormDescription>
             </FormItem>
           )}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-4">
+          <FormField
+            control={control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={labelClass}>{t('request.create.categoryLabel')}</FormLabel>
+                <FormControl>
+                  <CascadingSelect
+                    items={cascadingCategoryItems}
+                    value={selectedCategoryId}
+                    onValueChange={(categoryId) => {
+                      handleCategorySelect(categoryId, field.onChange);
+                    }}
+                    clearable
+                    placeholder={categoryPlaceholder}
+                    emptyLabel={categoryEmptyLabel}
+                    disabled={isCategoryDisabled || isSubmitting}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={control}
+            name="itemCondition"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={labelClass}>
+                  {t('request.create.itemConditionLabel')}
+                </FormLabel>
+                <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
+                  <SelectTrigger id="itemCondition">
+                    <SelectValue placeholder={t('request.create.itemConditionPlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ItemCondition.NEW}>
+                      {t('request.create.itemConditionNew')}
+                    </SelectItem>
+                    <SelectItem value={ItemCondition.USED}>
+                      {t('request.create.itemConditionUsed')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormItem>
+            )}
+          />
+
           <FormField
             control={control}
             name="budgetMin"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-base font-semibold flex items-center">
-                  <Wallet className="h-5 w-5 mr-2 text-v2-primary" />
-                  {t('request.create.budgetMinLabel')}
-                </FormLabel>
+                <FormLabel className={labelClass}>{t('request.create.budgetMinLabel')}</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
+                    inputMode="numeric"
                     placeholder={t('request.create.budgetMinPlaceholder')}
-                    className="text-base"
                     disabled={isSubmitting}
                     value={field.value ?? ''}
                     onChange={(event) =>
@@ -315,19 +409,18 @@ export const CreateRequestForm = () => {
               </FormItem>
             )}
           />
+
           <FormField
             control={control}
             name="budgetMax"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-base font-semibold">
-                  {t('request.create.budgetMaxLabel')}
-                </FormLabel>
+                <FormLabel className={labelClass}>{t('request.create.budgetMaxLabel')}</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
+                    inputMode="numeric"
                     placeholder={t('request.create.budgetMaxPlaceholder')}
-                    className="text-base"
                     disabled={isSubmitting}
                     value={field.value ?? ''}
                     onChange={(event) =>
@@ -335,6 +428,53 @@ export const CreateRequestForm = () => {
                     }
                   />
                 </FormControl>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={control}
+            name="location"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel className={labelClass}>{t('request.create.locationLabel')}</FormLabel>
+                <FormControl>
+                  <CityCombobox
+                    value={field.value || null}
+                    onValueChange={(city) => field.onChange(city ?? '')}
+                    disabled={isSubmitting}
+                    placeholder={t('request.create.locationPlaceholder')}
+                    searchPlaceholder={t('request.create.locationPlaceholder')}
+                    searchingLabel={t('request.create.locationSearching')}
+                    notFoundLabel={t('request.create.locationNotFound')}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={control}
+            name="urgency"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={labelClass}>{t('request.create.urgencyLabel')}</FormLabel>
+                <Select
+                  value={field.value?.toString()}
+                  onValueChange={(val) => field.onChange(Number(val))}
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger id="urgency">
+                    <SelectValue placeholder={t('request.create.urgencyPlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {urgencyOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value.toString()}>
+                        {t(option.labelKey)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </FormItem>
             )}
           />
@@ -342,94 +482,12 @@ export const CreateRequestForm = () => {
 
         <FormField
           control={control}
-          name="location"
-          render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel className="text-base font-semibold flex items-center">
-                <MapPin className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.locationLabel')}
-              </FormLabel>
-              <FormControl>
-                <CityCombobox
-                  value={field.value || null}
-                  onValueChange={(city) => field.onChange(city ?? '')}
-                  disabled={isSubmitting}
-                  placeholder={t('request.create.locationPlaceholder')}
-                  searchPlaceholder={t('request.create.locationPlaceholder')}
-                  searchingLabel={t('request.create.locationSearching')}
-                  notFoundLabel={t('request.create.locationNotFound')}
-                />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name="urgency"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Clock className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.urgencyLabel')}
-              </FormLabel>
-              <Select
-                value={field.value?.toString()}
-                onValueChange={(val) => field.onChange(Number(val))}
-                disabled={isSubmitting}
-              >
-                <SelectTrigger id="urgency" className="text-base">
-                  <SelectValue placeholder={t('request.create.urgencyPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {urgencyOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value.toString()}>
-                      {t(option.labelKey)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name="itemCondition"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Package className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.itemConditionLabel')}
-              </FormLabel>
-              <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
-                <SelectTrigger id="itemCondition" className="text-base">
-                  <SelectValue placeholder={t('request.create.itemConditionPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ItemCondition.NEW}>
-                    {t('request.create.itemConditionNew')}
-                  </SelectItem>
-                  <SelectItem value={ItemCondition.USED}>
-                    {t('request.create.itemConditionUsed')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
           name="images"
           render={() => (
             <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Upload className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.filesLabel')}
-              </FormLabel>
+              <FormLabel className={labelClass}>{t('request.create.filesLabel')}</FormLabel>
               <FormControl>
-                <>
+                <div className="space-y-2">
                   <input
                     ref={fileInputRef}
                     id="files"
@@ -437,102 +495,77 @@ export const CreateRequestForm = () => {
                     accept={ACCEPTED_IMAGE_ACCEPT_ATTR}
                     multiple
                     className="hidden"
-                    disabled={isSubmitting || isUploading || uploadedImages.length >= MAX_IMAGES}
+                    disabled={!canPickFiles}
                     onChange={handleFilesChange}
                   />
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    className={cn(
-                      'border-2 border-dashed border-v2-border rounded-v2-lg p-8 text-center transition-colors cursor-pointer',
-                      isUploading || isSubmitting || uploadedImages.length >= MAX_IMAGES
-                        ? 'opacity-60 cursor-not-allowed'
-                        : 'hover:border-v2-primary',
-                    )}
-                    onClick={() =>
-                      !isUploading &&
-                      !isSubmitting &&
-                      uploadedImages.length < MAX_IMAGES &&
-                      fileInputRef.current?.click()
-                    }
-                    onKeyDown={(e) =>
-                      e.key === 'Enter' &&
-                      !isUploading &&
-                      !isSubmitting &&
-                      uploadedImages.length < MAX_IMAGES &&
-                      fileInputRef.current?.click()
-                    }
-                  >
-                    {isUploading ? (
-                      <Loader2 className="h-12 w-12 text-v2-primary mx-auto mb-4 animate-spin" />
-                    ) : (
-                      <Upload className="h-12 w-12 text-v2-muted mx-auto mb-4" />
-                    )}
-                    <p className="text-v2-muted mb-2">
-                      {isUploading
-                        ? t('request.create.filesUploading')
-                        : t('request.create.filesHintPrimary')}
-                    </p>
-                    <p className="text-sm text-v2-muted">
-                      {t('request.create.filesHintSecondary')}
-                    </p>
-                    {uploadedImages.length > 0 && (
-                      <p className="text-sm text-v2-muted mt-2">
-                        {uploadedImages.length}/{MAX_IMAGES}
-                      </p>
+                  <div className="flex flex-wrap gap-3">
+                    {previews.map((img, index) => (
+                      <div
+                        key={img.key}
+                        className="group relative size-20 overflow-hidden rounded-v2-lg border border-v2-border bg-v2-surface-subtle sm:size-24"
+                      >
+                        <Image
+                          src={img.src}
+                          alt={i18n._('request.create.imageAlt', { index: index + 1 })}
+                          fill
+                          className={cn(
+                            'object-cover transition-opacity',
+                            img.isDeleting && 'opacity-50',
+                          )}
+                          sizes="96px"
+                          unoptimized
+                        />
+                        {img.isDeleting ? (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Loader2 className="size-5 animate-spin text-v2-primary" />
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            aria-label={t('request.create.filesRemove')}
+                            className="absolute right-1 top-1 rounded-full bg-v2-ink/70 p-1 text-white transition-opacity focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                            onClick={() => void removeImage(img.key)}
+                            disabled={isSubmitting}
+                          >
+                            <X className="size-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    {!imagesFull && (
+                      <button
+                        type="button"
+                        className={cn(
+                          'flex size-20 flex-col items-center justify-center gap-1 rounded-v2-lg border border-dashed border-v2-border text-xs text-v2-muted transition-colors sm:size-24',
+                          canPickFiles
+                            ? 'hover:border-v2-primary hover:text-v2-primary'
+                            : 'cursor-not-allowed opacity-60',
+                        )}
+                        onClick={() => canPickFiles && fileInputRef.current?.click()}
+                        disabled={!canPickFiles}
+                        aria-busy={isUploading || undefined}
+                      >
+                        {isUploading ? (
+                          <Loader2 className="size-5 animate-spin text-v2-primary" />
+                        ) : (
+                          <ImagePlus className="size-5" />
+                        )}
+                        {previews.length}/{MAX_IMAGES}
+                      </button>
                     )}
                   </div>
-                  {uploadedImages.length > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4">
-                      {uploadedImages.map((url, index) => {
-                        const isDeleting = deletingUrls.includes(url);
-                        return (
-                          <div
-                            key={`${url}-${index}`}
-                            className="relative aspect-square rounded-v2-lg overflow-hidden border border-v2-border bg-v2-surface-subtle group"
-                          >
-                            <Image
-                              src={url}
-                              alt={i18n._('request.create.imageAlt', { index: index + 1 })}
-                              fill
-                              className={cn(
-                                'object-cover transition-opacity',
-                                isDeleting && 'opacity-50',
-                              )}
-                              sizes="(max-width: 640px) 50vw, 25vw"
-                              unoptimized
-                            />
-                            {isDeleting ? (
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <Loader2 className="h-6 w-6 animate-spin text-v2-primary" />
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                aria-label={t('request.create.filesRemove')}
-                                className="absolute top-2 right-2 rounded-sm bg-v2-danger text-white p-1.5 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100"
-                                onClick={() => removeImage(index)}
-                                disabled={isSubmitting}
-                              >
-                                <X className="h-4 w-4 " />
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </>
+                  <FormDescription>
+                    {i18n._('request.create.filesHintSecondary', { max: MAX_IMAGES })}
+                  </FormDescription>
+                </div>
               </FormControl>
             </FormItem>
           )}
         />
 
-        <div className="flex flex-col sm:flex-row gap-4 pt-6">
-          <Button type="submit" className="text-lg shadow-glow w-full" loading={isSubmitting}>
-            {t('request.create.submitPublish')}
-          </Button>
-        </div>
+        <Button type="submit" className="mt-2 w-full" loading={isSubmitting}>
+          {t('request.create.submitPublish')}
+        </Button>
       </form>
     </Form>
   );
