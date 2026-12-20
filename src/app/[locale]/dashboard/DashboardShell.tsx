@@ -41,7 +41,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const t = (id: string) => i18n._(id);
   const pathname = usePathname().replace(/^\/(uk|en)(?=\/|$)/, '') || '/';
   const router = useLocalizedRouter();
-  const { isAuth, isLoading } = useAuthStore();
+  const isAuth = useAuthStore((s) => s.isAuth);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       ? NOTIFICATIONS_NAV
       : null;
 
-  if (!mounted || isLoading) return <LoadingState className="min-h-[50vh]" />;
+  if (!mounted) return <LoadingState className="min-h-[50vh]" />;
 
   if (!isAuth) {
     return (

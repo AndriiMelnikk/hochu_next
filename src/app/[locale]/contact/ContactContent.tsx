@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import { Send } from 'lucide-react';
-import { contactService, type IContactRequest } from '@entities/contact';
+import { useSubmitContact, type IContactRequest } from '@entities/contact';
 import { toast } from 'sonner';
-import { getErrorMessage } from '@shared/api';
 
 import { useLingui } from '@lingui/react';
 import { Button, Container, Input, PageHero, Textarea } from '@/ui-v2';
@@ -19,22 +18,20 @@ export default function ContactContent() {
     subject: '',
     message: '',
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitContact = useSubmitContact({ meta: { errorMessage: t('contact.error.default') } });
+  const isSubmitting = submitContact.isPending;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    setIsSubmitting(true);
     try {
-      await contactService.submit(formData);
+      await submitContact.mutateAsync(formData);
+      // Тост з описом — вручну (meta вміє лише один рядок); помилку показує мутація
       toast.success(t('contact.success.title'), {
         description: t('contact.success.description'),
       });
       setFormData({ name: '', email: '', subject: '', message: '' });
-    } catch (err) {
-      toast.error(getErrorMessage(err, t('contact.error.default')));
-    } finally {
-      setIsSubmitting(false);
+    } catch {
+      // Тост помилки показує мутація (meta.errorMessage)
     }
   };
 

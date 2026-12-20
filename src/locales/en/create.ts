@@ -425,6 +425,9 @@ export const messages: Messages = {
   'common.notFound.title': 'Oops! Page not found',
   'common.notFound.description': 'The page you are looking for does not exist.',
   'common.notFound.backToHome': 'Back to Home',
+  'common.error.title': 'Could not load the page',
+  'common.error.description': 'It may be a connection problem. Please try again.',
+  'common.error.retry': 'Try again',
 
   // Status guide
   'status.guide.title': 'How do statuses work?',

@@ -119,10 +119,15 @@ export function CreateStaffModal({
             </p>
           </ModalBody>
           <ModalFooter>
-            <Button type="button" variant="outline" onClick={() => close(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => close(false)}
+              disabled={create.isPending}
+            >
               {t('admin.password.cancel')}
             </Button>
-            <Button type="submit" disabled={create.isPending}>
+            <Button type="submit" loading={create.isPending}>
               {t('admin.staff.create.submit')}
             </Button>
           </ModalFooter>

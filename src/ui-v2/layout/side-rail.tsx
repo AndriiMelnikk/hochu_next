@@ -8,7 +8,7 @@ import { useLingui } from '@lingui/react';
 
 import { cn } from '@/lib/utils';
 import { routes } from '@app/router/routes';
-import { useAuthStore } from '@/entities/auth';
+import { useAuthStore, useLogout } from '@/entities/auth';
 import { useCategories } from '@/entities/category';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import Link from '@/shared/ui/link';
@@ -70,7 +70,8 @@ function RailAccount({ active }: { active: boolean }) {
   const { i18n } = useLingui();
   const router = useLocalizedRouter();
   const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
+  // Вихід чистить і кеш запитів попереднього користувача
+  const { mutateAsync: logout } = useLogout();
   const items = useAccountItems();
   const name = [user?.profile?.name, user?.profile?.lastName].filter(Boolean).join(' ');
 

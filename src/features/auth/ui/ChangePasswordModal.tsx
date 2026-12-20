@@ -4,8 +4,6 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLingui } from '@lingui/react';
-import { toast } from 'sonner';
-import { getErrorMessage } from '@shared/api';
 
 import {
   useChangePassword,
@@ -43,7 +41,12 @@ export const ChangePasswordModal = ({
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
 
-  const changePasswordMutation = useChangePassword();
+  const changePasswordMutation = useChangePassword({
+    meta: {
+      successMessage: t('auth.changePasswordSuccess') || 'Пароль успішно змінено',
+      errorMessage: t('auth.changePasswordError') || 'Не вдалося змінити пароль',
+    },
+  });
 
   const form = useForm<IChangePasswordRequest>({
     resolver: zodResolver(changePasswordSchema),
@@ -62,14 +65,11 @@ export const ChangePasswordModal = ({
   const handleSubmit = async (data: IChangePasswordRequest) => {
     try {
       await changePasswordMutation.mutateAsync(data);
-      toast.success(t('auth.changePasswordSuccess') || 'Пароль успішно змінено');
       form.reset();
       onOpenChange(false);
       onSuccess?.();
-    } catch (error) {
-      toast.error(
-        getErrorMessage(error, t('auth.changePasswordError') || 'Не вдалося змінити пароль'),
-      );
+    } catch {
+      // Тост помилки показує мутація (meta.errorMessage)
     }
   };
 

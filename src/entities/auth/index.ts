@@ -16,5 +16,12 @@ export {
 } from './schemas/authSchema';
 export { AuthProvider, useAuth } from './hooks/useAuth';
 export { useChangePassword } from './hooks/useChangePassword';
+export {
+  useLogin,
+  useRegister,
+  useLogout,
+  useForgotPassword,
+  useResetPassword,
+} from './hooks/useAuthMutations';
 export { useAuthStore } from './store/authStore';
 export { LS_KEYS } from './const';

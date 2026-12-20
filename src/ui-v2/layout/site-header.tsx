@@ -9,6 +9,7 @@ import { useLingui } from '@lingui/react';
 import { cn } from '@/lib/utils';
 import { routes } from '@app/router/routes';
 import { useAuthStore } from '@/entities/auth/store/authStore';
+import { useLogout } from '@/entities/auth';
 import { buildAuthHref, getReturnUrlFromLocation } from '@/features/auth';
 import { switchLocaleInPathname, type Locale } from '@/locales/config';
 import { LS_KEYS } from '@shared/config/envVars';
@@ -107,7 +108,8 @@ export function AccountMenu({
   const { i18n } = useLingui();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
+  // Вихід чистить і кеш запитів попереднього користувача
+  const { mutateAsync: logout } = useLogout();
   const name = [user?.profile?.name, user?.profile?.lastName].filter(Boolean).join(' ');
 
   const onLogout = async () => {

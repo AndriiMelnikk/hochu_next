@@ -1,11 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
-import { getErrorMessage } from '@shared/api';
 import {
   Phone,
   Mail,
@@ -18,14 +15,12 @@ import {
 } from 'lucide-react';
 
 import {
-  userService,
   updateContactsSchema,
-  userKeys,
+  useUpdateContacts,
   type IUser,
   type ContactChannel,
 } from '@entities/user';
 import { useAuthStore } from '@entities/auth';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Form,
@@ -73,9 +68,13 @@ export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannels
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const { setUser } = useAuthStore();
-  const queryClient = useQueryClient();
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const updateContacts = useUpdateContacts(user.profile._id, {
+    meta: {
+      successMessage: t('profile.contacts.success') || 'Контактні дані успішно оновлено',
+      errorMessage: t('profile.contacts.error') || 'Сталася помилка при оновленні контактів',
+    },
+  });
+  const isSubmitting = updateContacts.isPending;
 
   const profileType = user.profile.type;
   const activeChannels = profileType === 'seller' ? SELLER_CHANNELS : BUYER_CHANNELS;
@@ -96,7 +95,6 @@ export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannels
   const { handleSubmit, control } = form;
 
   const onSubmit = async (data: ContactFormData) => {
-    setIsSubmitting(true);
     try {
       // Фільтруємо порожні значення перед відправкою
       const filteredContacts = Object.fromEntries(
@@ -104,26 +102,11 @@ export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannels
           ([_, value]) => value !== '' && value !== null && value !== undefined,
         ),
       );
-
-      const updatedProfile = await userService.updateContacts(user.profile._id, filteredContacts);
-
-      setUser({
-        ...user,
-        profile: updatedProfile,
-      });
-      void queryClient.invalidateQueries({ queryKey: userKeys.contacts(user.profile._id) });
-
-      toast.success(t('profile.contacts.success') || 'Контактні дані успішно оновлено');
+      const updatedProfile = await updateContacts.mutateAsync(filteredContacts);
+      setUser({ ...user, profile: updatedProfile });
       onSuccess?.();
-    } catch (err: unknown) {
-      toast.error(
-        getErrorMessage(
-          err,
-          t('profile.contacts.error') || 'Сталася помилка при оновленні контактів',
-        ),
-      );
-    } finally {
-      setIsSubmitting(false);
+    } catch {
+      // Тост помилки показує мутація (meta.errorMessage)
     }
   };
 

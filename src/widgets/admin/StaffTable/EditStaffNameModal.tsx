@@ -64,10 +64,10 @@ export function EditStaffNameModal({
             </p>
           </ModalBody>
           <ModalFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={update.isPending}>
               {t('admin.password.cancel')}
             </Button>
-            <Button type="submit" disabled={update.isPending}>
+            <Button type="submit" loading={update.isPending}>
               {t('admin.rolesPage.save')}
             </Button>
           </ModalFooter>

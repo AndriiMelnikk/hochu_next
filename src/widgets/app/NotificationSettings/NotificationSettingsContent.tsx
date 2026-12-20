@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLingui } from '@lingui/react';
-import { toast } from 'sonner';
 import { Check, Plus } from 'lucide-react';
-import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { useProfiles } from '@/entities/user';
 import {
   ALL_NOTIFICATION_CHANNELS,
@@ -20,6 +19,7 @@ import {
   type IRequestSubscription,
   type IUpdateNotificationPreferencesRequest,
   notificationKeys,
+  useUpdateNotificationPreferencesBatch,
 } from '@/entities/notification';
 import {
   CategoryChipsSelect,
@@ -91,7 +91,6 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 export default function NotificationSettingsContent() {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
-  const queryClient = useQueryClient();
 
   const { data: profiles = [], isLoading: isProfilesLoading } = useProfiles();
   const sellerProfile = profiles.find((p) => p.type === 'seller');
@@ -110,44 +109,24 @@ export default function NotificationSettingsContent() {
   });
   const prefsLoading = prefsResults.some((r) => r.isLoading);
 
-  const [isSaving, setIsSaving] = useState(false);
+  const savePreferences = useUpdateNotificationPreferencesBatch({
+    meta: { errorMessage: t('profile.notifications.saveError') },
+  });
+  const isSaving = savePreferences.isPending;
 
-  /** Оптимістично застосовує зміни до кожного профілю (один PATCH на профіль). */
-  const apply = async (
+  /** Будує зміни для кожного профілю й зберігає їх (оптимістично, див. хук). */
+  const apply = (
     build: (
       profile: { _id: string; type: string },
       prefs: INotificationPreferences,
     ) => IUpdateNotificationPreferencesRequest | null,
   ) => {
-    const jobs = profiles
-      .map((p) => {
-        const prefs = prefsById[p._id];
-        const patch = prefs ? build(p, prefs) : null;
-        return prefs && patch ? { p, prefs, patch } : null;
-      })
-      .filter((j): j is NonNullable<typeof j> => j !== null);
-    if (jobs.length === 0) return;
-
-    jobs.forEach(({ p, prefs, patch }) => {
-      const next = { ...prefs } as Record<string, unknown>;
-      for (const [key, value] of Object.entries(patch)) {
-        next[key] = { ...(prefs as unknown as Record<string, object>)[key], ...value };
-      }
-      queryClient.setQueryData(prefsKey(p._id), next);
+    const jobs = profiles.flatMap((p) => {
+      const prefs = prefsById[p._id];
+      const patch = prefs ? build(p, prefs) : null;
+      return patch ? [{ profileId: p._id, patch }] : [];
     });
-
-    setIsSaving(true);
-    try {
-      await Promise.all(
-        jobs.map(({ p, patch }) => notificationPreferenceService.update(p._id, patch)),
-      );
-    } catch {
-      jobs.forEach(({ p, prefs }) => queryClient.setQueryData(prefsKey(p._id), prefs));
-      toast.error(t('profile.notifications.saveError'));
-    } finally {
-      setIsSaving(false);
-      jobs.forEach(({ p }) => void queryClient.invalidateQueries({ queryKey: prefsKey(p._id) }));
-    }
+    if (jobs.length > 0) savePreferences.mutate(jobs);
   };
 
   const topicProfiles = (topic: Topic) =>
@@ -178,7 +157,7 @@ export default function NotificationSettingsContent() {
     const channels = (
       currentChannels.length > 0 ? currentChannels : DEFAULT_NOTIFICATION_CHANNELS
     ).filter((c) => c !== NotificationChannel.TELEGRAM || telegramLinked);
-    void apply((p, prefs) => {
+    apply((p, prefs) => {
       if (topic.profileType !== 'all' && p.type !== topic.profileType) return null;
       const patch: Record<string, unknown> = {};
       topic.categories.forEach((c) => {
@@ -189,7 +168,7 @@ export default function NotificationSettingsContent() {
   };
 
   const toggleChannel = (channel: NotificationChannel, on: boolean) => {
-    void apply((_p, prefs) => {
+    apply((_p, prefs) => {
       const patch: Record<string, unknown> = {};
       (Object.keys(prefs) as NotificationCategory[]).forEach((c) => {
         const entry = prefs[c];
@@ -261,7 +240,7 @@ export default function NotificationSettingsContent() {
                   <NewRequestsFilters
                     value={prefsById[sellerProfile._id]?.[NotificationCategory.NEW_REQUESTS]}
                     onSave={(filters) =>
-                      void apply((p) =>
+                      apply((p) =>
                         p._id === sellerProfile._id
                           ? ({
                               [NotificationCategory.NEW_REQUESTS]: filters,
@@ -352,8 +331,12 @@ function SubscriptionsSection({ sellerProfileId }: { sellerProfileId: string }) 
   const { data, isLoading } = useRequestSubscriptions(sellerProfileId, { page, pageSize });
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<IRequestSubscription | null>(null);
-  const { mutateAsync: deleteSubscription, isPending: isDeleting } =
-    useDeleteRequestSubscription(sellerProfileId);
+  const deleteSubscription = useDeleteRequestSubscription(sellerProfileId, {
+    meta: {
+      successMessage: t('profile.notifications.subscriptions.deleteSuccess'),
+      errorMessage: t('profile.notifications.subscriptions.deleteError'),
+    },
+  });
 
   const subscriptions = data?.results ?? [];
   const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / pageSize));
@@ -398,15 +381,9 @@ function SubscriptionsSection({ sellerProfileId }: { sellerProfileId: string }) 
               setEditing(sub);
               setModalOpen(true);
             }}
-            onDelete={async () => {
-              try {
-                await deleteSubscription(sub._id);
-                toast.success(t('profile.notifications.subscriptions.deleteSuccess'));
-              } catch {
-                toast.error(t('profile.notifications.subscriptions.deleteError'));
-              }
-            }}
-            isDeleting={isDeleting}
+            onDelete={() => deleteSubscription.mutate(sub._id)}
+            // Спінер лише на тій підписці, яку видаляємо
+            isDeleting={deleteSubscription.isPending && deleteSubscription.variables === sub._id}
           />
         ))}
       </div>

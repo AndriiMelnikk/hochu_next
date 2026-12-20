@@ -5,7 +5,6 @@ import { IRegisterRequest } from '../types/requests/RegisterRequest';
 import { ILoginRequest } from '../types/requests/LoginRequest';
 import { IUser, type IProfile } from '@entities/user';
 import type { IAuthResponse } from '../types/responses/AuthResponse';
-import { AxiosError } from 'axios';
 import { LS_KEYS } from '../const';
 
 function persistAuthTokens(accessToken: string, refreshToken: string) {
@@ -47,8 +46,6 @@ function buildAuthStateFromResponse(response: IAuthResponse) {
     profiles: response.profiles,
     currentProfileId: response.currentProfileId,
     isAuth: true,
-    isLoading: false,
-    error: null,
   };
 }
 
@@ -57,9 +54,10 @@ interface AuthState {
   profiles: IAuthResponse['profiles'];
   currentProfileId: string | null;
   isAuth: boolean;
-  isLoading: boolean;
-  error: string | null;
 }
+
+// Стан запитів (йде вхід, помилка) тут не тримаємо: це робота мутацій
+// useLogin / useRegister / useLogout з hooks/useAuthMutations.ts.
 
 interface AuthActions {
   register: (data: IRegisterRequest) => Promise<void>;
@@ -79,44 +77,18 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     profiles: [],
     currentProfileId: null,
     isAuth: authService.isAuthenticated(),
-    isLoading: false,
-    error: null,
 
     // Actions
     register: async (data: IRegisterRequest) => {
-      set({ isLoading: true, error: null });
-      try {
-        const response = await authService.register(data);
-        persistAuthTokens(response.access_token, response.refresh_token);
-        set(buildAuthStateFromResponse(response));
-      } catch (error: unknown) {
-        if (error instanceof AxiosError) {
-          const errorMessage = error.response?.data?.friendlyMessage || 'Помилка при реєстрації';
-          set({
-            error: errorMessage,
-            isLoading: false,
-          });
-          throw error;
-        }
-      }
+      const response = await authService.register(data);
+      persistAuthTokens(response.access_token, response.refresh_token);
+      set(buildAuthStateFromResponse(response));
     },
 
     login: async (data: ILoginRequest) => {
-      set({ isLoading: true, error: null });
-      try {
-        const response = await authService.login(data);
-        persistAuthTokens(response.access_token, response.refresh_token);
-        set(buildAuthStateFromResponse(response));
-      } catch (error: unknown) {
-        if (error instanceof AxiosError) {
-          const errorMessage = error.response?.data?.friendlyMessage || 'Помилка при вході';
-          set({
-            error: errorMessage,
-            isLoading: false,
-          });
-          throw error;
-        }
-      }
+      const response = await authService.login(data);
+      persistAuthTokens(response.access_token, response.refresh_token);
+      set(buildAuthStateFromResponse(response));
     },
 
     loginWithGoogleFromSession: (response: IAuthResponse) => {

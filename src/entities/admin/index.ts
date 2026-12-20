@@ -86,6 +86,7 @@ export {
 } from './mocks/adminMockData';
 export { adminTrafficService } from './services/adminTrafficService';
 export { useTrafficAnalytics } from './hooks/useTrafficAnalytics';
+export { useAdminLogin, AdminLoginError } from './hooks/useAdminSession';
 export { adminProductAnalyticsService } from './services/adminProductAnalyticsService';
 export { useProductAnalytics } from './hooks/useProductAnalytics';
 export {

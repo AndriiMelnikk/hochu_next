@@ -134,7 +134,7 @@ export function PasswordFormModal({
             <Button type="button" variant="outline" onClick={() => close(false)} disabled={busy}>
               {t('admin.password.cancel')}
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" loading={busy}>
               {t('admin.password.save')}
             </Button>
           </ModalFooter>

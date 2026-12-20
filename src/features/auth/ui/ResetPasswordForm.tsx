@@ -3,7 +3,8 @@
 import { FieldErrors, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { authService } from '@entities/auth';
+import { useResetPassword } from '@entities/auth';
+import { getErrorMessage } from '@shared/api';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
 import type { FieldError } from 'react-hook-form';
@@ -58,26 +59,25 @@ export const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
   });
 
   const { handleSubmit, control } = form;
-  const isSubmitting = form.formState.isSubmitting;
+  const resetPassword = useResetPassword({
+    meta: { successMessage: t('auth.resetPassword.messages.success') },
+  });
+  const isSubmitting = resetPassword.isPending;
 
   const onSubmit = async (data: ResetPasswordFormData) => {
     try {
-      await authService.resetPassword({
-        token,
-        newPassword: data.newPassword,
-      });
-      toast.success(t('auth.resetPassword.messages.success'));
+      await resetPassword.mutateAsync({ token, newPassword: data.newPassword });
       router.push(routes.LOGIN);
     } catch (err: unknown) {
       if (err instanceof AxiosError && err.response?.status === 400) {
-        const data = err.response?.data as { error?: string; message?: string };
-        const code = String(data?.error ?? data?.message ?? '').toLowerCase();
+        const body = err.response?.data as { error?: string; message?: string };
+        const code = String(body?.error ?? body?.message ?? '').toLowerCase();
         if (code.includes('invalid_reset_token')) {
           toast.error(t('auth.resetPassword.messages.invalidToken'));
           return;
         }
       }
-      toast.error(t('auth.resetPassword.messages.error'));
+      toast.error(getErrorMessage(err, t('auth.resetPassword.messages.error')));
     }
   };
 

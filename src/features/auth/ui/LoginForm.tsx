@@ -4,11 +4,10 @@ import { FieldError, FieldErrors, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'next/navigation';
 import { loginSchema } from '@entities/auth/schemas/authSchema';
-import { useAuthStore } from '@entities/auth/store/authStore';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import { toast } from 'sonner';
-import { ILoginRequest } from '@/entities/auth';
-import { AxiosError } from 'axios';
+import { useLogin, type ILoginRequest } from '@/entities/auth';
+import { applyServerFieldErrors, getErrorMessage } from '@shared/api';
 import { useLingui } from '@lingui/react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { RETURN_URL_PARAM, resolvePostAuthRedirect } from '../lib/returnUrl';
@@ -28,9 +27,10 @@ export const LoginForm = () => {
   const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const returnUrl = searchParams.get(RETURN_URL_PARAM);
-  const { login: loginUser, isLoading } = useAuthStore();
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
+  const login = useLogin({ meta: { successMessage: t('auth.login.messages.success') } });
+  const isLoading = login.isPending;
 
   const form = useForm<ILoginRequest>({
     resolver: zodResolver(loginSchema),
@@ -44,56 +44,11 @@ export const LoginForm = () => {
 
   const onSubmit = async (data: ILoginRequest) => {
     try {
-      await loginUser(data);
-      toast.success(t('auth.login.messages.success'));
+      await login.mutateAsync(data);
       router.push(resolvePostAuthRedirect(returnUrl));
-    } catch (err: unknown) {
-      let handledAsFieldError = false;
-
-      // Обробка помилок полів від сервера
-      if (
-        err instanceof AxiosError &&
-        err.response?.data &&
-        typeof err.response.data === 'object'
-      ) {
-        const serverErrors = err.response.data.errors || err.response.data;
-        if (typeof serverErrors === 'object') {
-          Object.keys(serverErrors).forEach((key) => {
-            // Перевіряємо, чи це поле є у нашій формі
-            if (['email', 'password'].includes(key)) {
-              const message = Array.isArray(serverErrors[key])
-                ? serverErrors[key][0]
-                : serverErrors[key];
-              const errorMessage =
-                typeof message === 'string' ? message : t('auth.login.messages.invalidData');
-              setError(key as keyof ILoginRequest, {
-                type: 'server',
-                message: errorMessage,
-              });
-              toast.error(errorMessage);
-              handledAsFieldError = true;
-            }
-          });
-        }
-      }
-
-      if (err instanceof AxiosError) {
-        const serverData = err.response?.data;
-        const serverMessage =
-          serverData?.error?.message || serverData?.message || serverData?.detail;
-
-        if (serverMessage && !handledAsFieldError) {
-          toast.error(serverMessage);
-          handledAsFieldError = true;
-        }
-      }
-
-      const friendlyMessage = (err as unknown as { friendlyMessage: string }).friendlyMessage;
-      if (friendlyMessage && !handledAsFieldError) {
-        toast.error(friendlyMessage);
-      } else if (!handledAsFieldError) {
-        toast.error(t('auth.login.messages.error'));
-      }
+    } catch (err) {
+      const fieldMessage = applyServerFieldErrors(err, ['email', 'password'] as const, setError);
+      toast.error(fieldMessage ?? getErrorMessage(err, t('auth.login.messages.error')));
     }
   };
 

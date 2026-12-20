@@ -8,15 +8,7 @@ import { useUserBlocking, type BlockDuration } from '@/entities/admin';
 import { getAdminErrorMessage } from '../lib/errorMessage';
 import { REJECT_REASON_MIN } from './RejectReasonDialog';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
+  ConfirmDialog,
   Button,
   Label,
   Modal,
@@ -55,48 +47,44 @@ export function BlockUserActions({
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
   const { block, unblock } = useUserBlocking();
   const [open, setOpen] = useState(false);
+  const [unbanOpen, setUnbanOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [duration, setDuration] = useState<BlockDuration>('7d');
   const [error, setError] = useState<string | null>(null);
 
   if (status === 'blocked') {
+    /** Помилку показуємо тут і кидаємо далі, щоб ConfirmDialog лишився відкритим. */
+    const confirmUnban = async () => {
+      try {
+        await unblock.mutateAsync(accountId);
+      } catch (e) {
+        toast.error(getAdminErrorMessage(e, (id) => t(id)));
+        throw e;
+      }
+      toast.success(t('admin.actions.unbanSuccess'), { description: userName });
+    };
+
     return (
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button
-            variant={withLabel ? 'outline' : 'ghost'}
-            shape={withLabel ? undefined : 'circle'}
-            aria-label={t('admin.users.unban')}
-            disabled={unblock.isPending}
-          >
-            <CheckCircle className="h-4 w-4 text-v2-primary" />
-            {withLabel && t('admin.users.unban')}
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('admin.users.unban.title')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('admin.users.unban.description', { name: userName })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('admin.users.ban.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={async () => {
-                try {
-                  await unblock.mutateAsync(accountId);
-                  toast.success(t('admin.actions.unbanSuccess'), { description: userName });
-                } catch (e) {
-                  toast.error(getAdminErrorMessage(e, (id) => t(id)));
-                }
-              }}
-            >
-              {t('admin.users.unban.confirm')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <>
+        <Button
+          variant={withLabel ? 'outline' : 'ghost'}
+          shape={withLabel ? undefined : 'circle'}
+          aria-label={t('admin.users.unban')}
+          onClick={() => setUnbanOpen(true)}
+        >
+          <CheckCircle className="h-4 w-4 text-v2-primary" />
+          {withLabel && t('admin.users.unban')}
+        </Button>
+        <ConfirmDialog
+          open={unbanOpen}
+          onOpenChange={setUnbanOpen}
+          title={t('admin.users.unban.title')}
+          description={t('admin.users.unban.description', { name: userName })}
+          cancelLabel={t('admin.users.ban.cancel')}
+          confirmLabel={t('admin.users.unban.confirm')}
+          onConfirm={confirmUnban}
+        />
+      </>
     );
   }
 
@@ -178,7 +166,7 @@ export function BlockUserActions({
             <Button variant="outline" onClick={() => close(false)}>
               {t('admin.users.ban.cancel')}
             </Button>
-            <Button variant="danger" disabled={block.isPending} onClick={() => void submit()}>
+            <Button variant="danger" loading={block.isPending} onClick={() => void submit()}>
               {t('admin.users.ban.confirm')}
             </Button>
           </ModalFooter>

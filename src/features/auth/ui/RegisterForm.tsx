@@ -4,7 +4,8 @@ import { FieldErrors, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'next/navigation';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
-import { registerSchema, useAuthStore, type IRegisterRequest } from '@/entities/auth';
+import { registerSchema, useRegister, type IRegisterRequest } from '@/entities/auth';
+import { applyServerFieldErrors, getErrorMessage } from '@shared/api';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
 import { GoogleSignInButton } from './GoogleSignInButton';
@@ -26,13 +27,16 @@ import {
   Separator,
 } from '@/ui-v2';
 
+const REGISTER_FIELDS = ['email', 'name', 'lastName', 'password', 'type'] as const;
+
 export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' | 'seller' }) => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const router = useLocalizedRouter();
   const searchParams = useSearchParams();
   const returnUrl = searchParams.get(RETURN_URL_PARAM);
-  const { register: registerUser, isLoading } = useAuthStore();
+  const registerUser = useRegister({ meta: { successMessage: t('auth.register.form.success') } });
+  const isLoading = registerUser.isPending;
 
   const form = useForm<IRegisterRequest>({
     resolver: zodResolver(registerSchema),
@@ -49,44 +53,11 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
 
   const onSubmit = async (data: IRegisterRequest) => {
     try {
-      await registerUser(data);
-      toast.success(t('auth.register.form.success'));
+      await registerUser.mutateAsync(data);
       router.push(resolvePostAuthRedirect(returnUrl));
     } catch (err) {
-      let handledAsFieldError = false;
-
-      // Обробка помилок полів від сервера
-      if (err.response?.data) {
-        const serverErrors = err.response.data.errors || err.response.data;
-        if (typeof serverErrors === 'object') {
-          Object.keys(serverErrors).forEach((key) => {
-            // Перевіряємо, чи це поле є у нашій формі
-            if (['email', 'name', 'lastName', 'password', 'type'].includes(key)) {
-              const message = Array.isArray(serverErrors[key])
-                ? serverErrors[key][0]
-                : serverErrors[key];
-              const errorMessage =
-                typeof message === 'string' ? message : t('auth.register.form.invalidData');
-
-              setError(key as keyof IRegisterRequest, {
-                type: 'server',
-                message: errorMessage,
-              });
-
-              // Виводимо помилку поля в toast
-              toast.error(errorMessage);
-              handledAsFieldError = true;
-            }
-          });
-        }
-      }
-
-      // Якщо помилка не була оброблена як помилка поля, або є загальна помилка
-      if (err.friendlyMessage && !handledAsFieldError) {
-        toast.error(err.friendlyMessage);
-      } else if (!handledAsFieldError) {
-        toast.error(t('auth.register.form.error'));
-      }
+      const fieldMessage = applyServerFieldErrors(err, REGISTER_FIELDS, setError);
+      toast.error(fieldMessage ?? getErrorMessage(err, t('auth.register.form.error')));
     }
   };
 

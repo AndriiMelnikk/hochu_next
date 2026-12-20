@@ -72,7 +72,9 @@ toast.error(getErrorMessage(err, t('profile.edit.error')));
 ## 5. Кнопка — `loading`
 
 ```tsx
-<Button type="submit" loading={mutation.isPending}>{t('profile.edit.submit')}</Button>
+<Button type="submit" loading={mutation.isPending}>
+  {t('profile.edit.submit')}
+</Button>
 ```
 
 Кнопка сама стає неактивною (без подвійного кліку й повторного Enter), показує спінер,
@@ -110,12 +112,27 @@ toast.error(getErrorMessage(err, t('profile.edit.error')));
 видалити за URL, `useDeletingFileUrls()` — які URL зараз видаляються (спінер на конкретному фото).
 Усе з `@/entities/request`. Видалення прибраних фото після збереження не блокує успіх.
 
-## Що ще не переведено
+## 9. Сесія: вхід, вихід, адмінка
 
-- Ручні `useState`-прапорці й прямі виклики сервісів: `EditProfileForm`, `EditContactChannelsForm`,
-  `EditProposalForm` (і його завантаження фото), `ContactContent`, `ForgotPasswordForm`,
-  `ResetPasswordForm`, `NotificationSettingsContent`, вихід з акаунту в `ProfileSettings`;
-  адмінські `ApproveRejectActions`, `RejectReasonDialog`, `PasswordFormModal`, `AdminLoginForm`.
-- Форми входу/реєстрації: ще своя обробка помилок полів → `applyServerFieldErrors`.
-- Підтвердження скасування запиту в `RequestInfo` і адмінські `AlertDialog` → `ConfirmDialog`.
-- Маршрутні `loading.tsx` / `error.tsx`.
+- `useLogin` / `useRegister` / `useLogout` / `useForgotPassword` / `useResetPassword` з
+  `@/entities/auth`. Стор `useAuthStore` тримає лише сесію (`isAuth`, `user`), без `isLoading`/`error`.
+- `useLogout` після виходу чистить увесь кеш (`queryClient.clear()`), щоб дані попереднього
+  користувача не показались наступному. Виходити тільки через нього.
+- Вхід в адмінку — `useAdminLogin` з `@/entities/admin`; причина відмови — `AdminLoginError.code`.
+- Адмін-API має власні тексти помилок (`getAdminErrorMessage`), тому в адмінці тост помилки
+  показуємо в обробнику й кидаємо помилку далі — `ConfirmDialog` лишається відкритим.
+
+## 10. Маршрути: `loading.tsx` і `error.tsx`
+
+- `app/[locale]/error.tsx` — межа помилок для всіх сторінок: зрозумілий текст і «Спробувати ще раз».
+- Сторінки, що чекають API на сервері (`request/[id]`, `proposal/[id]`, `profile/[id]`,
+  `categories/[slug]`), мають `loading.tsx` з `PageSkeleton` — під час переходу видно скелетон,
+  а не стару сторінку.
+
+## Свідомі винятки
+
+- `ConfirmDialog`, `RejectReasonDialog`, `PasswordFormModal` тримають власний `pending`: це спільні
+  діалоги, які чекають проміс з `onConfirm`/`onSubmit` і не знають, яка мутація за ним.
+- Адмінські «Ціни» й «Колекції» поки працюють з локальним стором (без API), тож їхні
+  `AlertDialog` синхронні. Коли з'явиться API — перевести на мутації й `ConfirmDialog`.
+- Успіх форми контактів показуємо в компоненті: тост з описом, а `meta` вміє лише один рядок.

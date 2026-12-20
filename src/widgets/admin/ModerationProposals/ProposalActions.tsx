@@ -37,7 +37,7 @@ export function ProposalActions({
           variant={withLabel ? 'outline' : 'ghost'}
           shape={withLabel ? undefined : 'circle'}
           aria-label={t('admin.proposals.restore')}
-          disabled={restore.isPending}
+          loading={restore.isPending}
           onClick={() => void doRestore()}
         >
           <RotateCcw className="h-4 w-4" />

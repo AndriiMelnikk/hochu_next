@@ -18,6 +18,7 @@ import { useLingui } from '@lingui/react';
 import { cn } from '@/lib/utils';
 import { routes } from '@app/router/routes';
 import { useAuthStore } from '@/entities/auth/store/authStore';
+import { useLogout } from '@/entities/auth';
 import Link from '@/shared/ui/link';
 import { ProfileQuickSwitch } from '@/features/user';
 
@@ -133,7 +134,8 @@ function MemberDrawer({ links, accountItems, close }: PanelProps) {
   const t = (id: string) => i18n._(id);
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
+  // Вихід чистить і кеш запитів попереднього користувача
+  const { mutateAsync: logout } = useLogout();
   const [accountOpen, setAccountOpen] = React.useState(false);
 
   const name = [user?.profile?.name, user?.profile?.lastName].filter(Boolean).join(' ');

@@ -137,10 +137,15 @@ export function RoleEditorModal({
             </p>
           </ModalBody>
           <ModalFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={pending}
+            >
               {t('admin.password.cancel')}
             </Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" loading={pending}>
               {t('admin.rolesPage.save')}
             </Button>
           </ModalFooter>

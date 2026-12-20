@@ -238,7 +238,7 @@ export function ModerationRequests() {
               <span className="text-sm font-semibold">
                 {t('admin.requests.bulk.selected', { count: selected.size })}
               </span>
-              <Button size="sm" onClick={approveSelected} disabled={bulkBusy}>
+              <Button size="sm" onClick={approveSelected} loading={bulkBusy}>
                 <CheckCircle />
                 {t('admin.requests.bulk.approve')}
               </Button>

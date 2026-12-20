@@ -2,18 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AxiosError } from 'axios';
 import { Wallet, Upload, Package, X } from 'lucide-react';
 import { useLingui } from '@lingui/react';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@shared/api';
 import type { z } from 'zod';
 
 import { cn } from '@/lib/utils';
 import { ACCEPTED_IMAGE_ACCEPT_ATTR, isAcceptedImageFile } from '@/shared/utils';
 
-import { ItemCondition, requestService } from '@/entities/request';
+import { ItemCondition, useDeleteUploadedFile, useUploadImages } from '@/entities/request';
 import {
   updateProposalSchema,
   type IProposalWithSeller,
@@ -53,9 +53,14 @@ interface EditProposalFormProps {
 export const EditProposalForm = ({ proposal, onSuccess, onCancel }: EditProposalFormProps) => {
   const { i18n } = useLingui();
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
-  const { mutateAsync: updateProposal } = useUpdateProposal(proposal.requestId, proposal._id);
+  const updateProposal = useUpdateProposal(proposal.requestId, proposal._id, {
+    meta: { successMessage: t('proposal.edit.success') },
+  });
+  const uploadImages = useUploadImages();
+  const deleteFile = useDeleteUploadedFile();
+  // Збереження = завантажити нові фото + оновити пропозицію: кнопка в loading на весь цей час
+  const isSubmitting = uploadImages.isPending || updateProposal.isPending;
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [urlsToDelete, setUrlsToDelete] = useState<string[]>([]);
   const [newFiles, setNewFiles] = useState<{ file: File; previewUrl: string }[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -148,18 +153,13 @@ export const EditProposalForm = ({ proposal, onSuccess, onCancel }: EditProposal
   };
 
   const onSubmit = async (data: EditProposalFormValues) => {
-    setIsSubmitting(true);
     try {
-      const newUrls: string[] = [];
-      if (newFiles.length > 0) {
-        for (const { file } of newFiles) {
-          const url = await requestService.uploadPostImage(file);
-          newUrls.push(url);
-        }
-      }
+      const newUrls = newFiles.length
+        ? await uploadImages.mutateAsync(newFiles.map(({ file }) => file))
+        : [];
       const finalImages = [...keptExistingUrls, ...newUrls];
 
-      await updateProposal({
+      await updateProposal.mutateAsync({
         price: data.price,
         title: data.title,
         description: data.description,
@@ -169,21 +169,12 @@ export const EditProposalForm = ({ proposal, onSuccess, onCancel }: EditProposal
         images: finalImages,
       });
 
-      if (urlsToDelete.length > 0) {
-        await Promise.all(urlsToDelete.map((url) => requestService.deleteFile(url)));
-      }
+      // Прибирання прибраних фото не блокує успіх: пропозицію вже збережено
+      urlsToDelete.forEach((url) => deleteFile.mutate(url));
 
-      toast.success(t('proposal.edit.success'));
       onSuccess();
-    } catch (error: unknown) {
-      if (error instanceof AxiosError) {
-        const msg = error.response?.data?.error?.message ?? error.response?.data?.message;
-        toast.error(msg || t('proposal.edit.error'));
-      } else {
-        toast.error(t('proposal.edit.error'));
-      }
-    } finally {
-      setIsSubmitting(false);
+    } catch (error) {
+      toast.error(getErrorMessage(error, t('proposal.edit.error')));
     }
   };
 

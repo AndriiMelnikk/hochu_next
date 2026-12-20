@@ -12,14 +12,6 @@ import {
 } from '@/entities/admin';
 import { getAdminErrorMessage } from '@/features/admin';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Badge,
   Button,
   ErrorState,
@@ -30,6 +22,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  ConfirmDialog,
 } from '@/ui-v2';
 import { RoleEditorModal } from './RoleEditorModal';
 
@@ -47,16 +40,16 @@ export function RolesManager() {
     setEditorOpen(true);
   };
 
+  /** Помилку показуємо тут і кидаємо далі, щоб ConfirmDialog лишився відкритим. */
   const confirmDelete = async () => {
     if (!deleting) return;
     try {
       await remove.mutateAsync(deleting.id);
-      toast.success(t('admin.rolesPage.deleted'));
     } catch (e) {
       toast.error(getAdminErrorMessage(e, (id) => t(id)));
-    } finally {
-      setDeleting(null);
+      throw e;
     }
+    toast.success(t('admin.rolesPage.deleted'));
   };
 
   return (
@@ -168,22 +161,16 @@ export function RolesManager() {
         />
       )}
 
-      <AlertDialog open={Boolean(deleting)} onOpenChange={(o) => !o && setDeleting(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('admin.rolesPage.deleteTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('admin.rolesPage.deleteDescription', { name: deleting?.name ?? '' })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('admin.password.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void confirmDelete()}>
-              {t('admin.rolesPage.delete')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={t('admin.rolesPage.deleteTitle')}
+        description={t('admin.rolesPage.deleteDescription', { name: deleting?.name ?? '' })}
+        cancelLabel={t('admin.password.cancel')}
+        confirmLabel={t('admin.rolesPage.delete')}
+        variant="danger"
+        onConfirm={confirmDelete}
+      />
     </section>
   );
 }

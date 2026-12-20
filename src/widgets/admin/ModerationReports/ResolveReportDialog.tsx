@@ -67,12 +67,12 @@ export function ResolveReportDialog({
           </p>
         </ModalBody>
         <ModalFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={resolve.isPending}>
             {t('admin.users.ban.cancel')}
           </Button>
           <Button
             variant={target.status === 'resolved' ? 'primary' : 'outline'}
-            disabled={resolve.isPending}
+            loading={resolve.isPending}
             onClick={() => void submit()}
           >
             {t(`admin.reports.action.${target.status}`)}

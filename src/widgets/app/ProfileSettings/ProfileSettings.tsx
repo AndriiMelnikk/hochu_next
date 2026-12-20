@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
-import { useQueryClient } from '@tanstack/react-query';
 import { useMe } from '@entities/user';
-import { useAuthStore } from '@entities/auth';
+import { useLogout } from '@entities/auth';
 import { useLingui } from '@lingui/react';
 import { EditProfileForm, EditContactChannelsForm } from '@features/user';
 import { ChangePasswordModal } from '@features/auth';
 import { routes } from '@/app/router/routes';
-import { toast } from 'sonner';
 
 import { Lock } from 'lucide-react';
 import {
@@ -27,23 +25,18 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const { data: user, isLoading, error } = useMe();
-  const queryClient = useQueryClient();
-  const logout = useAuthStore((s) => s.logout);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const logout = useLogout({
+    meta: {
+      successMessage: t('auth.logoutSuccess') || 'Ви успішно вийшли з акаунту',
+      errorMessage: t('auth.logoutError') || 'Не вдалося вийти',
+    },
+  });
+  const isLoggingOut = logout.isPending;
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
   const handleLogout = async () => {
-    setIsLoggingOut(true);
-    try {
-      await logout();
-      queryClient.clear();
-      router.push(routes.HOME);
-      toast.success(t('auth.logoutSuccess') || 'Ви успішно вийшли з акаунту');
-    } catch {
-      toast.error(t('auth.logoutError') || 'Не вдалося вийти');
-    } finally {
-      setIsLoggingOut(false);
-    }
+    await logout.mutateAsync();
+    router.push(routes.HOME);
   };
 
   if (isLoading) {
@@ -117,8 +110,8 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
               <Button
                 variant="outline"
                 className="text-v2-danger hover:bg-v2-hover hover:text-v2-danger"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
+                onClick={() => void handleLogout()}
+                loading={isLoggingOut}
               >
                 {t('auth.logout') || 'Вийти з акаунту'}
               </Button>

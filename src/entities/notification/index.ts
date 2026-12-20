@@ -23,7 +23,11 @@ export { useUnreadCount } from './hooks/useUnreadCount';
 export { useMarkNotificationRead } from './hooks/useMarkNotificationRead';
 export { useMarkAllNotificationsRead } from './hooks/useMarkAllNotificationsRead';
 export { useNotificationPreferences } from './hooks/useNotificationPreferences';
-export { useUpdateNotificationPreferences } from './hooks/useUpdateNotificationPreferences';
+export {
+  useUpdateNotificationPreferences,
+  useUpdateNotificationPreferencesBatch,
+  type PreferencesPatchJob,
+} from './hooks/useUpdateNotificationPreferences';
 export { useRequestSubscriptions } from './hooks/useRequestSubscriptions';
 export { useCreateRequestSubscription } from './hooks/useCreateRequestSubscription';
 export { useUpdateRequestSubscription } from './hooks/useUpdateRequestSubscription';

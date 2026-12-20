@@ -16,7 +16,6 @@ import {
 import { useLingui } from '@lingui/react';
 import { formatDateTime } from '@/lib/format';
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import {
   Badge,
   Button,
@@ -40,16 +39,7 @@ import { formatChange } from '../utils/formatChanges';
 import { formatBudget } from '../utils/formatBudget';
 import Image from 'next/image';
 import { CreateReviewModal } from '@/features/proposals/ui/CreateReviewModal';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/ui-v2';
+import { ConfirmDialog } from '@/ui-v2';
 
 const STATUS_TONE = {
   pending: 'warning',
@@ -103,7 +93,12 @@ export const RequestInfo = ({
   const queryClient = useQueryClient();
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  const { mutateAsync: cancelRequest, isPending: isCancelling } = useCancelRequest();
+  const { mutateAsync: cancelRequest } = useCancelRequest({
+    meta: {
+      successMessage: t('request.actions.cancelSuccess'),
+      errorMessage: t('request.actions.cancelError'),
+    },
+  });
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
   const handleActionSuccess = () => {
@@ -115,14 +110,8 @@ export const RequestInfo = ({
 
   const handleCancelRequest = async () => {
     if (!request._id) return;
-    try {
-      await cancelRequest(request._id);
-      toast.success(t('request.actions.cancelSuccess'));
-      setCancelDialogOpen(false);
-      handleActionSuccess();
-    } catch {
-      toast.error(t('request.actions.cancelError'));
-    }
+    await cancelRequest(request._id);
+    handleActionSuccess();
   };
   const isCancelled = request.status === RequestStatus.CANCELLED;
 
@@ -199,28 +188,16 @@ export const RequestInfo = ({
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{t('request.cancel.confirmTitle')}</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {t('request.cancel.confirmDescription')}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>{t('request.edit.cancel')}</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleCancelRequest();
-                        }}
-                        className="bg-v2-danger text-white hover:opacity-90"
-                      >
-                        {isCancelling ? t('request.edit.submitting') : t('request.actions.cancel')}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <ConfirmDialog
+                  open={cancelDialogOpen}
+                  onOpenChange={setCancelDialogOpen}
+                  title={t('request.cancel.confirmTitle')}
+                  description={t('request.cancel.confirmDescription')}
+                  cancelLabel={t('request.edit.cancel')}
+                  confirmLabel={t('request.actions.cancel')}
+                  variant="danger"
+                  onConfirm={handleCancelRequest}
+                />
               </>
             )}
 

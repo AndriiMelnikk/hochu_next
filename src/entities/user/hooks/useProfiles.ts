@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { MutationUiOptions } from '@shared/api';
 import { userService } from '../services/userService';
 import { profileSchema } from '../schemas/userSchema';
 import type { IProfile, ICreateProfileRequest } from '../types/User';
@@ -17,10 +18,11 @@ export const useProfiles = () => {
   });
 };
 
-export const useCreateProfile = () => {
+export const useCreateProfile = (options?: MutationUiOptions) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: async (payload: ICreateProfileRequest) => {
       const data = await userService.createProfile(payload);
       const raw =

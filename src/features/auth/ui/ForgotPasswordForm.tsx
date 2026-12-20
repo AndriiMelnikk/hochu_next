@@ -2,7 +2,7 @@
 
 import { FieldErrors, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { authService, type IForgotPasswordRequest } from '@entities/auth';
+import { useForgotPassword, type IForgotPasswordRequest } from '@entities/auth';
 import { z } from 'zod';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
@@ -41,13 +41,16 @@ export const ForgotPasswordForm = () => {
   });
 
   const { handleSubmit, control } = form;
-  const isSubmitting = form.formState.isSubmitting;
+  const forgotPassword = useForgotPassword({
+    meta: { successMessage: t('auth.forgotPassword.messages.success') },
+  });
+  const isSubmitting = forgotPassword.isPending;
 
   const onSubmit = async (data: IForgotPasswordRequest) => {
     try {
-      await authService.forgotPassword(data);
-      toast.success(t('auth.forgotPassword.messages.success'));
+      await forgotPassword.mutateAsync(data);
     } catch {
+      // Навмисно загальний текст: не підказуємо, чи існує акаунт з такою поштою
       toast.error(t('auth.forgotPassword.messages.error'));
     }
   };

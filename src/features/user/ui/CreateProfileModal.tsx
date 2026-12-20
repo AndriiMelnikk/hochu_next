@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLingui } from '@lingui/react';
-import { toast } from 'sonner';
 
 import {
   useCreateProfile,
@@ -45,8 +44,13 @@ export const CreateProfileModal = ({
 }: CreateProfileModalProps) => {
   const { i18n } = useLingui();
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
-  const createProfileMutation = useCreateProfile();
   const typeLabel = t(`profile.type.${type}`);
+  const createProfileMutation = useCreateProfile({
+    meta: {
+      successMessage: t('profile.create.success', { type: typeLabel }),
+      errorMessage: t('profile.create.error'),
+    },
+  });
 
   const form = useForm<ICreateProfileRequest>({
     resolver: zodResolver(createProfileSchema),
@@ -66,12 +70,11 @@ export const CreateProfileModal = ({
   const handleSubmit = async (data: ICreateProfileRequest) => {
     try {
       const profile = await createProfileMutation.mutateAsync({ ...data, type });
-      toast.success(t('profile.create.success', { type: typeLabel }));
       form.reset();
       onOpenChange(false);
       onSuccess?.(profile);
     } catch {
-      toast.error(t('profile.create.error'));
+      // Тост помилки показує мутація (meta.errorMessage)
     }
   };
 

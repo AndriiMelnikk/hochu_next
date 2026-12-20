@@ -249,7 +249,8 @@ export function ModerationReports() {
                             variant="ghost"
                             shape="circle"
                             aria-label={t('admin.reports.reopen')}
-                            disabled={reopen.isPending}
+                            // Спінер лише в рядку, який відкриваємо знову
+                            loading={reopen.isPending && reopen.variables === report.id}
                             onClick={() => void doReopen(report.id)}
                           >
                             <RotateCcw className="h-4 w-4" />

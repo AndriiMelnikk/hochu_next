@@ -1,6 +1,6 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { AdminLoginError, useAdminLogin } from '@/entities/admin';
 import { useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { Lock } from 'lucide-react';
@@ -15,16 +15,23 @@ function safeReturnUrl(value: string | null): string {
   return path.startsWith('/admin') && !path.startsWith('/admin/login') ? path : routes.ADMIN;
 }
 
+const ERROR_KEY: Record<AdminLoginError['code'], string> = {
+  too_many_attempts: 'error.tooMany',
+  not_configured: 'error.notConfigured',
+  invalid: 'error.invalid',
+  network: 'error.network',
+};
+
 export function AdminLoginForm({ returnUrl }: { returnUrl: string | null }) {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(`admin.login.${id}`);
   const router = useLocalizedRouter();
-  const queryClient = useQueryClient();
+  const adminLogin = useAdminLogin();
+  const pending = adminLogin.isPending;
 
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,33 +40,14 @@ export function AdminLoginForm({ returnUrl }: { returnUrl: string | null }) {
       setError(t('error.required'));
       return;
     }
-    setPending(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ login: login.trim(), password }),
-      });
-      if (res.ok) {
-        // Прибираємо кеш попередньої сесії (профіль, ролі), щоб підтягнувся профіль нового входу
-        queryClient.removeQueries({ queryKey: ['admin'] });
-        router.replace(safeReturnUrl(returnUrl));
-        router.refresh();
-        return;
-      }
-      const code = ((await res.json().catch(() => ({}))) as { error?: string }).error;
-      setError(
-        code === 'too_many_attempts'
-          ? t('error.tooMany')
-          : code === 'not_configured'
-            ? t('error.notConfigured')
-            : t('error.invalid'),
-      );
-    } catch {
-      setError(t('error.network'));
-    } finally {
-      setPending(false);
+      await adminLogin.mutateAsync({ login: login.trim(), password });
+      router.replace(safeReturnUrl(returnUrl));
+      router.refresh();
+    } catch (err) {
+      const code = err instanceof AdminLoginError ? err.code : 'invalid';
+      setError(t(ERROR_KEY[code]));
     }
   };
 

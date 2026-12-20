@@ -108,7 +108,7 @@ export function RejectReasonDialog({
           <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={busy}>
             {t('admin.requests.reject.cancel')}
           </Button>
-          <Button variant="danger" onClick={submit} disabled={busy || tooShort}>
+          <Button variant="danger" onClick={submit} loading={busy} disabled={tooShort}>
             {confirmLabel ?? t('admin.requests.reject.confirm')}
           </Button>
         </ModalFooter>

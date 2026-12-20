@@ -4,16 +4,15 @@ import { useState, useRef, useEffect } from 'react';
 import { useLingui } from '@lingui/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AxiosError } from 'axios';
 import Image from 'next/image';
 import { toast } from 'sonner';
-import { getErrorMessage } from '@shared/api';
+import { applyServerFieldErrors, getErrorMessage } from '@shared/api';
 import { User, MapPin, Upload, X } from 'lucide-react';
 
 import { ACCEPTED_IMAGE_ACCEPT_ATTR, isAcceptedImageFile } from '@/shared/utils';
 import {
-  userService,
   updateProfileSchema,
+  useUpdateMe,
   type IUser,
   type IUpdateProfileRequest,
 } from '@/entities/user';
@@ -31,6 +30,8 @@ import {
   CityCombobox,
 } from '@/ui-v2';
 
+const SERVER_FIELDS = ['name', 'lastName', 'location', 'avatar'] as const;
+
 interface EditProfileFormProps {
   user: IUser;
   onSuccess?: () => void;
@@ -41,7 +42,10 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
   const t = (id: string) => i18n._(id);
   const { setUser } = useAuthStore();
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const updateMe = useUpdateMe({
+    meta: { successMessage: t('profile.edit.success') || 'Профіль успішно оновлено' },
+  });
+  const isSubmitting = updateMe.isPending;
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user.profile.avatar || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -88,44 +92,25 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
   };
 
   const onSubmit = async (data: IUpdateProfileRequest) => {
-    setIsSubmitting(true);
     try {
-      let avatarUrl = user.profile.avatar;
-
-      if (avatarFile) {
-        avatarUrl = await userService.uploadAvatar(avatarFile);
-      } else if (avatarPreview === null) {
-        avatarUrl = null;
-      }
-
-      const payload: IUpdateProfileRequest = {
-        name: data.name,
-        lastName: data.lastName || '',
-        location: data.location,
-        avatar: avatarUrl,
-      };
-
-      const updatedUser = await userService.updateMe(payload);
+      const updatedUser = await updateMe.mutateAsync({
+        data: {
+          name: data.name,
+          lastName: data.lastName || '',
+          location: data.location,
+          // Прибрали аватар — null; інакше лишаємо поточний (новий файл завантажить мутація)
+          avatar: avatarPreview === null ? null : user.profile.avatar,
+        },
+        avatarFile,
+      });
       setUser(updatedUser);
-
-      toast.success(t('profile.edit.success') || 'Профіль успішно оновлено');
       onSuccess?.();
-    } catch (err: unknown) {
-      if (err instanceof AxiosError && err.response?.data?.errors) {
-        const serverErrors = err.response.data.errors;
-        Object.keys(serverErrors).forEach((key) => {
-          setError(key as keyof IUpdateProfileRequest, {
-            type: 'server',
-            message: serverErrors[key][0],
-          });
-        });
-      }
-
+    } catch (err) {
+      const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
       toast.error(
-        getErrorMessage(err, t('profile.edit.error') || 'Сталася помилка при оновленні профілю'),
+        fieldMessage ??
+          getErrorMessage(err, t('profile.edit.error') || 'Сталася помилка при оновленні профілю'),
       );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 

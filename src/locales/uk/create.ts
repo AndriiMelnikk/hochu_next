@@ -428,6 +428,9 @@ export const messages: Messages = {
   'common.notFound.title': 'Ой! Сторінку не знайдено',
   'common.notFound.description': 'Сторінка, яку ви шукаєте, не існує.',
   'common.notFound.backToHome': 'Повернутися на головну',
+  'common.error.title': 'Не вдалося завантажити сторінку',
+  'common.error.description': 'Можливо, проблема зі з’єднанням. Спробуйте ще раз.',
+  'common.error.retry': 'Спробувати ще раз',
 
   // Status guide
   'status.guide.title': 'Як працюють статуси?',

@@ -108,3 +108,14 @@ export function RowSkeleton({ count = 3 }: { count?: number }) {
     </div>
   );
 }
+
+/** Скелетон сторінки для маршрутних loading.tsx: заголовок, підзаголовок і кілька рядків. */
+export function PageSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn('mx-auto w-full max-w-[1200px] px-4 py-6 md:py-8', className)}>
+      <Skeleton className="mb-3 h-8 w-2/3 max-w-md" />
+      <Skeleton className="mb-8 h-4 w-1/2 max-w-sm" />
+      <RowSkeleton />
+    </div>
+  );
+}
