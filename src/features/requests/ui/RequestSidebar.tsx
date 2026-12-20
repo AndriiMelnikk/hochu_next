@@ -1,29 +1,20 @@
-import { Eye, Shield, ShieldCheck, Wallet, Zap } from 'lucide-react';
+import { Shield, ShieldCheck } from 'lucide-react';
 import { useLingui } from '@lingui/react';
 import { format } from 'date-fns';
 import { uk, enUS } from 'date-fns/locale';
 
-import { IRequest, IRequestBuyer } from '@/entities/request/types/Request';
-import { REQUEST_URGENCY_LABELS } from '@/entities/request/const';
-import { formatBudget } from '../utils/formatBudget';
+import { IRequestBuyer } from '@/entities/request/types/Request';
 import { routes } from '@/app/router/routes';
 import Link from '@/shared/ui/link';
 import { Avatar, Button, Card, Rating } from '@/ui-v2';
 
 interface RequestSidebarProps {
   buyer?: IRequestBuyer;
-  request?: IRequest;
-  proposalsCount: number;
   /** Кнопка «Подати пропозицію» над блоком покупця (як Apply now в Upwork). */
   onApply?: () => void;
 }
 
-export const RequestSidebar = ({
-  buyer,
-  request,
-  proposalsCount,
-  onApply,
-}: RequestSidebarProps) => {
+export const RequestSidebar = ({ buyer, onApply }: RequestSidebarProps) => {
   const { i18n } = useLingui();
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
 
@@ -44,42 +35,6 @@ export const RequestSidebar = ({
         <Button className="w-full max-lg:hidden" onClick={onApply}>
           {t('request.sidebar.apply')}
         </Button>
-      )}
-      {request && (
-        <Card className="p-6">
-          <h2 className="mb-4 text-xl font-[550]">{t('request.sidebar.termsTitle')}</h2>
-          <dl className="space-y-3 text-sm">
-            <div className="flex items-center justify-between gap-3">
-              <dt className="flex items-center gap-2 text-v2-muted">
-                <Wallet className="size-4" />
-                {t('request.sidebar.budget')}
-              </dt>
-              <dd className="text-right font-semibold">{formatBudget(request, t, i18n.locale)}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="flex items-center gap-2 text-v2-muted">
-                <Zap className="size-4" />
-                {t('request.sidebar.urgency')}
-              </dt>
-              <dd className="text-right font-semibold">
-                {REQUEST_URGENCY_LABELS[request.urgency as keyof typeof REQUEST_URGENCY_LABELS]
-                  ? t(
-                      REQUEST_URGENCY_LABELS[
-                        request.urgency as keyof typeof REQUEST_URGENCY_LABELS
-                      ],
-                    )
-                  : '—'}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="flex items-center gap-2 text-v2-muted">
-                <Eye className="size-4" />
-                {t('request.sidebar.views')}
-              </dt>
-              <dd className="font-semibold">{request.views ?? 0}</dd>
-            </div>
-          </dl>
-        </Card>
       )}
 
       <Card className="p-6">
@@ -139,15 +94,6 @@ export const RequestSidebar = ({
         <p className="mt-4 rounded-v2-lg bg-v2-surface-subtle p-3 text-xs text-v2-muted">
           {t('request.sidebar.buyerTrust')}
         </p>
-      </Card>
-
-      <Card className="p-6">
-        <h3 className="mb-4 text-lg font-[550]">{t('request.sidebar.competition')}</h3>
-        <div className="mb-3 rounded-v2-xl bg-v2-surface-subtle p-4 text-center">
-          <div className="mb-1 text-4xl font-[550] text-v2-primary">{proposalsCount}</div>
-          <p className="text-sm text-v2-muted">{t('request.sidebar.otherProposals')}</p>
-        </div>
-        <p className="text-center text-sm text-v2-muted">{t('request.sidebar.competitionHint')}</p>
       </Card>
 
       <Card className="p-6">

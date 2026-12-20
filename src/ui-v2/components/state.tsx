@@ -115,7 +115,7 @@ export function RowSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="flex items-start gap-4 border-b border-v2-border px-4 py-8 first:border-t"
+          className="flex items-start gap-4 border-b border-v2-border px-4 py-4 first:border-t md:py-5"
         >
           <div className="flex-1 space-y-3">
             <Skeleton className="h-3 w-1/4" />

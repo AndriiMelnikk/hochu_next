@@ -38,7 +38,7 @@ import { Ban, LogIn, Phone, UserPlus, Users } from 'lucide-react';
 import Link from '@/shared/ui/link';
 import { usePathname } from 'next/navigation';
 import { routes } from '@/app/router/routes';
-import { buildAuthHref, getReturnUrlFromLocation } from '@/features/auth';
+import { AuthPromptModal, getReturnUrlFromLocation } from '@/features/auth';
 
 export default function RequestDetailContent({
   id,
@@ -54,6 +54,7 @@ export default function RequestDetailContent({
   const queryClient = useQueryClient();
   const pathname = usePathname();
   const returnUrl = getReturnUrlFromLocation(pathname);
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   const { data: request, isLoading } = useRequest(id, {
     initialData: initialData ?? undefined,
@@ -102,6 +103,16 @@ export default function RequestDetailContent({
     setActiveLightboxImages(images);
     setLightboxIndex(index);
     setLightboxOpen(true);
+  };
+
+  const handleApply = () => {
+    if (!user) {
+      setAuthPromptOpen(true);
+      return;
+    }
+    document
+      .getElementById('proposal-form')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleProposalSuccess = () => {
@@ -248,30 +259,6 @@ export default function RequestDetailContent({
             </>
           )}
 
-          {!user && (
-            <div
-              id="proposal-form"
-              className="flex scroll-mt-24 flex-col gap-3 rounded-v2-lg border border-v2-border bg-v2-hover p-4 sm:flex-row sm:items-center"
-            >
-              <p className="flex-1 text-sm text-v2-ink">
-                {t('request.detail.proposalAuthRequired.description')}
-              </p>
-              <div className="flex shrink-0 items-center gap-3">
-                <Button asChild size="sm">
-                  <Link href={buildAuthHref(routes.LOGIN, returnUrl)}>
-                    {t('request.detail.proposalAuthRequired.login')}
-                  </Link>
-                </Button>
-                <Link
-                  href={buildAuthHref(routes.REGISTER, returnUrl)}
-                  className="text-sm font-semibold text-v2-primary underline-offset-4 hover:underline"
-                >
-                  {t('request.detail.proposalAuthRequired.register')}
-                </Link>
-              </div>
-            </div>
-          )}
-
           {/* Tabs for Proposals and Discussion */}
           <Tabs defaultValue="proposals">
             <div className="overflow-x-auto">
@@ -341,16 +328,7 @@ export default function RequestDetailContent({
         <div className="space-y-6">
           <RequestSidebar
             buyer={buyer}
-            request={request}
-            proposalsCount={request.proposalsCount}
-            onApply={
-              isOwner || request.status !== RequestStatus.ACTIVE
-                ? undefined
-                : () =>
-                    document
-                      .getElementById('proposal-form')
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
+            onApply={isOwner || request.status !== RequestStatus.ACTIVE ? undefined : handleApply}
           />
         </div>
       </div>
@@ -359,34 +337,21 @@ export default function RequestDetailContent({
         <>
           <StickyActionBarSpacer />
           <StickyActionBar>
-            {user ? (
-              <Button
-                size="md"
-                className="h-12 w-full text-base"
-                onClick={() =>
-                  document
-                    .getElementById('proposal-form')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-              >
-                {t('request.sidebar.apply')}
-              </Button>
-            ) : (
-              <div className="flex gap-3">
-                <Button asChild variant="outline" className="h-12 flex-1 text-base">
-                  <Link href={buildAuthHref(routes.LOGIN, returnUrl)}>
-                    {t('request.detail.proposalAuthRequired.login')}
-                  </Link>
-                </Button>
-                <Button asChild className="h-12 flex-1 text-base">
-                  <Link href={buildAuthHref(routes.REGISTER, returnUrl)}>
-                    {t('request.detail.proposalAuthRequired.register')}
-                  </Link>
-                </Button>
-              </div>
-            )}
+            <Button size="md" className="h-12 w-full text-base" onClick={handleApply}>
+              {t('request.sidebar.apply')}
+            </Button>
           </StickyActionBar>
         </>
+      )}
+      {/* Гість бачить ту саму кнопку «Подати пропозицію», а вхід пропонуємо в модалці */}
+      {!user && (
+        <AuthPromptModal
+          open={authPromptOpen}
+          onOpenChange={setAuthPromptOpen}
+          title={t('request.detail.proposalAuthRequired.title')}
+          description={t('request.detail.proposalAuthRequired.description')}
+          returnUrl={returnUrl}
+        />
       )}
       <ImageLightbox
         images={lightboxImages}

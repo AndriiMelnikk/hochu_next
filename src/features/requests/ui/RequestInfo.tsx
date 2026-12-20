@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   Clock,
   Eye,
-  MessageSquare,
   Wallet,
   MapPin,
   Calendar,
@@ -234,7 +233,7 @@ export const RequestInfo = ({
           />
         )}
 
-        <div className="flex flex-wrap gap-4 text-sm text-v2-muted mb-4">
+        <div className="flex flex-wrap gap-4 text-sm text-v2-muted">
           <span className="flex items-center">
             <Clock className="h-4 w-4 mr-1" />
             {timeAgo}
@@ -243,24 +242,24 @@ export const RequestInfo = ({
             <Eye className="h-4 w-4 mr-1" />
             {request.views} {t('request.detail.views')}
           </span>
-          <span className="flex items-center">
-            <MessageSquare className="h-4 w-4 mr-1" />
-            {request.proposalsCount} {t('request.detail.proposals')}
-          </span>
         </div>
 
-        <div className="-mx-6 mb-0 mt-6 grid grid-cols-1 gap-x-4 border-t border-v2-border px-6 pt-3 md:-mx-8 md:grid-cols-4 md:px-8 md:pt-6">
+        {/* 2 колонки до xl: у вузькій колонці 4 поспіль переносили б бюджет і терміни */}
+        <div className="-mx-4 mb-0 mt-4 grid grid-cols-2 gap-x-4 border-t border-v2-border px-4 pt-2 md:-mx-8 md:px-8 md:pt-4 xl:grid-cols-4">
           <DetailRow
+            className="gap-3"
             icon={<Wallet className="text-v2-primary" />}
             label={t('request.detail.budget')}
             value={<span className="font-semibold">{budget}</span>}
           />
           <DetailRow
+            className="gap-3"
             icon={<MapPin className="text-v2-primary" />}
             label={t('request.detail.location')}
             value={<span className="font-semibold">{request.location || '-'}</span>}
           />
           <DetailRow
+            className="gap-3"
             icon={<Calendar className="text-v2-primary" />}
             label={t('request.detail.urgency')}
             value={
@@ -270,6 +269,7 @@ export const RequestInfo = ({
             }
           />
           <DetailRow
+            className="gap-3"
             icon={<Package className="text-v2-primary" />}
             label={t('request.detail.condition')}
             value={
