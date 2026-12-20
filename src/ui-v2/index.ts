@@ -41,4 +41,5 @@ export * from './components/list-row';
 export * from './components/sticky-action-bar';
 export * from './components/floating-pill';
 export * from './components/alert-dialog';
+export * from './components/confirm-dialog';
 export * from './components/marketing';

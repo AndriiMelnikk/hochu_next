@@ -158,8 +158,8 @@ export const LoginForm = () => {
             )}
           />
 
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? t('auth.login.form.submit.loading') : t('auth.login.form.submit.default')}
+          <Button type="submit" className="w-full" loading={isLoading}>
+            {t('auth.login.form.submit.default')}
           </Button>
         </form>
       </Form>

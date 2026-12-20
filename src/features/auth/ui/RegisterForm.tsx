@@ -209,8 +209,8 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
             )}
           />
 
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? t('auth.register.form.submitting') : t('auth.register.form.submit')}
+          <Button type="submit" className="w-full" loading={isLoading}>
+            {t('auth.register.form.submit')}
           </Button>
         </form>
       </Form>

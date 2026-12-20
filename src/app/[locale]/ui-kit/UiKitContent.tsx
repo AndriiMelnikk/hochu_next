@@ -25,6 +25,7 @@ import {
   Checkbox,
   CheckboxField,
   Chip,
+  ConfirmDialog,
   CopyField,
   DescriptionItem,
   Heading,
@@ -95,6 +96,10 @@ export default function UiKitContent() {
         <h1 className="text-[40px] font-[550] leading-[48px]">UI kit v2</h1>
         <p className="text-v2-muted">Вітрина компонентів з src/ui-v2. Лише для розробки.</p>
       </header>
+
+      <Section title="Button: loading">
+        <LoadingButtonsDemo />
+      </Section>
 
       <Section title="Button">
         <Button>Primary</Button>
@@ -429,5 +434,58 @@ export default function UiKitContent() {
         </Modal>
       </Section>
     </div>
+  );
+}
+
+/** Демо єдиного патерну завантаження: loading у кнопці й ConfirmDialog із запитом. */
+function LoadingButtonsDemo() {
+  const [loading, setLoading] = React.useState(false);
+  const [confirmOpen, setConfirmOpen] = React.useState(false);
+  const [failNext, setFailNext] = React.useState(false);
+
+  const fakeRequest = () =>
+    new Promise<void>((resolve, reject) =>
+      setTimeout(() => (failNext ? reject(new Error('demo')) : resolve()), 1500),
+    );
+
+  return (
+    <>
+      <Button
+        loading={loading}
+        onClick={() => {
+          setLoading(true);
+          void fakeRequest().finally(() => setLoading(false));
+        }}
+      >
+        Зберегти зміни
+      </Button>
+      <Button variant="secondary" loading>
+        Secondary
+      </Button>
+      <Button variant="danger" loading>
+        Danger
+      </Button>
+      <Button variant="outline" size="sm" loading>
+        Outline sm
+      </Button>
+      <Button variant="danger" onClick={() => setConfirmOpen(true)}>
+        Відхилити (ConfirmDialog)
+      </Button>
+      <CheckboxField
+        label="Наступний запит з помилкою"
+        checked={failNext}
+        onCheckedChange={(v) => setFailNext(v === true)}
+      />
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Відхилити пропозицію?"
+        description="Поки запит триває, діалог не закривається. Помилка залишає його відкритим."
+        cancelLabel="Скасувати"
+        confirmLabel="Відхилити"
+        variant="danger"
+        onConfirm={fakeRequest}
+      />
+    </>
   );
 }

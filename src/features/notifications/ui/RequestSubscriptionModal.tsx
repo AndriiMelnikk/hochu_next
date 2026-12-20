@@ -183,8 +183,8 @@ export const RequestSubscriptionModal = ({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="button" onClick={handleSubmit} disabled={isPending}>
-            {isPending ? t('profile.edit.submitting') : t('profile.edit.submit')}
+          <Button type="button" onClick={handleSubmit} loading={isPending}>
+            {t('profile.edit.submit')}
           </Button>
         </ModalFooter>
       </ModalContent>

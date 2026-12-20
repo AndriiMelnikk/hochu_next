@@ -20,3 +20,4 @@ export {
   updateContactsSchema,
   createProfileSchema,
 } from './schemas/userSchema';
+export { userKeys } from './hooks/queryKeys';

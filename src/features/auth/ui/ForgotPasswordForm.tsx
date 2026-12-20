@@ -82,10 +82,8 @@ export const ForgotPasswordForm = () => {
           )}
         />
 
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting
-            ? t('auth.forgotPassword.form.submit.loading')
-            : t('auth.forgotPassword.form.submit.default')}
+        <Button type="submit" className="w-full" loading={isSubmitting}>
+          {t('auth.forgotPassword.form.submit.default')}
         </Button>
       </form>
     </Form>

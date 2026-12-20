@@ -3,6 +3,8 @@ import { proposalService } from '../services/proposalService';
 import type { ICreateProposalRequest } from '../types/requests/CreateProposal';
 import { ProposalRejectionReason } from '../types/Proposal';
 import { getProposalRejectionReasonFromError } from '../utils/rejectionReason';
+import { proposalKeys } from './queryKeys';
+import { requestKeys } from '@entities/request/@x/proposal';
 
 export const useCreateProposal = (requestId: string | number) => {
   const queryClient = useQueryClient();
@@ -16,13 +18,13 @@ export const useCreateProposal = (requestId: string | number) => {
       return data;
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['proposals', 'list', requestId] });
-      void queryClient.invalidateQueries({ queryKey: ['requests', 'detail', requestId] });
+      void queryClient.invalidateQueries({ queryKey: proposalKeys.lists(requestId) });
+      void queryClient.invalidateQueries({ queryKey: requestKeys.detail(requestId) });
     },
     onError: (error) => {
       const reason = getProposalRejectionReasonFromError(error);
       if (reason === ProposalRejectionReason.NO_CONTACTS) {
-        queryClient.setQueryData(['proposals', 'canPropose', requestId], {
+        queryClient.setQueryData(proposalKeys.canPropose(requestId), {
           canPropose: false,
           reason,
         });

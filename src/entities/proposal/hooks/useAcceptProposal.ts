@@ -1,14 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { MutationUiOptions } from '@shared/api';
 import { proposalService } from '../services/proposalService';
+import { proposalKeys } from './queryKeys';
+import { requestKeys } from '@entities/request/@x/proposal';
 
-export const useAcceptProposal = (requestId: string) => {
+export const useAcceptProposal = (requestId: string, options?: MutationUiOptions) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...options,
     mutationFn: (proposalId: string) => proposalService.accept(proposalId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['proposals', 'list', requestId] });
-      void queryClient.invalidateQueries({ queryKey: ['requests', requestId] });
+      void queryClient.invalidateQueries({ queryKey: proposalKeys.lists(requestId) });
+      void queryClient.invalidateQueries({ queryKey: requestKeys.detail(requestId) });
     },
   });
 };

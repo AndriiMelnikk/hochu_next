@@ -1,0 +1,5 @@
+/** Ключі кешу категорій. Тільки через цю фабрику (див. requestKeys). */
+export const categoryKeys = {
+  all: ['categories'] as const,
+  list: () => [...categoryKeys.all, 'list'] as const,
+};

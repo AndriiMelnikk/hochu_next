@@ -19,6 +19,7 @@ import {
   type INotificationPreferences,
   type IRequestSubscription,
   type IUpdateNotificationPreferencesRequest,
+  notificationKeys,
 } from '@/entities/notification';
 import {
   CategoryChipsSelect,
@@ -75,7 +76,7 @@ const TOPICS: Topic[] = [
 
 const GROUPS = ['general', 'buyer', 'seller'] as const;
 
-const prefsKey = (profileId: string) => ['notification-preferences', profileId] as const;
+const prefsKey = notificationKeys.preferences;
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (

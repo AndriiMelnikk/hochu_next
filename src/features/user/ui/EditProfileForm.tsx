@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AxiosError } from 'axios';
 import Image from 'next/image';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@shared/api';
 import { User, MapPin, Upload, X } from 'lucide-react';
 
 import { ACCEPTED_IMAGE_ACCEPT_ATTR, isAcceptedImageFile } from '@/shared/utils';
@@ -120,10 +121,8 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
         });
       }
 
-      const friendlyMessage = (err as AxiosError<{ friendlyMessage: string }>).response?.data
-        ?.friendlyMessage;
       toast.error(
-        friendlyMessage || t('profile.edit.error') || 'Сталася помилка при оновленні профілю',
+        getErrorMessage(err, t('profile.edit.error') || 'Сталася помилка при оновленні профілю'),
       );
     } finally {
       setIsSubmitting(false);
@@ -232,10 +231,8 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
           )}
         />
 
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting
-            ? t('profile.edit.submitting') || 'Збереження...'
-            : t('profile.edit.submit') || 'Зберегти зміни'}
+        <Button type="submit" className="w-full" loading={isSubmitting}>
+          {t('profile.edit.submit') || 'Зберегти зміни'}
         </Button>
       </form>
     </Form>

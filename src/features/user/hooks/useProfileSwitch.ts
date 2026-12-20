@@ -2,11 +2,12 @@
 
 import { useLingui } from '@lingui/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 
 import { useLocalizedRouter } from '@shared/hooks/useLocalizedRouter';
 import { useAuthStore } from '@entities/auth';
 import { useRequestStore } from '@entities/request';
+import { userKeys } from '@entities/user';
 
 interface UseProfileSwitchOptions {
   /** Destination after switch. Provided by widgets/pages so this feature does not import app/widgets. */
@@ -30,7 +31,7 @@ export function useProfileSwitch({ redirectTo, onSwitched }: UseProfileSwitchOpt
       resetRequestStore();
       const nextUser = useAuthStore.getState().user;
       if (nextUser) {
-        queryClient.setQueryData(['users', 'me'], nextUser);
+        queryClient.setQueryData(userKeys.me(), nextUser);
       }
       if (redirectTo) {
         queryClient.clear();

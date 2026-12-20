@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { requestService } from '../services/requestService';
 import { requestSchema } from '../schemas/requestSchema';
 import type { ICreateRequestRequest } from '../types/requests/CreateRequest';
+import { requestKeys } from './queryKeys';
 
 export const useCreateRequest = () => {
   const queryClient = useQueryClient();
@@ -12,7 +13,7 @@ export const useCreateRequest = () => {
       return requestSchema.parse(data);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['requests', 'list'] });
+      void queryClient.invalidateQueries({ queryKey: requestKeys.lists() });
     },
   });
 };

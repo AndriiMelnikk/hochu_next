@@ -1,17 +1,8 @@
 'use client';
 
 import { useLingui } from '@lingui/react';
-import { toast } from 'sonner';
 import { useCancelAcceptedProposal } from '@/entities/proposal/hooks/useCancelAcceptedProposal';
-import {
-  Button,
-  Modal,
-  ModalContent,
-  ModalDescription,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-} from '@/ui-v2';
+import { ConfirmDialog } from '@/ui-v2';
 
 interface CancelAcceptedProposalModalProps {
   requestId: string;
@@ -31,46 +22,31 @@ export const CancelAcceptedProposalModal = ({
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
 
-  const { mutateAsync: cancelAccepted, isPending } = useCancelAcceptedProposal(requestId);
-
-  const handleCancelAccepted = async () => {
-    try {
-      await cancelAccepted(proposalId);
-      toast.success(t('proposal.cancelAccepted.success'));
-      onOpenChange(false);
-      onSuccess?.();
-    } catch {
-      toast.error(t('proposal.cancelAccepted.error'));
-    }
-  };
+  const { mutateAsync } = useCancelAcceptedProposal(requestId, {
+    meta: {
+      successMessage: t('proposal.cancelAccepted.success'),
+      errorMessage: t('proposal.cancelAccepted.error'),
+    },
+  });
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent>
-        <ModalHeader>
-          <ModalTitle>{t('proposal.cancelAccepted.confirmTitle')}</ModalTitle>
-          <ModalDescription>
-            <p>{t('proposal.cancelAccepted.confirmDescription_1')}</p>
-            <br />
-            <p>{t('proposal.cancelAccepted.confirmDescription_2')}</p>
-          </ModalDescription>
-        </ModalHeader>
-        <ModalFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t('proposal.reject.cancel')}
-          </Button>
-          <Button
-            variant="danger"
-            onClick={(e) => {
-              e.preventDefault();
-              void handleCancelAccepted();
-            }}
-            disabled={isPending}
-          >
-            {isPending ? t('proposal.edit.submitting') : t('proposal.cancelAccepted.submit')}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('proposal.cancelAccepted.confirmTitle')}
+      description={
+        <>
+          <p>{t('proposal.cancelAccepted.confirmDescription_1')}</p>
+          <p>{t('proposal.cancelAccepted.confirmDescription_2')}</p>
+        </>
+      }
+      cancelLabel={t('proposal.reject.cancel')}
+      confirmLabel={t('proposal.cancelAccepted.submit')}
+      variant="danger"
+      onConfirm={async () => {
+        await mutateAsync(proposalId);
+        onSuccess?.();
+      }}
+    />
   );
 };

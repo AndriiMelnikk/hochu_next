@@ -28,7 +28,7 @@ export { useRequestSubscriptions } from './hooks/useRequestSubscriptions';
 export { useCreateRequestSubscription } from './hooks/useCreateRequestSubscription';
 export { useUpdateRequestSubscription } from './hooks/useUpdateRequestSubscription';
 export { useDeleteRequestSubscription } from './hooks/useDeleteRequestSubscription';
-export { useTelegramLinkStatus, TELEGRAM_LINK_QUERY_KEY } from './hooks/useTelegramLinkStatus';
+export { useTelegramLinkStatus } from './hooks/useTelegramLinkStatus';
 export { useCreateTelegramLinkToken } from './hooks/useCreateTelegramLinkToken';
 export { useUnlinkTelegram } from './hooks/useUnlinkTelegram';
 export { mapNotificationFilters, type NotificationScope } from './utils/mapNotificationFilters';
@@ -39,3 +39,4 @@ export {
   toggleNotificationChannel,
 } from './utils/notificationChannels';
 export { inferNotificationCategory, normalizeNotification } from './utils/normalizeNotification';
+export { notificationKeys } from './hooks/queryKeys';

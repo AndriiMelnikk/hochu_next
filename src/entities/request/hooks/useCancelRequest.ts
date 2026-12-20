@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { requestService } from '../services/requestService';
+import { requestKeys } from './queryKeys';
 
 export const useCancelRequest = () => {
   const queryClient = useQueryClient();
@@ -7,7 +8,7 @@ export const useCancelRequest = () => {
   return useMutation({
     mutationFn: (requestId: string) => requestService.cancel(requestId),
     onSuccess: (_, requestId) => {
-      void queryClient.invalidateQueries({ queryKey: ['requests', requestId] });
+      void queryClient.invalidateQueries({ queryKey: requestKeys.detail(requestId) });
     },
   });
 };

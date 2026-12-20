@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { notificationService } from '../services/notificationService';
+import { notificationKeys } from './queryKeys';
 
 export const useUnreadCount = (enabled = true) => {
   return useQuery({
-    queryKey: ['notifications', 'unread-count'],
+    queryKey: notificationKeys.unreadCount(),
     queryFn: async () => {
       try {
         return await notificationService.getUnreadCount();

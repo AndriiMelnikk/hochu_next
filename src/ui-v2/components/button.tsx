@@ -1,15 +1,16 @@
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
   [
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-v2-pill',
+    'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-v2-pill',
     'text-sm font-semibold transition-[transform,background-color,color,border-color] duration-150 ease-v2-out active:scale-[0.97]',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v2-primary focus-visible:ring-offset-2',
-    'disabled:pointer-events-none disabled:bg-v2-disabled-bg disabled:text-v2-disabled-text disabled:border-transparent',
+    'disabled:pointer-events-none',
     '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   ],
   {
@@ -32,30 +33,77 @@ export const buttonVariants = cva(
         pill: '',
         circle: 'px-0',
       },
+      /** Під час запиту кнопка неактивна, але лишає свій колір: це не «вимкнено», а «зачекай». */
+      loading: {
+        true: 'cursor-progress',
+        false:
+          'disabled:bg-v2-disabled-bg disabled:text-v2-disabled-text disabled:border-transparent',
+      },
     },
     compoundVariants: [
       { shape: 'circle', size: 'sm', className: 'w-8' },
       { shape: 'circle', size: 'md', className: 'w-10' },
     ],
-    defaultVariants: { variant: 'primary', size: 'md', shape: 'pill' },
+    defaultVariants: { variant: 'primary', size: 'md', shape: 'pill', loading: false },
   },
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    Omit<VariantProps<typeof buttonVariants>, 'loading'> {
   asChild?: boolean;
+  /**
+   * Запит у процесі: кнопка неактивна (без повторних кліків і Enter у формі),
+   * показує спінер на місці тексту й не змінює ширину. Текст кнопки не міняємо.
+   */
+  loading?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, shape, asChild = false, type, ...props }, ref) => {
-    const Comp = asChild ? Slot : 'button';
+  (
+    {
+      className,
+      variant,
+      size,
+      shape,
+      asChild = false,
+      loading = false,
+      type,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const classes = cn(buttonVariants({ variant, size, shape, loading }), className);
+
+    if (asChild) {
+      return (
+        <Slot ref={ref} className={classes} {...props} {...{ disabled }}>
+          {children}
+        </Slot>
+      );
+    }
+
     return (
-      <Comp
+      <button
         ref={ref}
-        type={asChild ? undefined : (type ?? 'button')}
-        className={cn(buttonVariants({ variant, size, shape }), className)}
+        type={type ?? 'button'}
+        className={classes}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         {...props}
-      />
+      >
+        {loading ? (
+          <>
+            <span className="invisible inline-flex items-center gap-2">{children}</span>
+            <Loader2 aria-hidden className="absolute animate-spin" />
+          </>
+        ) : (
+          children
+        )}
+      </button>
     );
   },
 );

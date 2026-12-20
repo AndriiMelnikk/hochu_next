@@ -21,3 +21,4 @@ export {
   parseProposalRejectionReason,
   getProposalRejectionReasonFromError,
 } from './utils/rejectionReason';
+export { proposalKeys } from './hooks/queryKeys';

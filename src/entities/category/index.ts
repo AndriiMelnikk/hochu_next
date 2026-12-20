@@ -10,3 +10,4 @@ export {
   isServiceCategory,
   type CategoryIndex,
 } from './lib/categoryIndex';
+export { categoryKeys } from './hooks/queryKeys';

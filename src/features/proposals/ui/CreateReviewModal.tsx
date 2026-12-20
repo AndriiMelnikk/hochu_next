@@ -141,8 +141,8 @@ export const CreateReviewModal = ({
             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? t('common.submitting') : t('review.create.submit')}
+            <Button type="submit" loading={isPending}>
+              {t('review.create.submit')}
             </Button>
           </ModalFooter>
         </form>

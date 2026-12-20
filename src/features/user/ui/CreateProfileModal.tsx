@@ -4,8 +4,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLingui } from '@lingui/react';
-import { toast } from 'react-toastify';
-import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 import {
   useCreateProfile,
@@ -134,15 +133,8 @@ export const CreateProfileModal = ({
               >
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" disabled={createProfileMutation.isPending}>
-                {createProfileMutation.isPending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    {t('profile.create.submitting')}
-                  </>
-                ) : (
-                  t('profile.create.submit')
-                )}
+              <Button type="submit" loading={createProfileMutation.isPending}>
+                {t('profile.create.submit')}
               </Button>
             </ModalFooter>
           </form>

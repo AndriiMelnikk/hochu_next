@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { telegramLinkService } from '../services/telegramLinkService';
 import type { ITelegramLinkStatus } from '../types/TelegramLink';
-
-export const TELEGRAM_LINK_QUERY_KEY = ['telegram-link-status'] as const;
+import { notificationKeys } from './queryKeys';
 
 const UNLINKED: ITelegramLinkStatus = { linked: false };
 
 export const useTelegramLinkStatus = (enabled = true) => {
   return useQuery({
-    queryKey: TELEGRAM_LINK_QUERY_KEY,
+    queryKey: notificationKeys.telegramLink(),
     queryFn: async () => {
       try {
         return await telegramLinkService.getStatus();

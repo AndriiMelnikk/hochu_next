@@ -470,9 +470,9 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
             </div>
 
             {/* Submit Button */}
-            <Button type="submit" className="w-full text-lg shadow-glow" disabled={isPending}>
+            <Button type="submit" className="w-full text-lg shadow-glow" loading={isPending}>
               <Send className="mr-2 h-5 w-5" />
-              {isPending ? t('proposal.create.submitting') : t('proposal.create.submitButton')}
+              {t('proposal.create.submitButton')}
             </Button>
           </form>
         </Form>

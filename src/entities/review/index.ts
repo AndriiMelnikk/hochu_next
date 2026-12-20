@@ -7,3 +7,4 @@ export { useReviews } from './hooks/useReviews';
 export type { ICreateReviewRequest } from './types/requests/CreateReview';
 export type { IReviewStatsResponse } from './types/responses/GetReviewStats';
 export type { IGetReviewsRequest } from './types/requests/GetReviews';
+export { reviewKeys } from './hooks/queryKeys';

@@ -4,13 +4,14 @@ import { Suspense, useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import ImageLightbox from '@/widgets/app/ImageLightbox';
-import { RequestStatus, useRequest, IRequest } from '@/entities/request';
-import { useMe, useUserContacts, hasFilledContacts } from '@/entities/user';
+import { RequestStatus, useRequest, IRequest, requestKeys } from '@/entities/request';
+import { useMe, useUserContacts, hasFilledContacts, userKeys } from '@/entities/user';
 import {
   ProposalStatus,
   ProposalRejectionReason,
   useCanPropose,
   useProposals,
+  proposalKeys,
 } from '@/entities/proposal';
 import { RequestInfo, RequestSidebar, StatusGuide } from '@/features/requests';
 import { formatBudget } from '@/features/requests/utils/formatBudget';
@@ -105,9 +106,9 @@ export default function RequestDetailContent({
 
   const handleProposalSuccess = () => {
     if (request?._id) {
-      void queryClient.invalidateQueries({ queryKey: ['proposals', 'canPropose', request._id] });
-      void queryClient.invalidateQueries({ queryKey: ['proposals', 'list', request._id] });
-      void queryClient.invalidateQueries({ queryKey: ['requests', request._id] });
+      void queryClient.invalidateQueries({ queryKey: proposalKeys.canPropose(request._id) });
+      void queryClient.invalidateQueries({ queryKey: proposalKeys.lists(request._id) });
+      void queryClient.invalidateQueries({ queryKey: requestKeys.detail(request._id) });
     }
   };
 
@@ -172,7 +173,7 @@ export default function RequestDetailContent({
                 : undefined
             }
             onActionSuccess={() => {
-              queryClient.invalidateQueries({ queryKey: ['requests', request._id] });
+              queryClient.invalidateQueries({ queryKey: requestKeys.detail(request._id) });
             }}
           />
 
@@ -224,11 +225,11 @@ export default function RequestDetailContent({
                 onOpenChange={setContactsModalOpen}
                 onSuccess={() => {
                   void queryClient.invalidateQueries({
-                    queryKey: ['users', 'contacts', user.profile._id],
+                    queryKey: userKeys.contacts(user.profile._id),
                   });
                   if (request._id) {
                     void queryClient.invalidateQueries({
-                      queryKey: ['proposals', 'canPropose', request._id],
+                      queryKey: proposalKeys.canPropose(request._id),
                     });
                   }
                 }}
@@ -239,7 +240,7 @@ export default function RequestDetailContent({
                 onSuccess={() => {
                   if (request._id) {
                     void queryClient.invalidateQueries({
-                      queryKey: ['proposals', 'canPropose', request._id],
+                      queryKey: proposalKeys.canPropose(request._id),
                     });
                   }
                 }}

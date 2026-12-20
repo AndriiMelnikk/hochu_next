@@ -574,8 +574,8 @@ export const CreateRequestForm = () => {
         />
 
         <div className="flex flex-col sm:flex-row gap-4 pt-6">
-          <Button type="submit" className="text-lg shadow-glow w-full" disabled={isSubmitting}>
-            {isSubmitting ? t('request.create.submitting') : t('request.create.submitPublish')}
+          <Button type="submit" className="text-lg shadow-glow w-full" loading={isSubmitting}>
+            {t('request.create.submitPublish')}
           </Button>
         </div>
       </form>

@@ -2,12 +2,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { userService } from '../services/userService';
 import { profileSchema } from '../schemas/userSchema';
 import type { IProfile, ICreateProfileRequest } from '../types/User';
-
-export const PROFILES_QUERY_KEY = ['users', 'me', 'profiles'] as const;
+import { userKeys } from './queryKeys';
 
 export const useProfiles = () => {
   return useQuery<IProfile[]>({
-    queryKey: PROFILES_QUERY_KEY,
+    queryKey: userKeys.myProfiles(),
     queryFn: async () => {
       const data = await userService.getMyProfiles();
       return (Array.isArray(data) ? data : []).map((p) => {
@@ -39,7 +38,7 @@ export const useCreateProfile = () => {
       return profileSchema.parse(normalized) as IProfile;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PROFILES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: userKeys.myProfiles() });
     },
   });
 };

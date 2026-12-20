@@ -446,8 +446,8 @@ export const EditProposalForm = ({ proposal, onSuccess, onCancel }: EditProposal
         />
 
         <div className="flex flex-col sm:flex-row gap-4 pt-6">
-          <Button type="submit" className="text-lg shadow-glow flex-1" disabled={isSubmitting}>
-            {isSubmitting ? t('proposal.edit.submitting') : t('proposal.edit.submit')}
+          <Button type="submit" className="text-lg shadow-glow flex-1" loading={isSubmitting}>
+            {t('proposal.edit.submit')}
           </Button>
           {onCancel && (
             <Button

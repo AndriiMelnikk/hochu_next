@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLingui } from '@lingui/react';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { getErrorMessage } from '@shared/api';
 
 import {
   useChangePassword,
@@ -68,7 +68,7 @@ export const ChangePasswordModal = ({
       onSuccess?.();
     } catch (error) {
       toast.error(
-        error.friendlyMessage || t('auth.changePasswordError') || 'Не вдалося змінити пароль',
+        getErrorMessage(error, t('auth.changePasswordError') || 'Не вдалося змінити пароль'),
       );
     }
   };
@@ -135,15 +135,8 @@ export const ChangePasswordModal = ({
               >
                 {t('common.cancel') || 'Скасувати'}
               </Button>
-              <Button type="submit" disabled={changePasswordMutation.isPending}>
-                {changePasswordMutation.isPending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    {t('common.saving') || 'Збереження...'}
-                  </>
-                ) : (
-                  t('common.save') || 'Зберегти'
-                )}
+              <Button type="submit" loading={changePasswordMutation.isPending}>
+                {t('common.save') || 'Зберегти'}
               </Button>
             </ModalFooter>
           </form>

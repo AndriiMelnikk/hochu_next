@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { categoryService } from '../services/categoryService';
 import { getCategoriesResponseSchema } from '../schemas/categorySchema';
 import type { ICategory } from '../types/Category';
+import { categoryKeys } from './queryKeys';
 
 type CategoryIdLike = string | { _id?: string } | { $oid?: string } | null | undefined;
 
@@ -58,7 +59,7 @@ const normalizeCategories = (raw: unknown): ICategory[] => {
 
 export const useCategories = () => {
   return useQuery({
-    queryKey: ['categories', 'list'],
+    queryKey: categoryKeys.list(),
     queryFn: async () => {
       const data = await categoryService.get();
       return normalizeCategories(data);

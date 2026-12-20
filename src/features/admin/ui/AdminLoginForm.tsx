@@ -103,8 +103,8 @@ export function AdminLoginForm({ returnUrl }: { returnUrl: string | null }) {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={pending}>
-              {pending ? t('pending') : t('submit')}
+            <Button type="submit" className="w-full" loading={pending}>
+              {t('submit')}
             </Button>
           </form>
         </Card>

@@ -1,0 +1,103 @@
+# Завантаження, запити й помилки: єдиний патерн
+
+Як у фронті показувати, що запит триває, і як обробляти його результат.
+Новий код пишемо так; старий переводимо поступово (див. «Що ще не переведено»).
+
+## 1. Дані з сервера — тільки React Query
+
+- Читання: `useQuery` у `entities/<x>/hooks/useXxx.ts`.
+- Зміни (POST/PUT/PATCH/DELETE): `useMutation` у `entities/<x>/hooks/useXxx.ts`.
+- Zustand — лише для стану інтерфейсу (сесія, роль для перегляду), не для даних з API
+  і не для прапорців `loading`.
+- Не викликати `xxxService.*` прямо з компонента і не тримати `useState(false)` для «йде запит».
+
+## 2. Ключі кешу — тільки через фабрики
+
+Кожна сутність має `entities/<x>/hooks/queryKeys.ts` (`requestKeys`, `proposalKeys`, `userKeys`,
+`reviewKeys`, `notificationKeys`, `categoryKeys`, `locationKeys`, `blogKeys`).
+
+```ts
+useQuery({ queryKey: requestKeys.detail(id), ... });
+queryClient.invalidateQueries({ queryKey: proposalKeys.lists(requestId) });
+```
+
+Рядкові масиви на кшталт `['requests', id]` не пишемо: через них інвалідація тихо
+не збігалася з ключем запиту. Інвалідація після мутації живе в `onSuccess` хука мутації, а не в UI.
+Ключі іншої сутності беремо через `@x`: `import { requestKeys } from '@entities/request/@x/proposal'`.
+
+## 3. Тости — через `meta` мутації
+
+Хук мутації приймає `options?: MutationUiOptions` і передає їх у `useMutation`:
+
+```ts
+export const useAcceptProposal = (requestId: string, options?: MutationUiOptions) =>
+  useMutation({ ...options, mutationFn: ..., onSuccess: ... });
+```
+
+Компонент передає перекладені тексти, а показ бере на себе QueryClient
+(`src/shared/api/queryClient.ts`):
+
+```ts
+const { mutateAsync } = useAcceptProposal(requestId, {
+  meta: { successMessage: t('proposal.accept.success'), errorMessage: t('proposal.accept.error') },
+});
+```
+
+- `errorMessage` — запасний текст. Якщо бекенд повернув зрозуміле повідомлення, показується воно.
+- Без `meta.errorMessage` помилку обробляє сам компонент (наприклад, підсвічує поле форми).
+- Тости тільки з `sonner`.
+
+## 4. Текст помилки — `getErrorMessage`
+
+Якщо тост показуєте вручну:
+
+```ts
+import { getErrorMessage } from '@shared/api';
+toast.error(getErrorMessage(err, t('profile.edit.error')));
+```
+
+Не читати `err.message` (це технічний рядок axios) і не `err.response.data.friendlyMessage`
+(такого поля там немає). Для адмін-API — `getAdminErrorMessage` з `features/admin/lib`.
+
+## 5. Кнопка — `loading`
+
+```tsx
+<Button type="submit" loading={mutation.isPending}>{t('profile.edit.submit')}</Button>
+```
+
+Кнопка сама стає неактивною (без подвійного кліку й повторного Enter), показує спінер,
+лишає свій колір і ширину, ставить `aria-busy`. Текст кнопки не міняємо на «Збереження…».
+
+## 6. Підтвердження дії — `ConfirmDialog`
+
+```tsx
+<ConfirmDialog
+  open={open}
+  onOpenChange={onOpenChange}
+  title={t('proposal.reject.confirmTitle')}
+  description={t('proposal.reject.confirmDescription')}
+  cancelLabel={t('proposal.reject.cancel')}
+  confirmLabel={t('proposal.reject.submit')}
+  variant="danger"
+  onConfirm={() => mutateAsync(proposalId)}
+/>
+```
+
+Поки проміс `onConfirm` не завершився, діалог не закривається (ні «Скасувати», ні Esc, ні клік
+поза ним). Успіх — діалог закривається; помилка — лишається відкритим для повтору.
+Приклад: `src/features/proposals/ui/*ProposalModal.tsx`, демо: `/uk/ui-kit`.
+
+## 7. Стани списку й сторінки
+
+`LoadingState` / `ErrorState` / `EmptyState` з `@/ui-v2`. Під час дозавантаження сторінки списку
+(`isFetching` при `keepPreviousData`) не ховаємо дані, а лише приглушуємо їх (див. адмінський `ListState`).
+
+## Що ще не переведено
+
+- `entities/request/store/requestStore.ts`: створення/редагування запиту й `UserRequestsList`
+  (треба `useCreateRequest`, новий `useUpdateRequest`, `useRequests`).
+- Ручні `useState`-прапорці й прямі виклики сервісів: `EditProfileForm`, `EditContactChannelsForm`,
+  `EditRequestForm`, `EditProposalForm`, `ContactContent`, `ForgotPasswordForm`, `ResetPasswordForm`,
+  `NotificationSettingsContent`, адмінські `ApproveRejectActions`, `RejectReasonDialog`,
+  `PasswordFormModal`, `AdminLoginForm`; завантаження фото (`useUploadImage`).
+- Підтвердження скасування запиту в `RequestInfo` і адмінські `AlertDialog` → `ConfirmDialog`.

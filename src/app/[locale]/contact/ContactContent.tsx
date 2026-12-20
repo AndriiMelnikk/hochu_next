@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Send } from 'lucide-react';
 import { contactService, type IContactRequest } from '@entities/contact';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@shared/api';
 
 import { useLingui } from '@lingui/react';
 import { Button, Container, Input, PageHero, Textarea } from '@/ui-v2';
@@ -31,8 +32,7 @@ export default function ContactContent() {
       });
       setFormData({ name: '', email: '', subject: '', message: '' });
     } catch (err) {
-      const friendlyMessage = (err as { friendlyMessage?: string }).friendlyMessage;
-      toast.error(friendlyMessage || t('contact.error.default'));
+      toast.error(getErrorMessage(err, t('contact.error.default')));
     } finally {
       setIsSubmitting(false);
     }
@@ -115,9 +115,9 @@ export default function ContactContent() {
                   />
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                <Button type="submit" className="w-full" loading={isSubmitting}>
                   <Send className="w-4 h-4 mr-2" />
-                  {isSubmitting ? t('contact.form.submitting') : t('contact.form.submit')}
+                  {t('contact.form.submit')}
                 </Button>
               </form>
             </div>

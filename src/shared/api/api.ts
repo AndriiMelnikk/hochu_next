@@ -77,6 +77,8 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = [];
 };
 
+const DEFAULT_ERROR_MESSAGE = 'Сталася неочікувана помилка. Спробуйте пізніше.';
+
 /** Мутації, після яких треба скинути ISR-кеш публічних сторінок */
 const CONTENT_MUTATION_URL = /\/api\/(requests|proposals|reviews|users)(\/|$|\?)/;
 const MUTATION_METHODS = new Set(['post', 'put', 'patch', 'delete']);
@@ -156,7 +158,7 @@ api.interceptors.response.use(
     }
 
     // 2. Формування зрозумілого повідомлення про помилку для UI
-    let errorMessage = 'Сталася неочікувана помилка. Спробуйте пізніше.';
+    let errorMessage = DEFAULT_ERROR_MESSAGE;
 
     if (error.response) {
       // Сервер повернув відповідь зі статусом помилки (4xx, 5xx)
@@ -207,8 +209,14 @@ api.interceptors.response.use(
       errorMessage = "Сервер не відповідає. Перевірте ваше інтернет-з'єднання.";
     }
 
-    // Розширюємо об'єкт помилки власним повідомленням для зручності
-    (error as unknown as { friendlyMessage: string }).friendlyMessage = errorMessage;
+    // Розширюємо об'єкт помилки власним повідомленням для зручності.
+    // serverMessage є лише тоді, коли текст прийшов від бекенду (він уже локалізований
+    // через Accept-Language); саме його показує getErrorMessage.
+    const enriched = error as unknown as { friendlyMessage: string; serverMessage?: string };
+    enriched.friendlyMessage = errorMessage;
+    if (error.response && errorMessage !== DEFAULT_ERROR_MESSAGE) {
+      enriched.serverMessage = errorMessage;
+    }
 
     // Логування помилок у консоль в режимі розробки
     if (process.env.NODE_ENV === 'development') {

@@ -34,6 +34,7 @@ import {
   RequestStatus,
   useRequestStore,
   useCancelRequest,
+  requestKeys,
 } from '@/entities/request';
 import { EditRequestModal } from './EditRequestModal';
 import { formatChange } from '../utils/formatChanges';
@@ -109,7 +110,7 @@ export const RequestInfo = ({
 
   const handleActionSuccess = () => {
     if (request._id) {
-      queryClient.invalidateQueries({ queryKey: ['requests', request._id] });
+      queryClient.invalidateQueries({ queryKey: requestKeys.detail(request._id) });
     }
     onActionSuccess?.();
   };

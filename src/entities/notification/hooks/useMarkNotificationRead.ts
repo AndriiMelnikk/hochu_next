@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationService } from '../services/notificationService';
+import { notificationKeys } from './queryKeys';
 
 export const useMarkNotificationRead = () => {
   const queryClient = useQueryClient();
@@ -7,8 +8,8 @@ export const useMarkNotificationRead = () => {
   return useMutation({
     mutationFn: (id: string) => notificationService.markRead(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['notifications', 'list'] });
-      void queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
+      void queryClient.invalidateQueries({ queryKey: notificationKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount() });
     },
   });
 };

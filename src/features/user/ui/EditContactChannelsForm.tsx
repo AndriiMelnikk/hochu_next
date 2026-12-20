@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AxiosError } from 'axios';
 import { toast } from 'sonner';
+import { getErrorMessage } from '@shared/api';
 import {
   Phone,
   Mail,
@@ -17,7 +17,13 @@ import {
   MessageSquare,
 } from 'lucide-react';
 
-import { userService, updateContactsSchema, type IUser, type ContactChannel } from '@entities/user';
+import {
+  userService,
+  updateContactsSchema,
+  userKeys,
+  type IUser,
+  type ContactChannel,
+} from '@entities/user';
 import { useAuthStore } from '@entities/auth';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -105,15 +111,16 @@ export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannels
         ...user,
         profile: updatedProfile,
       });
-      void queryClient.invalidateQueries({ queryKey: ['users', 'contacts', user.profile._id] });
+      void queryClient.invalidateQueries({ queryKey: userKeys.contacts(user.profile._id) });
 
       toast.success(t('profile.contacts.success') || 'Контактні дані успішно оновлено');
       onSuccess?.();
     } catch (err: unknown) {
-      const friendlyMessage = (err as AxiosError<{ friendlyMessage: string }>).response?.data
-        ?.friendlyMessage;
       toast.error(
-        friendlyMessage || t('profile.contacts.error') || 'Сталася помилка при оновленні контактів',
+        getErrorMessage(
+          err,
+          t('profile.contacts.error') || 'Сталася помилка при оновленні контактів',
+        ),
       );
     } finally {
       setIsSubmitting(false);
@@ -156,10 +163,8 @@ export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannels
           })}
         </div>
 
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting
-            ? t('profile.contacts.submitting') || 'Збереження...'
-            : t('profile.contacts.submit') || 'Зберегти контакти'}
+        <Button type="submit" className="w-full" loading={isSubmitting}>
+          {t('profile.contacts.submit') || 'Зберегти контакти'}
         </Button>
       </form>
     </Form>

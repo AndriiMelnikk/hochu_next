@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { reviewService } from '../services/reviewService';
 import { ICreateReviewRequest } from '../types/requests/CreateReview';
+import { reviewKeys } from './queryKeys';
+import { userKeys } from '@entities/user/@x/review';
 
 export const useCreateReview = () => {
   const queryClient = useQueryClient();
@@ -8,8 +10,9 @@ export const useCreateReview = () => {
   return useMutation({
     mutationFn: (data: ICreateReviewRequest) => reviewService.create(data),
     onSuccess: (_, variables) => {
-      void queryClient.invalidateQueries({ queryKey: ['users', variables.targetProfileId] });
-      void queryClient.invalidateQueries({ queryKey: ['reviews', variables.targetProfileId] });
+      // Нові відгук і рейтинг: оновлюємо всі списки відгуків, статистику та профіль автора відгуку.
+      void queryClient.invalidateQueries({ queryKey: reviewKeys.all });
+      void queryClient.invalidateQueries({ queryKey: userKeys.profile(variables.targetProfileId) });
     },
   });
 };

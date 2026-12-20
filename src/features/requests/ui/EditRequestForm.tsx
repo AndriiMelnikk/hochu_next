@@ -612,8 +612,8 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
         />
 
         <div className="flex flex-col sm:flex-row gap-4 pt-6">
-          <Button type="submit" className="text-lg shadow-glow flex-1" disabled={isSubmitting}>
-            {isSubmitting ? t('request.edit.submitting') : t('request.edit.submit')}
+          <Button type="submit" className="text-lg shadow-glow flex-1" loading={isSubmitting}>
+            {t('request.edit.submit')}
           </Button>
           {onCancel && (
             <Button
