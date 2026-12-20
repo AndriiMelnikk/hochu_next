@@ -1,6 +1,7 @@
 'use client';
 
-import { FieldErrors, useForm } from 'react-hook-form';
+import { focusFirstInvalidField } from '@/shared/utils';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'next/navigation';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
@@ -56,18 +57,14 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
       await registerUser.mutateAsync(data);
       router.push(resolvePostAuthRedirect(returnUrl));
     } catch (err) {
-      const fieldMessage = applyServerFieldErrors(err, REGISTER_FIELDS, setError);
-      toast.error(fieldMessage ?? getErrorMessage(err, t('auth.register.form.error')));
+      // Помилка поля — під полем; тост лише для загальної помилки
+      if (applyServerFieldErrors(err, REGISTER_FIELDS, setError)) focusFirstInvalidField();
+      else toast.error(getErrorMessage(err, t('auth.register.form.error')));
     }
   };
 
-  const onInvalid = (errors: FieldErrors<IRegisterRequest>) => {
-    Object.values(errors).forEach((error) => {
-      if (error.message) {
-        toast.error(error.message as string);
-      }
-    });
-  };
+  // Помилки показані під полями — лише ведемо до першої
+  const onInvalid = () => focusFirstInvalidField();
 
   return (
     <div className="space-y-4">
@@ -98,6 +95,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                       disabled={isLoading}
                     />
                   </FormControl>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -115,6 +113,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                       disabled={isLoading}
                     />
                   </FormControl>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -134,6 +133,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                     disabled={isLoading}
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -152,6 +152,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                     disabled={isLoading}
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -176,6 +177,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                     <SelectItem value="seller">{t('auth.register.form.roleSeller')}</SelectItem>
                   </SelectContent>
                 </Select>
+                <FormMessage />
               </FormItem>
             )}
           />

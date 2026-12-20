@@ -1,8 +1,9 @@
 'use client';
 
+import { focusFirstInvalidField } from '@/shared/utils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLingui } from '@lingui/react';
-import { useForm, type FieldError, type FieldErrors } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import Image from 'next/image';
@@ -45,6 +46,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
   Input,
   Select,
   SelectContent,
@@ -216,19 +218,14 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
       clearCreateDraft();
       router.push(routes.REQUEST_ID(created._id));
     } catch (err) {
-      const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
-      toast.error(fieldMessage ?? getErrorMessage(err, t('request.create.error')));
+      // Помилка конкретного поля — під полем; тост лише для загальної помилки
+      if (applyServerFieldErrors(err, SERVER_FIELDS, setError)) focusFirstInvalidField();
+      else toast.error(getErrorMessage(err, t('request.create.error')));
     }
   };
 
-  const onInvalid = (errors: FieldErrors<ICreateRequestRequest>) => {
-    Object.values(errors).forEach((error) => {
-      const fieldError = error as FieldError;
-      if (fieldError?.message) {
-        toast.error(fieldError.message as string);
-      }
-    });
-  };
+  // Помилки показані під полями — лише ведемо до першої
+  const onInvalid = () => focusFirstInvalidField();
 
   const handleCategorySelect = (categoryId: string | null, onChange: (value: string) => void) => {
     if (categoryId === null) {
@@ -315,6 +312,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                 />
               </FormControl>
               <FormDescription>{t('request.create.titleHint')}</FormDescription>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -335,6 +333,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                 />
               </FormControl>
               <FormDescription>{t('request.create.tipText')}</FormDescription>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -359,6 +358,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                     disabled={isCategoryDisabled || isSubmitting}
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -384,6 +384,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                     </SelectItem>
                   </SelectContent>
                 </Select>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -406,6 +407,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                     }
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -428,6 +430,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                     }
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -449,6 +452,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                     notFoundLabel={t('request.create.locationNotFound')}
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -475,6 +479,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                     ))}
                   </SelectContent>
                 </Select>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -559,6 +564,7 @@ export const CreateRequestForm = ({ isGuest = false, onGuestSubmit }: CreateRequ
                   </FormDescription>
                 </div>
               </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />

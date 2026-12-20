@@ -29,10 +29,7 @@ export function RoleChoice({ onChoose }: { onChoose: (role: RegisterRole) => voi
       <section className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-v2-2xl bg-v2-hover px-6 py-10 text-center text-v2-ink md:min-h-[360px]">
         <h2 className="text-3xl font-[450]">{t('auth.register.choice.sellerTitle')}</h2>
         <p className="text-base">{t('auth.register.choice.sellerHint')}</p>
-        <Button
-          className="mt-2 h-12 px-8 text-base"
-          onClick={() => onChoose('seller')}
-        >
+        <Button className="mt-2 h-12 px-8 text-base" onClick={() => onChoose('seller')}>
           {t('auth.register.choice.sellerCta')}
         </Button>
       </section>

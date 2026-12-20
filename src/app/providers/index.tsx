@@ -28,7 +28,8 @@ export function Providers({ children, locale, messages }: ProvidersProps) {
           <AuthProvider>
             {children}
             <ClientErrorReporter />
-            <Toaster position="top-right" richColors closeButton />
+            {/* offset: під липким хедером (h-16), щоб тост не перекривав навігацію */}
+            <Toaster position="top-right" offset={80} richColors closeButton />
           </AuthProvider>
         </QueryClientProvider>
       </LinguiProvider>

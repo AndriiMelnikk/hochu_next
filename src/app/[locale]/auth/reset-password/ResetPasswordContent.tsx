@@ -1,9 +1,10 @@
 'use client';
 
-import Link from '@/shared/ui/link';
-import { routes } from '@/app/router/routes';
-import { ResetPasswordForm } from '@/features/auth';
+import { Lock } from 'lucide-react';
 import { useLingui } from '@lingui/react';
+
+import { routes } from '@/app/router/routes';
+import { AuthFooterLink, AuthLayout, ResetPasswordForm } from '@/features/auth';
 
 interface ResetPasswordContentProps {
   token: string | null;
@@ -15,76 +16,39 @@ export default function ResetPasswordContent({ token }: ResetPasswordContentProp
 
   if (!token) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 pb-16">
-        <div className="max-w-md mx-auto bg-v2-surface rounded-3xl shadow-2xl p-8 text-center">
-          <h1 className="text-2xl font-[550] text-v2-ink mb-4">
-            {t('auth.resetPassword.noToken.title')}
-          </h1>
-          <p className="text-v2-muted mb-6">{t('auth.resetPassword.noToken.subtitle')}</p>
-          <Link
-            href={routes.FORGOT_PASSWORD}
-            className="text-v2-primary hover:underline font-medium"
-          >
-            {t('auth.resetPassword.noToken.requestLink')}
-          </Link>
-        </div>
-      </div>
+      <AuthLayout
+        title={t('auth.resetPassword.noToken.title')}
+        subtitle={t('auth.resetPassword.noToken.subtitle')}
+      >
+        <AuthFooterLink href={routes.FORGOT_PASSWORD}>
+          {t('auth.resetPassword.noToken.requestLink')}
+        </AuthFooterLink>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 pb-16">
-      <div className="grid lg:grid-cols-2 gap-0 max-w-6xl mx-auto bg-v2-surface rounded-3xl shadow-2xl overflow-hidden">
-        {/* Left Section - Form */}
-        <div className="p-8 lg:p-12">
-          <div className="space-y-2 mb-8">
-            <h1 className="text-3xl font-[550] text-v2-ink">{t('auth.resetPassword.title')}</h1>
-            <p className="text-v2-muted">{t('auth.resetPassword.subtitle')}</p>
-          </div>
-
-          <ResetPasswordForm token={token} />
-
-          <div className="mt-6 text-center text-sm">
-            <span className="text-v2-muted">{t('auth.resetPassword.rememberPassword')}</span>
-            <Link href={routes.LOGIN} className="text-v2-primary hover:underline font-medium">
-              {t('auth.resetPassword.loginLink')}
-            </Link>
-          </div>
-        </div>
-
-        {/* Right Section - Info */}
-        <div className="bg-v2-primary p-8 lg:p-12 text-white flex flex-col justify-center">
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <h2 className="text-3xl font-[550]">{t('auth.resetPassword.info.title')}</h2>
-              <p className="text-white/90 text-lg">{t('auth.resetPassword.info.subtitle')}</p>
-            </div>
-
-            <div className="space-y-4 pt-6">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg">
-                    {t('auth.resetPassword.info.security.title')}
-                  </h3>
-                  <p className="text-white/80 text-sm">
-                    {t('auth.resetPassword.info.security.desc')}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <AuthLayout
+      title={t('auth.resetPassword.title')}
+      subtitle={t('auth.resetPassword.subtitle')}
+      footer={
+        <AuthFooterLink prompt={t('auth.resetPassword.rememberPassword')} href={routes.LOGIN}>
+          {t('auth.resetPassword.loginLink')}
+        </AuthFooterLink>
+      }
+      aside={{
+        title: t('auth.resetPassword.info.title'),
+        subtitle: t('auth.resetPassword.info.subtitle'),
+        items: [
+          {
+            icon: Lock,
+            title: t('auth.resetPassword.info.security.title'),
+            description: t('auth.resetPassword.info.security.desc'),
+          },
+        ],
+      }}
+    >
+      <ResetPasswordForm token={token} />
+    </AuthLayout>
   );
 }

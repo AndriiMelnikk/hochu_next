@@ -18,9 +18,9 @@ export const messages: Messages = {
 
   // Request create page
   'request.create.budgetMaxLabel': 'Бюджет до (грн.)',
-  'request.create.budgetMaxPlaceholder': '10000',
+  'request.create.budgetMaxPlaceholder': 'Напр.: 10 000',
   'request.create.budgetMinLabel': 'Бюджет від (грн.)',
-  'request.create.budgetMinPlaceholder': '0',
+  'request.create.budgetMinPlaceholder': 'Напр.: 500',
   'request.create.categoriesEmpty': 'Категорії відсутні',
   'request.create.categoriesError': 'Не вдалося завантажити категорії',
   'request.create.imageAlt': 'Фото {index}',
@@ -100,6 +100,7 @@ export const messages: Messages = {
   'validation.title.required': "Заголовок обов'язковий",
   'validation.description.min': 'Опис має бути мінімум 10 символів',
   'validation.category.required': "Категорія обов'язкова",
+  'validation.budget.required': 'Вкажіть максимальний бюджет',
   'validation.budget.min': 'Бюджет має бути більше 0',
   'validation.location.required': "Локація обов'язкова",
   'validation.urgency.required': "Терміновість обов'язкова",

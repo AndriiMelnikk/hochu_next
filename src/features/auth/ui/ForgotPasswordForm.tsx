@@ -1,13 +1,13 @@
 'use client';
 
-import { FieldErrors, useForm } from 'react-hook-form';
+import { focusFirstInvalidField } from '@/shared/utils';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForgotPassword, type IForgotPasswordRequest } from '@entities/auth';
 import { z } from 'zod';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
-import type { FieldError } from 'react-hook-form';
 import {
   Button,
   Form,
@@ -55,13 +55,8 @@ export const ForgotPasswordForm = () => {
     }
   };
 
-  const onInvalid = (errors: FieldErrors<IForgotPasswordRequest>) => {
-    Object.values(errors).forEach((error: FieldError) => {
-      if (error.message) {
-        toast.error(error.message as string);
-      }
-    });
-  };
+  // Помилки показані під полями — лише ведемо до першої
+  const onInvalid = () => focusFirstInvalidField();
 
   return (
     <Form {...form}>

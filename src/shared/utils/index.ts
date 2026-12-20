@@ -9,3 +9,4 @@ export {
   assertValidUploadedImageUrl,
   getImageUploadErrorMessageKey,
 } from './imageUpload';
+export { focusFirstInvalidField } from './focusFirstInvalidField';

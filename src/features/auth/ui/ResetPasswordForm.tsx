@@ -1,13 +1,13 @@
 'use client';
 
-import { FieldErrors, useForm } from 'react-hook-form';
+import { focusFirstInvalidField } from '@/shared/utils';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useResetPassword } from '@entities/auth';
 import { getErrorMessage } from '@shared/api';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
-import type { FieldError } from 'react-hook-form';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import { routes } from '@/app/router/routes';
 import { AxiosError } from 'axios';
@@ -81,13 +81,8 @@ export const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
     }
   };
 
-  const onInvalid = (errors: FieldErrors<ResetPasswordFormData>) => {
-    Object.values(errors).forEach((error: FieldError) => {
-      if (error.message) {
-        toast.error(error.message as string);
-      }
-    });
-  };
+  // Помилки показані під полями — лише ведемо до першої
+  const onInvalid = () => focusFirstInvalidField();
 
   return (
     <Form {...form}>

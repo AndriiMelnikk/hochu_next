@@ -1,5 +1,6 @@
 'use client';
 
+import { focusFirstInvalidField } from '@/shared/utils';
 import { useRef } from 'react';
 import Image from 'next/image';
 import { AxiosError } from 'axios';
@@ -7,7 +8,6 @@ import { Wallet, Send, Upload, AlertCircle, Package, X, Loader2 } from 'lucide-r
 import { useLingui } from '@lingui/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { FieldErrors } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 
@@ -160,10 +160,8 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
     }
   };
 
-  const onInvalid = (errors: FieldErrors<CreateProposalFormValues>) => {
-    console.warn('CreateProposal validation errors:', errors);
-    toast.error(t('proposal.create.validation.checkFields'));
-  };
+  // Помилки показані під полями — лише ведемо до першої
+  const onInvalid = () => focusFirstInvalidField();
 
   return (
     <div className="bg-v2-primary rounded-v2-2xl p-1 ">
@@ -193,6 +191,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
                       {...field}
                     />
                   </FormControl>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -220,6 +219,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
                         }
                       />
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -251,6 +251,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
                         </SelectItem>
                       </SelectContent>
                     </Select>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -277,6 +278,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
                   <div className="text-sm text-v2-muted">
                     {t('proposal.create.charsCount', { count: field.value.length })}
                   </div>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -308,6 +310,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -337,6 +340,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -448,6 +452,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
                       )}
                     </>
                   </FormControl>
+                  <FormMessage />
                 </FormItem>
               )}
             />

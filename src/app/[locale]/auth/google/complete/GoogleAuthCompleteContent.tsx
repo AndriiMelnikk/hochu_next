@@ -8,6 +8,7 @@ import { useAuthStore } from '@/entities/auth';
 import { routes } from '@/app/router/routes';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
+import { Container, LoadingState } from '@/ui-v2';
 import { RETURN_URL_PARAM, resolvePostAuthRedirect } from '@/features/auth/lib/returnUrl';
 
 export default function GoogleAuthCompleteContent() {
@@ -47,8 +48,8 @@ export default function GoogleAuthCompleteContent() {
   }, [status, session, loginWithGoogleFromSession, router, t, returnUrl]);
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 py-16 text-center text-v2-muted">
-      {t('auth.google.messages.loading')}
-    </div>
+    <Container>
+      <LoadingState message={t('auth.google.messages.loading')} />
+    </Container>
   );
 }

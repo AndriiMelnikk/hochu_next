@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useLingui } from '@lingui/react';
 import * as LabelPrimitive from '@radix-ui/react-label';
 import { Slot } from '@radix-ui/react-slot';
 import {
@@ -138,7 +139,10 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message) : children;
+  const { i18n } = useLingui();
+  // Схеми zod зберігають ключі перекладу ('validation.title.required'); готовий текст
+  // Lingui поверне як є, бо такого id немає в каталозі.
+  const body = error ? i18n._(String(error?.message)) : children;
 
   if (!body) {
     return null;

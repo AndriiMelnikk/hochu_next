@@ -1,8 +1,9 @@
 'use client';
 
+import { focusFirstInvalidField } from '@/shared/utils';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { useLingui } from '@lingui/react';
-import { useForm, useWatch, type FieldError, type FieldErrors } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Image from 'next/image';
 import { toast } from 'sonner';
@@ -249,19 +250,14 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
 
       onSuccess();
     } catch (err) {
-      const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
-      toast.error(fieldMessage ?? getErrorMessage(err, t('request.edit.error')));
+      // Помилка конкретного поля — під полем; тост лише для загальної помилки
+      if (applyServerFieldErrors(err, SERVER_FIELDS, setError)) focusFirstInvalidField();
+      else toast.error(getErrorMessage(err, t('request.edit.error')));
     }
   };
 
-  const onInvalid = (errors: FieldErrors<EditRequestFormValues>) => {
-    Object.values(errors).forEach((error) => {
-      const fieldError = error as FieldError;
-      if (fieldError?.message) {
-        toast.error(fieldError.message as string);
-      }
-    });
-  };
+  // Помилки показані під полями — лише ведемо до першої
+  const onInvalid = () => focusFirstInvalidField();
 
   const handleCategorySelect = (categoryId: string | null, onChange: (value: string) => void) => {
     if (categoryId === null) {
@@ -297,6 +293,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                 />
               </FormControl>
               <FormDescription>{t('request.create.titleHint')}</FormDescription>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -324,6 +321,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                   className="text-base"
                 />
               </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -346,6 +344,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                   {...field}
                 />
               </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -372,6 +371,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                     }
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -395,6 +395,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                     }
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -420,6 +421,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                   notFoundLabel={t('request.create.locationNotFound')}
                 />
               </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -449,6 +451,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                   ))}
                 </SelectContent>
               </Select>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -475,6 +478,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                   </SelectItem>
                 </SelectContent>
               </Select>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -562,6 +566,7 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                   )}
                 </>
               </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />

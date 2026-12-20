@@ -54,9 +54,12 @@ export const createRequestSchema = z.object({
   description: z.string().min(10, 'validation.description.min'),
   category: z.string().min(1, 'validation.category.required'),
   budgetMin: z.union([z.coerce.number().min(0, 'validation.budget.min'), z.undefined()]),
-  budgetMax: z.coerce.number().min(0, 'validation.budget.min'),
+  // Порожнє поле дає NaN — без свого тексту zod показав би «Expected number, received nan»
+  budgetMax: z.coerce
+    .number({ invalid_type_error: 'validation.budget.required' })
+    .min(0, 'validation.budget.min'),
   location: z.string().optional(),
-  urgency: z.coerce.number(),
+  urgency: z.coerce.number({ invalid_type_error: 'validation.urgency.required' }),
   itemCondition: z.nativeEnum(ItemCondition),
   images: z.array(z.string()).optional(),
 });
@@ -66,9 +69,12 @@ export const updateRequestSchema = z.object({
   description: z.string().min(10, 'validation.description.min'),
   category: z.string().min(1, 'validation.category.required'),
   budgetMin: z.union([z.coerce.number().min(0, 'validation.budget.min'), z.undefined()]),
-  budgetMax: z.coerce.number().min(0, 'validation.budget.min'),
+  // Порожнє поле дає NaN — без свого тексту zod показав би «Expected number, received nan»
+  budgetMax: z.coerce
+    .number({ invalid_type_error: 'validation.budget.required' })
+    .min(0, 'validation.budget.min'),
   location: z.string().optional(),
-  urgency: z.coerce.number(),
+  urgency: z.coerce.number({ invalid_type_error: 'validation.urgency.required' }),
   itemCondition: z.nativeEnum(ItemCondition),
   images: z.array(z.string()).optional(),
 });

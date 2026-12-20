@@ -3,6 +3,7 @@ export { RegisterButton } from './ui/RegisterButton';
 export { RegisterForm } from './ui/RegisterForm';
 export { AuthRequired } from './ui/AuthRequired';
 export { AuthPromptModal } from './ui/AuthPromptModal';
+export { AuthLayout, AuthFooterLink, type AuthAsideItem } from './ui/AuthLayout';
 export { ChangePasswordModal } from './ui/ChangePasswordModal';
 export { ForgotPasswordForm } from './ui/ForgotPasswordForm';
 export { ResetPasswordForm } from './ui/ResetPasswordForm';

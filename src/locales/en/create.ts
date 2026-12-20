@@ -18,9 +18,9 @@ export const messages: Messages = {
 
   // Request create page
   'request.create.budgetMaxLabel': 'Budget up to (UAH)',
-  'request.create.budgetMaxPlaceholder': '10000',
+  'request.create.budgetMaxPlaceholder': 'e.g. 10,000',
   'request.create.budgetMinLabel': 'Budget from (UAH)',
-  'request.create.budgetMinPlaceholder': '0',
+  'request.create.budgetMinPlaceholder': 'e.g. 500',
   'request.create.categoriesEmpty': 'No categories available',
   'request.create.categoriesError': 'Failed to load categories',
   'request.create.imageAlt': 'Photo {index}',
@@ -100,6 +100,7 @@ export const messages: Messages = {
   'validation.title.required': 'Title is required',
   'validation.description.min': 'Description must be at least 10 characters',
   'validation.category.required': 'Category is required',
+  'validation.budget.required': 'Enter the maximum budget',
   'validation.budget.min': 'Budget must be greater than 0',
   'validation.location.required': 'Location is required',
   'validation.urgency.required': 'Urgency is required',

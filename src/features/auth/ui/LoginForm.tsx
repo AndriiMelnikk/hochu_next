@@ -1,6 +1,7 @@
 'use client';
 
-import { FieldError, FieldErrors, useForm } from 'react-hook-form';
+import { focusFirstInvalidField } from '@/shared/utils';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'next/navigation';
 import { loginSchema } from '@entities/auth/schemas/authSchema';
@@ -47,18 +48,17 @@ export const LoginForm = () => {
       await login.mutateAsync(data);
       router.push(resolvePostAuthRedirect(returnUrl));
     } catch (err) {
-      const fieldMessage = applyServerFieldErrors(err, ['email', 'password'] as const, setError);
-      toast.error(fieldMessage ?? getErrorMessage(err, t('auth.login.messages.error')));
+      // Помилка поля — під полем; тост лише для загальної помилки
+      if (applyServerFieldErrors(err, ['email', 'password'] as const, setError)) {
+        focusFirstInvalidField();
+      } else {
+        toast.error(getErrorMessage(err, t('auth.login.messages.error')));
+      }
     }
   };
 
-  const onInvalid = (errors: FieldErrors<ILoginRequest>) => {
-    Object.values(errors).forEach((error: FieldError) => {
-      if (error.message) {
-        toast.error(error.message as string);
-      }
-    });
-  };
+  // Помилки показані під полями — лише ведемо до першої
+  const onInvalid = () => focusFirstInvalidField();
 
   return (
     <div className="space-y-4">
