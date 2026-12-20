@@ -1,12 +1,11 @@
 import { Shield, ShieldCheck } from 'lucide-react';
 import { useLingui } from '@lingui/react';
-import { format } from 'date-fns';
-import { uk, enUS } from 'date-fns/locale';
 
 import { IRequestBuyer } from '@/entities/request/types/Request';
 import { routes } from '@/app/router/routes';
 import Link from '@/shared/ui/link';
 import { Avatar, Button, Card, Rating } from '@/ui-v2';
+import { formatDate, LONG_DATE } from '@/lib/format';
 
 interface RequestSidebarProps {
   buyer?: IRequestBuyer;
@@ -20,9 +19,8 @@ export const RequestSidebar = ({ buyer, onApply }: RequestSidebarProps) => {
 
   if (!buyer) return null;
 
-  const dateLocale = i18n.locale === 'uk' ? uk : enUS;
   const memberSince = buyer.memberSince
-    ? format(new Date(buyer.memberSince), 'd MMMM yyyy', { locale: dateLocale })
+    ? formatDate(buyer.memberSince, i18n.locale, LONG_DATE)
     : '';
   const fullName = `${buyer.name} ${buyer.lastName || ''}`.trim();
   const rating = Number(buyer.rating) || 0;

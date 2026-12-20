@@ -43,7 +43,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
   const { setUser } = useAuthStore();
 
   const updateMe = useUpdateMe({
-    meta: { successMessage: t('profile.edit.success') || 'Профіль успішно оновлено' },
+    meta: { successMessage: t('profile.edit.success') },
   });
   const isSubmitting = updateMe.isPending;
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -68,7 +68,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
 
     const file = files[0];
     if (!isAcceptedImageFile(file)) {
-      toast.error(t('profile.edit.avatarTypeError') || 'Непідтримуваний тип файлу');
+      toast.error(t('profile.edit.avatarTypeError'));
       return;
     }
 
@@ -107,10 +107,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
       onSuccess?.();
     } catch (err) {
       const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
-      toast.error(
-        fieldMessage ??
-          getErrorMessage(err, t('profile.edit.error') || 'Сталася помилка при оновленні профілю'),
-      );
+      toast.error(fieldMessage ?? getErrorMessage(err, t('profile.edit.error')));
     }
   };
 
@@ -156,9 +153,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
             className="hidden"
             onChange={handleAvatarChange}
           />
-          <p className="text-sm text-v2-muted">
-            {t('profile.edit.avatarHint') || 'Натисніть на іконку, щоб завантажити фото'}
-          </p>
+          <p className="text-sm text-v2-muted">{t('profile.edit.avatarHint')}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -167,7 +162,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('profile.edit.nameLabel') || "Ім'я"}</FormLabel>
+                <FormLabel>{t('profile.edit.nameLabel')}</FormLabel>
                 <FormControl>
                   <Input autoComplete="given-name" {...field} disabled={isSubmitting} />
                 </FormControl>
@@ -181,7 +176,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
             name="lastName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('profile.edit.lastNameLabel') || 'Прізвище'}</FormLabel>
+                <FormLabel>{t('profile.edit.lastNameLabel')}</FormLabel>
                 <FormControl>
                   <Input
                     autoComplete="family-name"
@@ -203,17 +198,17 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
             <FormItem className="flex flex-col">
               <FormLabel className="flex items-center gap-2">
                 <MapPin size={16} className="text-v2-primary" />
-                {t('profile.edit.locationLabel') || 'Місто'}
+                {t('profile.edit.locationLabel')}
               </FormLabel>
               <FormControl>
                 <CityCombobox
                   value={field.value || null}
                   onValueChange={(city) => field.onChange(city ?? '')}
                   disabled={isSubmitting}
-                  placeholder={t('profile.edit.locationPlaceholder') || 'Оберіть місто'}
-                  searchPlaceholder={t('profile.edit.locationSearch') || 'Пошук міста...'}
-                  searchingLabel={t('profile.edit.locationSearching') || 'Пошук...'}
-                  notFoundLabel={t('profile.edit.locationNotFound') || 'Місто не знайдено'}
+                  placeholder={t('profile.edit.locationPlaceholder')}
+                  searchPlaceholder={t('profile.edit.locationSearch')}
+                  searchingLabel={t('profile.edit.locationSearching')}
+                  notFoundLabel={t('profile.edit.locationNotFound')}
                 />
               </FormControl>
               <FormMessage />
@@ -222,7 +217,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
         />
 
         <Button type="submit" className="w-full" loading={isSubmitting}>
-          {t('profile.edit.submit') || 'Зберегти зміни'}
+          {t('profile.edit.submit')}
         </Button>
       </form>
     </Form>

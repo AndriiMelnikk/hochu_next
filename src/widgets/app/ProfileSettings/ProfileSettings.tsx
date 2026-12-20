@@ -27,8 +27,8 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
   const { data: user, isLoading, error } = useMe();
   const logout = useLogout({
     meta: {
-      successMessage: t('auth.logoutSuccess') || 'Ви успішно вийшли з акаунту',
-      errorMessage: t('auth.logoutError') || 'Не вдалося вийти',
+      successMessage: t('auth.logoutSuccess'),
+      errorMessage: t('auth.logoutError'),
     },
   });
   const isLoggingOut = logout.isPending;
@@ -82,13 +82,10 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
           <CardHead className="opacity-50">
             <CardTitle>
               <p className="flex items-center gap-2">
-                <Lock className="h-5 w-5 text-v2-muted" />{' '}
-                {t('profile.verification.title') || 'Верифікація акаунту'}
+                <Lock className="h-5 w-5 text-v2-muted" /> {t('profile.verification.title')}
               </p>
             </CardTitle>
-            <CardDescription>
-              {t('common.availableLater') || 'Буде доступно пізніше'}
-            </CardDescription>
+            <CardDescription>{t('common.availableLater')}</CardDescription>
           </CardHead>
         </Card>
       )}
@@ -96,16 +93,13 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
       {section === 'privacy' && (
         <Card>
           <CardHead>
-            <CardTitle>{t('profile.security.title') || 'Конфіденційність та безпека'}</CardTitle>
-            <CardDescription>
-              {t('profile.security.description') ||
-                'Керуйте своїми даними та налаштуваннями безпеки'}
-            </CardDescription>
+            <CardTitle>{t('profile.security.title')}</CardTitle>
+            <CardDescription>{t('profile.security.description')}</CardDescription>
           </CardHead>
           <CardBody className="space-y-6">
             <div className="pt-4 flex gap-2">
               <Button variant="outline" onClick={() => setIsChangePasswordOpen(true)}>
-                {t('profile.security.changePassword') || 'Змінити пароль'}
+                {t('profile.security.changePassword')}
               </Button>
               <Button
                 variant="outline"
@@ -113,7 +107,7 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
                 onClick={() => void handleLogout()}
                 loading={isLoggingOut}
               >
-                {t('auth.logout') || 'Вийти з акаунту'}
+                {t('auth.logout')}
               </Button>
             </div>
           </CardBody>

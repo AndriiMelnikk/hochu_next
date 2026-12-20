@@ -1,15 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Bell, Settings, Star, User, Users } from 'lucide-react';
+import { Star, User } from 'lucide-react';
 import { ProfileReviews } from '@/widgets/app/Reviews';
-import Chat from '@/widgets/app/Chat';
-import ProfileSettings from '@/widgets/app/ProfileSettings';
-import ProfilesTabContent from './ProfilesTabContent';
-import GamificationProgress from '@/widgets/app/GamificationProgress';
-import ProfileStats from '@/widgets/app/ProfileStats';
 import UserRequestsList from '@/widgets/app/UserRequestsList';
-import { NotificationsTabContent } from '@/widgets/app/NotificationsTab';
 import type { UserRole } from '@/types/gamification';
 import { useLingui } from '@lingui/react';
 import { routes, dashboardSettingsPath } from '@/app/router/routes';

@@ -1,5 +1,8 @@
+'use client';
+
 import * as React from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
+import { useLingui } from '@lingui/react';
 
 import { cn } from '@/lib/utils';
 
@@ -8,13 +11,15 @@ import { Button } from './button';
 /** Індикатор завантаження: `inline` — текст у рядку, `block` — по центру блоку. */
 export function LoadingState({
   variant = 'block',
-  message = 'Завантаження...',
+  message,
   className,
 }: {
   variant?: 'inline' | 'block';
   message?: string;
   className?: string;
 }) {
+  const { i18n } = useLingui();
+  message ??= i18n._('common.state.loading');
   if (variant === 'inline')
     return <span className={cn('text-v2-muted', className)}>{message}</span>;
   return (
@@ -34,7 +39,7 @@ export function LoadingState({
  */
 export function ErrorState({
   variant = 'block',
-  message = 'Помилка завантаження',
+  message,
   retry,
   className,
 }: {
@@ -43,6 +48,8 @@ export function ErrorState({
   retry?: { label: string; onClick: () => void; loading?: boolean };
   className?: string;
 }) {
+  const { i18n } = useLingui();
+  message ??= i18n._('common.state.loadError');
   if (variant === 'inline')
     return <span className={cn('text-v2-danger', className)}>{message}</span>;
   if (retry)

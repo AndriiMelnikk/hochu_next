@@ -24,6 +24,7 @@ import { ListState } from '../shared/ListState';
 import { usePagedSearch } from '../shared/usePagedSearch';
 import { ProposalActions } from './ProposalActions';
 import { ProposalDetailModal } from './ProposalDetailModal';
+import { formatMoney } from '@/lib/format';
 
 const PAGE_SIZE = 20;
 const TABS: ProposalVisibilityFilter[] = ['visible', 'hidden', 'all'];
@@ -43,7 +44,7 @@ export function ModerationProposals() {
   });
   const items = data?.results ?? [];
   const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / PAGE_SIZE));
-  const price = (value: number) => `${value.toLocaleString(locale === 'uk' ? 'uk-UA' : 'en-US')} ₴`;
+  const price = (value: number) => formatMoney(value, locale);
 
   const tabLabel = (tab: ProposalVisibilityFilter) => {
     const base = t(`admin.proposals.tab.${tab}`);

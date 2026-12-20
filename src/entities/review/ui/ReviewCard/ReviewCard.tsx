@@ -1,11 +1,11 @@
 import { FC } from 'react';
-import { format } from 'date-fns';
 import { useLingui } from '@lingui/react';
 
 import { IReview } from '@entities/review';
 import Link from '@/shared/ui/link';
 import { routes } from '@/app/router/routes';
 import { Avatar, Rating } from '@/ui-v2';
+import { formatDate } from '@/lib/format';
 
 interface ReviewCardProps {
   review: IReview;
@@ -46,7 +46,7 @@ export const ReviewCard: FC<ReviewCardProps> = ({ review }) => {
         <Rating value={review.rating} showValue />
         <span aria-hidden className="h-4 w-px bg-v2-border" />
         <time className="text-v2-muted" dateTime={review.createdAt}>
-          {format(new Date(review.createdAt), 'dd.MM.yyyy')}
+          {formatDate(review.createdAt, i18n.locale)}
         </time>
       </div>
 

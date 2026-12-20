@@ -102,8 +102,8 @@ export const EditContactChannelsForm = ({
   const { setUser } = useAuthStore();
   const updateContacts = useUpdateContacts(user.profile._id, {
     meta: {
-      successMessage: t('profile.contacts.success') || 'Контактні дані успішно оновлено',
-      errorMessage: t('profile.contacts.error') || 'Сталася помилка при оновленні контактів',
+      successMessage: t('profile.contacts.success'),
+      errorMessage: t('profile.contacts.error'),
     },
   });
   const isSubmitting = updateContacts.isPending;
@@ -157,7 +157,7 @@ export const EditContactChannelsForm = ({
                   <span className="flex size-7 items-center justify-center rounded-full bg-v2-info-bg">
                     <Icon className="size-4 text-v2-primary" />
                   </span>
-                  {t(`contact.channel.${channel}`) || channel}
+                  {t(`contact.channel.${channel}`)}
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -165,10 +165,7 @@ export const EditContactChannelsForm = ({
                     {...field}
                     value={field.value || ''}
                     disabled={isSubmitting}
-                    placeholder={
-                      t(`contact.channel.${channel}.placeholder`) ||
-                      `Введіть ${t(`contact.channel.${channel}`)}`
-                    }
+                    placeholder={t(`contact.channel.${channel}.placeholder`)}
                   />
                 </FormControl>
                 <FormMessage />
@@ -180,7 +177,7 @@ export const EditContactChannelsForm = ({
     </div>
   );
 
-  const submitLabel = t('profile.contacts.submit') || 'Зберегти контакти';
+  const submitLabel = t('profile.contacts.submit');
 
   if (variant === 'modal') {
     return (

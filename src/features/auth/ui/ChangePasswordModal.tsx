@@ -43,8 +43,8 @@ export const ChangePasswordModal = ({
 
   const changePasswordMutation = useChangePassword({
     meta: {
-      successMessage: t('auth.changePasswordSuccess') || 'Пароль успішно змінено',
-      errorMessage: t('auth.changePasswordError') || 'Не вдалося змінити пароль',
+      successMessage: t('auth.changePasswordSuccess'),
+      errorMessage: t('auth.changePasswordError'),
     },
   });
 
@@ -82,11 +82,8 @@ export const ChangePasswordModal = ({
     <Modal open={open} onOpenChange={handleOpenChange}>
       <ModalContent>
         <ModalHeader>
-          <ModalTitle>{t('profile.security.changePassword') || 'Змінити пароль'}</ModalTitle>
-          <ModalDescription>
-            {t('profile.security.changePasswordDescription') ||
-              'Введіть старий та новий пароль для зміни.'}
-          </ModalDescription>
+          <ModalTitle>{t('profile.security.changePassword')}</ModalTitle>
+          <ModalDescription>{t('profile.security.changePasswordDescription')}</ModalDescription>
         </ModalHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
@@ -95,7 +92,7 @@ export const ChangePasswordModal = ({
               name="oldPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('auth.oldPassword') || 'Старий пароль'}</FormLabel>
+                  <FormLabel>{t('auth.oldPassword')}</FormLabel>
                   <FormControl>
                     <Input
                       autoComplete="current-password"
@@ -114,7 +111,7 @@ export const ChangePasswordModal = ({
               name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('auth.newPassword') || 'Новий пароль'}</FormLabel>
+                  <FormLabel>{t('auth.newPassword')}</FormLabel>
                   <FormControl>
                     <Input
                       autoComplete="new-password"
@@ -135,10 +132,10 @@ export const ChangePasswordModal = ({
                 onClick={() => handleOpenChange(false)}
                 disabled={changePasswordMutation.isPending}
               >
-                {t('common.cancel') || 'Скасувати'}
+                {t('common.cancel')}
               </Button>
               <Button type="submit" loading={changePasswordMutation.isPending}>
-                {t('common.save') || 'Зберегти'}
+                {t('common.save')}
               </Button>
             </ModalFooter>
           </form>

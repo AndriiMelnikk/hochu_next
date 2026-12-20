@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatRelativeDate } from '@/lib/format';
 import Link from '@/shared/ui/link';
 import { Badge } from '@/ui-v2';
 import { Clock, MapPin, ShieldCheck } from 'lucide-react';
@@ -40,7 +40,8 @@ export const RequestCard = ({
     rejected: 'danger',
   } as const;
 
-  const postedAt = formatDate(request.createdAt, i18n.locale);
+  // Відносна дата швидше читається в списку; точна — у підказці й dateTime
+  const postedAt = formatRelativeDate(request.createdAt, i18n.locale);
   const photos = request.images ?? [];
 
   // Однаковий порядок у плитці й рядку: бейджі → заголовок → бюджет і місто → опис → дата й пропозиції.
@@ -80,10 +81,16 @@ export const RequestCard = ({
 
   const footer = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-v2-muted">
-      <span className="inline-flex items-center tabular-nums">
+      <time
+        dateTime={request.createdAt}
+        title={formatDate(request.createdAt, i18n.locale)}
+        // «сьогодні/вчора» на межі доби може розійтися між сервером і клієнтом
+        suppressHydrationWarning
+        className="inline-flex items-center tabular-nums"
+      >
         <Clock className="mr-1 size-3.5" aria-hidden />
         {postedAt}
-      </span>
+      </time>
       {request.proposalsCount > 0 ? (
         <span className="tabular-nums">
           {t('request.card.proposals', { count: request.proposalsCount })}

@@ -9,6 +9,7 @@ import Image from 'next/image';
 import type { IBlogPost } from '@/entities/blog/types/Blog';
 import type { ArticleSectionData } from '@/entities/blog/utils/contentParser';
 import { Badge, Button, Card, CardBody, Container, Heading, Separator } from '@/ui-v2';
+import { formatDate, LONG_DATE } from '@/lib/format';
 
 type Props = {
   article: IBlogPost;
@@ -18,8 +19,6 @@ type Props = {
 export default function BlogArticleContent({ article, sections }: Props) {
   const { i18n } = useLingui();
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
-
-  const locale = i18n.locale === 'en' ? 'en-US' : 'uk-UA';
 
   return (
     <Container size="md">
@@ -54,13 +53,7 @@ export default function BlogArticleContent({ article, sections }: Props) {
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4" />
-              <span>
-                {new Date(article.date).toLocaleDateString(locale, {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </span>
+              <span>{formatDate(article.date, i18n.locale, LONG_DATE)}</span>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4" />

@@ -21,11 +21,10 @@ import {
 } from 'lucide-react';
 import { useProposal } from '@/entities/proposal/hooks/useProposal';
 import { useRequest } from '@/entities/request/hooks/useRequest';
-import { format } from 'date-fns';
-import { uk } from 'date-fns/locale';
 import { ItemCondition } from '@/entities/request';
 import { useLingui } from '@lingui/react';
 import { routes } from '@/app/router/routes';
+import { formatDate, LONG_DATE } from '@/lib/format';
 import {
   Avatar,
   Badge,
@@ -103,7 +102,7 @@ export default function ProposalDetailContent({ id }: { id: string }) {
                 <p className="text-v2-muted flex items-center">
                   <Clock className="h-4 w-4 mr-1" />
                   {t('proposal.detail.createdAt', {
-                    date: format(new Date(proposal.createdAt), 'd MMMM yyyy', { locale: uk }),
+                    date: formatDate(proposal.createdAt, i18n.locale, LONG_DATE),
                   })}
                 </p>
               </div>
@@ -253,9 +252,7 @@ export default function ProposalDetailContent({ id }: { id: string }) {
                         </span>
                         <span className="font-semibold">
                           {request.buyerId.memberSince
-                            ? format(new Date(request.buyerId.memberSince), 'd MMMM yyyy', {
-                                locale: uk,
-                              })
+                            ? formatDate(request.buyerId.memberSince, i18n.locale, LONG_DATE)
                             : '-'}
                         </span>
                       </div>
@@ -334,9 +331,7 @@ export default function ProposalDetailContent({ id }: { id: string }) {
                   </span>
                   <span className="font-semibold">
                     {proposal.seller.memberSince
-                      ? format(new Date(proposal.seller.memberSince), 'd MMMM yyyy', {
-                          locale: uk,
-                        })
+                      ? formatDate(proposal.seller.memberSince, i18n.locale, LONG_DATE)
                       : '-'}
                   </span>
                 </div>

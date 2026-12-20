@@ -23,6 +23,31 @@ export function formatDate(
   return new Intl.DateTimeFormat(intlLocale(locale), { timeZone: 'UTC', ...options }).format(d);
 }
 
+/** «5 грудня 2026 р.» / «December 5, 2026» — для дат реєстрації, створення, статей */
+export const LONG_DATE: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+};
+
+/**
+ * «сьогодні», «вчора», «3 дні тому» — для списків, де важлива свіжість; старше тижня — дата.
+ * Рахує календарні дні в UTC, як formatDate, щоб сервер і клієнт дали однаковий текст.
+ */
+export function formatRelativeDate(
+  value: string | number | Date | null | undefined,
+  locale: string,
+  now: Date = new Date(),
+): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  const day = (x: Date) => Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate());
+  const days = Math.round((day(now) - day(d)) / 86_400_000);
+  if (days < 0 || days > 6) return formatDate(d, locale);
+  return new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' }).format(-days, 'day');
+}
+
 export function formatDateTime(value: string | number | Date | null | undefined, locale: string) {
   return formatDate(value, locale, {
     dateStyle: 'medium',

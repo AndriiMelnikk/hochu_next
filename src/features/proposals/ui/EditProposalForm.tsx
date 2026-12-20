@@ -117,13 +117,13 @@ export const EditProposalForm = ({ proposal, onSuccess, onCancel }: EditProposal
     if (!files?.length) return;
     const currentCount = keptExistingUrls.length + newFiles.length;
     if (currentCount + files.length > MAX_PROPOSAL_IMAGES) {
-      toast.error(t('request.create.filesMaxError') || `Максимум ${MAX_PROPOSAL_IMAGES} фото`);
+      toast.error(t('request.create.filesMaxError'));
       event.target.value = '';
       return;
     }
     const toAdd = Array.from(files).filter(isAcceptedImageFile);
     if (toAdd.length < files.length) {
-      toast.error(t('request.create.filesTypeError') || 'Дозволені лише JPG, PNG, WebP, GIF');
+      toast.error(t('request.create.filesTypeError'));
     }
     if (!toAdd.length) {
       event.target.value = '';
@@ -419,7 +419,7 @@ export const EditProposalForm = ({ proposal, onSuccess, onCancel }: EditProposal
                           />
                           <button
                             type="button"
-                            aria-label={t('request.create.filesRemove') || 'Видалити'}
+                            aria-label={t('request.create.filesRemove')}
                             className="absolute top-2 right-2 rounded-sm bg-v2-danger text-white p-1.5 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100"
                             onClick={() => removeImage(index)}
                             disabled={isSubmitting}

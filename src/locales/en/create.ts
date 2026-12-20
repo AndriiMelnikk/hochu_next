@@ -424,6 +424,10 @@ export const messages: Messages = {
   'common.notFound.title': 'Oops! Page not found',
   'common.notFound.description': 'The page you are looking for does not exist.',
   'common.notFound.backToHome': 'Back to Home',
+  'common.state.loading': 'Loading…',
+  'common.state.loadError': 'Failed to load',
+  'common.select.placeholder': 'Select…',
+  'common.select.empty': 'Nothing found',
   'common.error.title': 'Could not load the page',
   'common.error.description': 'It may be a connection problem. Please try again.',
   'common.error.retry': 'Try again',
@@ -626,6 +630,9 @@ export const messages: Messages = {
   'profile.security.changePasswordDescription': 'Change password for your account',
   'auth.oldPassword': 'Old password',
   'auth.newPassword': 'New password',
+  'auth.changePasswordSuccess': 'Password changed',
+  'auth.changePasswordError': 'Could not change the password',
+  'auth.logoutError': 'Could not log out',
   // Profiles
   'profile.profiles.title': 'My Profiles',
   'profile.profiles.description':

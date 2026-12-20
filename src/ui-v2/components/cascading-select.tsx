@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useLingui } from '@lingui/react';
 import { Check, ChevronDown, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -30,14 +31,17 @@ export function CascadingSelect({
   items,
   value,
   onValueChange,
-  placeholder = 'Select...',
-  emptyLabel = 'No items found',
+  placeholder,
+  emptyLabel,
   disabled,
   invalid,
   clearable,
   className,
   id,
 }: CascadingSelectProps) {
+  const { i18n } = useLingui();
+  placeholder ??= i18n._('common.select.placeholder');
+  emptyLabel ??= i18n._('common.select.empty');
   const [open, setOpen] = React.useState(false);
   const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
 

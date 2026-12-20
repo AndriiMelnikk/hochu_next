@@ -428,6 +428,10 @@ export const messages: Messages = {
   'common.notFound.title': 'Ой! Сторінку не знайдено',
   'common.notFound.description': 'Сторінка, яку ви шукаєте, не існує.',
   'common.notFound.backToHome': 'Повернутися на головну',
+  'common.state.loading': 'Завантаження…',
+  'common.state.loadError': 'Не вдалося завантажити',
+  'common.select.placeholder': 'Оберіть…',
+  'common.select.empty': 'Нічого не знайдено',
   'common.error.title': 'Не вдалося завантажити сторінку',
   'common.error.description': 'Можливо, проблема зі з’єднанням. Спробуйте ще раз.',
   'common.error.retry': 'Спробувати ще раз',
@@ -632,6 +636,9 @@ export const messages: Messages = {
   'profile.security.changePasswordDescription': 'Змініть пароль для свого акаунту',
   'auth.oldPassword': 'Старий пароль',
   'auth.newPassword': 'Новий пароль',
+  'auth.changePasswordSuccess': 'Пароль змінено',
+  'auth.changePasswordError': 'Не вдалося змінити пароль',
+  'auth.logoutError': 'Не вдалося вийти',
   // Profiles
   'profile.profiles.title': 'Мої профілі',
   'profile.profiles.description':

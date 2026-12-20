@@ -17,6 +17,7 @@ import {
 import { DetailField } from '../shared/ListState';
 import { formatDateTime } from '../ModerationRequests/formatDateTime';
 import { ProposalActions } from './ProposalActions';
+import { formatMoney } from '@/lib/format';
 
 export function ProposalDetailModal({
   proposalId,
@@ -29,7 +30,7 @@ export function ProposalDetailModal({
   const t = (id: string, v?: Record<string, string | number>) => i18n._(id, v);
   const locale = i18n.locale;
   const { data: p, isLoading, isError } = useAdminProposal(proposalId);
-  const price = (value: number) => `${value.toLocaleString(locale === 'uk' ? 'uk-UA' : 'en-US')} ₴`;
+  const price = (value: number) => formatMoney(value, locale);
 
   return (
     <Modal open={Boolean(proposalId)} onOpenChange={(open) => !open && onClose()}>
