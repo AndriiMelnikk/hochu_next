@@ -17,7 +17,7 @@ import {
   Container,
   EmptyState,
   ErrorState,
-  Heading,
+  PageHeader,
   Input,
   LoadingState,
   RowSkeleton,
@@ -114,13 +114,15 @@ export default function RequestContent({ initialData, initialParams }: RequestCo
 
   return (
     <Container className="ui-v2">
-      <div className="mb-8">
-        <Heading level="h1" as="h1" className="mb-2">
-          {t('request.list.titlePrefix')}{' '}
-          <span className="text-v2-primary">{t('request.list.titleEmphasis')}</span>
-        </Heading>
-        <p className="text-lg text-v2-muted">{t('request.list.subtitle')}</p>
-      </div>
+      <PageHeader
+        title={
+          <>
+            {t('request.list.titlePrefix')}{' '}
+            <span className="text-v2-primary">{t('request.list.titleEmphasis')}</span>
+          </>
+        }
+        subtitle={t('request.list.subtitle')}
+      />
 
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Input

@@ -8,7 +8,7 @@ import { AuthPromptModal } from '@features/auth';
 import { CreateRequestForm } from '@features/requests';
 import { BuyerProfileRequired } from '@features/user';
 import { routes } from '@/app/router/routes';
-import { LoadingState } from '@/ui-v2';
+import { Container, LoadingState, PageHeader } from '@/ui-v2';
 
 export default function CreateRequestContent() {
   const { i18n } = useLingui();
@@ -43,16 +43,18 @@ export default function CreateRequestContent() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-2 md:pt-4">
-      <header className="mb-6">
-        <h1 className="text-2xl font-[550] md:text-3xl">
-          {t('request.create.titlePrefix')}{' '}
-          <span className="text-v2-primary">{t('request.create.titleEmphasis')}</span>
-        </h1>
-        <p className="mt-1 text-v2-muted">{t('request.create.subtitle')}</p>
-      </header>
+    <Container size="sm">
+      <PageHeader
+        title={
+          <>
+            {t('request.create.titlePrefix')}{' '}
+            <span className="text-v2-primary">{t('request.create.titleEmphasis')}</span>
+          </>
+        }
+        subtitle={t('request.create.subtitle')}
+      />
 
       {renderContent()}
-    </div>
+    </Container>
   );
 }

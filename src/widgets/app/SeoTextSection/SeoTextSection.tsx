@@ -1,5 +1,6 @@
 import { JsonLd } from '@/shared/seo/JsonLd';
 import { getFaqPageJsonLd, type FaqJsonLdItem } from '@/shared/seo/schemas';
+import { Container, Heading, PageHeader } from '@/ui-v2';
 
 export type SeoTextBlock = {
   title: string;
@@ -14,10 +15,15 @@ export type SeoTextBlock = {
 /** Серверний текстовий блок сторінки: пояснення + FAQ (з FAQPage JSON-LD). */
 export function SeoTextSection({ block }: { block: SeoTextBlock }) {
   return (
-    <section className="mx-auto w-full max-w-[1240px] px-4 md:px-6 max-w-4xl py-12">
-      {block.h1 && <h1 className="text-4xl md:text-5xl font-[550] mb-4">{block.h1}</h1>}
-      {block.intro && <p className="text-lg text-v2-muted mb-8">{block.intro}</p>}
-      <h2 className="text-2xl font-[550] mb-6">{block.title}</h2>
+    <Container as="section" size="md" className="py-12">
+      {block.h1 ? (
+        <PageHeader title={block.h1} subtitle={block.intro} />
+      ) : (
+        block.intro && <p className="mb-8 text-lg text-v2-muted">{block.intro}</p>
+      )}
+      <Heading level="h3" as="h2" className="mb-6">
+        {block.title}
+      </Heading>
       <div className="space-y-6">
         {block.sections.map((section) => (
           <div key={section.heading}>
@@ -29,7 +35,9 @@ export function SeoTextSection({ block }: { block: SeoTextBlock }) {
       {block.faq && block.faq.length > 0 && (
         <>
           <JsonLd data={getFaqPageJsonLd(block.faq)} />
-          <h2 className="text-2xl font-[550] mt-12 mb-6">{block.faqTitle}</h2>
+          <Heading level="h3" as="h2" className="mb-6 mt-12">
+            {block.faqTitle}
+          </Heading>
           <dl className="space-y-5">
             {block.faq.map((item) => (
               <div key={item.question}>
@@ -40,6 +48,6 @@ export function SeoTextSection({ block }: { block: SeoTextBlock }) {
           </dl>
         </>
       )}
-    </section>
+    </Container>
   );
 }

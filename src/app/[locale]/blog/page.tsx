@@ -6,7 +6,7 @@ import { routes } from '@/app/router/routes';
 import Link from '@/shared/ui/link';
 import { JsonLd } from '@/shared/seo/JsonLd';
 import { getItemListJsonLd } from '@/shared/seo/schemas';
-import { Card, CardBody } from '@/ui-v2';
+import { Card, CardBody, Container, PageHeader } from '@/ui-v2';
 
 /** Список статей кешується на годину */
 export const revalidate = 3600;
@@ -42,9 +42,8 @@ export default async function BlogListPage({ params }: LocaleRouteProps) {
   const copy = COPY[locale];
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 max-w-5xl">
-      <h1 className="text-4xl font-[550] mb-4">{copy.title}</h1>
-      <p className="text-lg text-v2-muted mb-10 max-w-3xl">{copy.intro}</p>
+    <Container>
+      <PageHeader title={copy.title} subtitle={copy.intro} />
 
       {posts.length === 0 ? (
         <p className="text-v2-muted">{copy.empty}</p>
@@ -58,7 +57,7 @@ export default async function BlogListPage({ params }: LocaleRouteProps) {
               })),
             )}
           />
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {posts.map((post) => (
               <Card key={post.id} className="overflow-hidden">
                 {post.image && (
@@ -68,13 +67,13 @@ export default async function BlogListPage({ params }: LocaleRouteProps) {
                       alt={post.title}
                       fill
                       className="object-cover"
-                      sizes="(min-width: 768px) 480px, 100vw"
+                      sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
                     />
                   </div>
                 )}
                 <CardBody className="p-6">
                   <p className="text-sm text-v2-muted mb-2">{post.category}</p>
-                  <h2 className="text-2xl font-semibold mb-2">
+                  <h2 className="mb-2 text-xl font-semibold">
                     <Link href={routes.BLOG_ID(String(post.id))} className="hover:text-v2-primary">
                       {post.title}
                     </Link>
@@ -92,6 +91,6 @@ export default async function BlogListPage({ params }: LocaleRouteProps) {
           </div>
         </>
       )}
-    </div>
+    </Container>
   );
 }

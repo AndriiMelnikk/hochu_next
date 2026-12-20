@@ -26,7 +26,18 @@ import { uk } from 'date-fns/locale';
 import { ItemCondition } from '@/entities/request';
 import { useLingui } from '@lingui/react';
 import { routes } from '@/app/router/routes';
-import { Badge, Button, Card, CardBody, CardHead, CardTitle, Separator, Avatar } from '@/ui-v2';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHead,
+  CardTitle,
+  Container,
+  Heading,
+  Separator,
+} from '@/ui-v2';
 
 export default function ProposalDetailContent({ id }: { id: string }) {
   const { i18n } = useLingui();
@@ -72,7 +83,7 @@ export default function ProposalDetailContent({ id }: { id: string }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 max-w-7xl">
+    <Container>
       <Breadcrumbs
         categoryId={request?.category.id}
         currentLabel={proposal.title}
@@ -86,7 +97,9 @@ export default function ProposalDetailContent({ id }: { id: string }) {
           <div className="rounded-v2-2xl border border-v2-border bg-v2-surface p-6">
             <div className="flex items-start justify-between mb-4">
               <div className="flex-1">
-                <h1 className="text-3xl font-[550] mb-2 text-v2-ink">{proposal.title}</h1>
+                <Heading level="title" as="h1" className="mb-2">
+                  {proposal.title}
+                </Heading>
                 <p className="text-v2-muted flex items-center">
                   <Clock className="h-4 w-4 mr-1" />
                   {t('proposal.detail.createdAt', {
@@ -385,6 +398,6 @@ export default function ProposalDetailContent({ id }: { id: string }) {
           </Card>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

@@ -18,7 +18,7 @@ export default function AboutContent() {
 
   return (
     <div className="ui-v2">
-      <Container className="py-6 md:py-8">
+      <Container className="pb-6 md:pb-8">
         <PageHero title={t('about.hero.title')} subtitle={t('about.hero.description')} />
 
         <section className="mx-auto mt-16 max-w-4xl">

@@ -8,7 +8,7 @@ import { routes } from '@/app/router/routes';
 import Image from 'next/image';
 import type { IBlogPost } from '@/entities/blog/types/Blog';
 import type { ArticleSectionData } from '@/entities/blog/utils/contentParser';
-import { Badge, Button, Card, CardBody, Separator } from '@/ui-v2';
+import { Badge, Button, Card, CardBody, Container, Heading, Separator } from '@/ui-v2';
 
 type Props = {
   article: IBlogPost;
@@ -17,23 +17,23 @@ type Props = {
 
 export default function BlogArticleContent({ article, sections }: Props) {
   const { i18n } = useLingui();
-  const t = (id: string, values?: any) => i18n._(id, values);
+  const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
 
   const locale = i18n.locale === 'en' ? 'en-US' : 'uk-UA';
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 pb-16">
+    <Container size="md">
       {/* Back Button */}
-      <Link href={routes.BLOG}>
-        <Button variant="ghost" className="mb-6">
-          <ArrowLeft className="h-4 w-4 mr-2" />
+      <Button variant="ghost" className="-ml-4 mb-4" asChild>
+        <Link href={routes.BLOG}>
+          <ArrowLeft className="mr-2 h-4 w-4" aria-hidden />
           {t('blog.article.backToBlog')}
-        </Button>
-      </Link>
+        </Link>
+      </Button>
 
       {/* Article Header */}
       <Card className="mb-8">
-        <div className="relative h-96 w-full overflow-hidden rounded-t-lg">
+        <div className="relative h-56 w-full overflow-hidden rounded-t-lg md:h-96">
           <Image
             src={article.image || '/placeholder.svg'}
             alt={article.title}
@@ -41,9 +41,11 @@ export default function BlogArticleContent({ article, sections }: Props) {
             className="object-cover"
           />
         </div>
-        <CardBody className="p-8">
+        <CardBody className="p-5 md:p-8">
           <Badge className="mb-4">{article.category}</Badge>
-          <h1 className="text-4xl md:text-5xl font-[550] mb-6">{article.title}</h1>
+          <Heading level="h1" as="h1" className="mb-6">
+            {article.title}
+          </Heading>
 
           <div className="flex flex-wrap items-center gap-6 text-v2-muted mb-6">
             <div className="flex items-center gap-2">
@@ -108,6 +110,6 @@ export default function BlogArticleContent({ article, sections }: Props) {
           ))}
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

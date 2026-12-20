@@ -5,7 +5,7 @@ import { JsonLd } from '@/shared/seo/JsonLd';
 import { getBreadcrumbListJsonLd, getFaqPageJsonLd, getItemListJsonLd } from '@/shared/seo/schemas';
 import { routes } from '@/app/router/routes';
 import type { Locale } from '@/locales/config';
-import { Button, Container, Heading } from '@/ui-v2';
+import { Button, Container, PageHeader } from '@/ui-v2';
 import type { CatalogCopy } from '../_lib/catalog';
 
 export type CatalogLink = { href: string; label: string; count?: number };
@@ -82,13 +82,15 @@ export function CatalogView({
         </ol>
       </nav>
 
-      <Heading level="h1" as="h1" className="mb-3">
-        {copy.h1}
-      </Heading>
-      <p className="mb-6 text-lg text-v2-muted max-w-3xl">{copy.intro}</p>
-      <Button asChild className="mb-10 h-11 px-6">
-        <Link href={routes.CREATE}>{copy.cta}</Link>
-      </Button>
+      <PageHeader
+        title={copy.h1}
+        subtitle={copy.intro}
+        action={
+          <Button asChild>
+            <Link href={routes.CREATE}>{copy.cta}</Link>
+          </Button>
+        }
+      />
 
       {subcategories && subcategories.links.length > 0 && (
         <section className="mb-10">

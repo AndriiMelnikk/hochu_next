@@ -43,7 +43,7 @@ export default function HowItWorksContent() {
 
   return (
     <div className="ui-v2">
-      <Container className="py-6 md:py-8">
+      <Container className="pb-6 md:pb-8">
         <PageHero
           title={`${t('how-it-works.hero.title.prefix')} ${t('how-it-works.hero.title.suffix')}`}
           subtitle={t('how-it-works.hero.subtitle')}

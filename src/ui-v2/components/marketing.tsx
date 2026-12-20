@@ -95,7 +95,7 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        'mb-8 flex flex-col gap-4 md:mb-10',
+        'mb-6 flex flex-col gap-4 md:mb-10',
         align === 'center'
           ? 'items-center text-center'
           : 'sm:flex-row sm:items-end sm:justify-between',
@@ -106,7 +106,7 @@ export function SectionHeader({
         <Heading level="h2" as="h2" className="mb-3">
           {title}
         </Heading>
-        {subtitle && <p className="text-lg text-v2-muted">{subtitle}</p>}
+        {subtitle && <p className="text-base text-v2-muted md:text-lg">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

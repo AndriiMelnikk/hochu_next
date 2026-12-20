@@ -5,7 +5,7 @@ import Link from '@/shared/ui/link';
 import { JsonLd } from '@/shared/seo/JsonLd';
 import { getBreadcrumbListJsonLd } from '@/shared/seo/schemas';
 import type { ICategory } from '@/entities/category';
-import { Card, Container, Heading } from '@/ui-v2';
+import { Card, Container, PageHeader } from '@/ui-v2';
 import { getCatalogStats, getCategoryIndex, isIndexableCategory } from './_lib/catalog';
 
 export const revalidate = 600;
@@ -44,17 +44,14 @@ export default async function CategoriesPage({ params }: LocaleRouteProps) {
   const countOf = (category: ICategory) => stats.byCategory.get(category._id) ?? 0;
 
   return (
-    <Container className="ui-v2 max-w-[1240px]">
+    <Container className="ui-v2">
       <JsonLd
         data={getBreadcrumbListJsonLd([
           { name: copy.home, url: `/${locale}` },
           { name: copy.title },
         ])}
       />
-      <Heading level="h1" as="h1" className="mb-3">
-        {copy.title}
-      </Heading>
-      <p className="mb-10 max-w-3xl text-lg text-v2-muted">{copy.intro}</p>
+      <PageHeader title={copy.title} subtitle={copy.intro} />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {roots.map((root) => (

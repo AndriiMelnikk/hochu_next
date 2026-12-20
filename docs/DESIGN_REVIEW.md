@@ -4,6 +4,9 @@
 код (`src/`, 280 tsx-файлів) і живі сторінки у браузері (desktop + 375px) — головна, `/request`,
 деталі запиту, `/login`, `/create`. Залогінені сторінки (dashboard) у браузері не дивились.
 
+**Статус:** P0 (1–4) — зроблено (c042d26). P1: 5–6 (типографіка, `Container size`,
+`PageHeader`) — зроблено; auth-сторінки ще на старих контейнерах (пункт 10).
+
 Що вже зроблено добре і не потребує уваги: skip-link, `focus-visible` кільця в ui-v2,
 `prefers-reduced-motion`, safe-area у хедері/шторках, `touch-action`, `overscroll-behavior` у
 діалогах, `text-wrap: balance` на заголовках, `tabular-nums` у цифрах, немає `transition-all`,

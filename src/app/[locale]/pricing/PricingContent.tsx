@@ -71,7 +71,7 @@ export default function PricingContent() {
 
   return (
     <div className="ui-v2">
-      <Container className="py-6 md:py-8">
+      <Container className="pb-6 md:pb-8">
         <PageHero title={t('pricing.hero.title')} subtitle={t('pricing.hero.subtitle')} />
 
         <div className="mx-auto mt-16 grid max-w-4xl gap-6 md:grid-cols-2">

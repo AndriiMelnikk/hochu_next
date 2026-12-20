@@ -1,6 +1,7 @@
 'use client';
 
 import { useLingui } from '@lingui/react';
+import { Container, Heading, PageHeader } from '@/ui-v2';
 
 export default function TermsContent() {
   const { i18n } = useLingui();
@@ -98,49 +99,38 @@ export default function TermsContent() {
   ];
 
   return (
-    <div className="bg-v2-surface">
-      {/* Hero Section */}
-      <section className="py-16 px-4 bg-v2-surface-subtle">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-[550] mb-6 text-v2-primary">
-            {t('terms.hero.title')}
-          </h1>
-          <p className="text-lg text-v2-muted">{t('terms.hero.lastUpdated')}</p>
-        </div>
-      </section>
+    <Container size="md">
+      <PageHeader title={t('terms.hero.title')} subtitle={t('terms.hero.lastUpdated')} />
 
-      {/* Content */}
-      <section className="py-16 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="prose prose-lg max-w-none">
-            <p className="text-lg text-v2-muted mb-12">{t('terms.intro')}</p>
+      <p className="mb-6 text-lg text-v2-muted">{t('terms.intro')}</p>
 
-            <div className="space-y-12">
-              {sections.map((section, index) => (
-                <div
-                  key={index}
-                  className="bg-v2-surface rounded-v2-2xl p-8 shadow-sm border border-v2-border"
-                >
-                  <h2 className="text-2xl font-[550] mb-6">{section.title}</h2>
-                  <ul className="space-y-4">
-                    {section.content.map((item, itemIndex) => (
-                      <li key={itemIndex} className="text-v2-muted leading-relaxed flex">
-                        <span className="text-v2-primary mr-3 flex-shrink-0">•</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+      <div className="space-y-4 md:space-y-6">
+        {sections.map((section, index) => (
+          <section
+            key={index}
+            className="rounded-v2-xl border border-v2-border bg-v2-surface p-5 md:p-8"
+          >
+            <Heading level="h3" as="h2" className="mb-4">
+              {section.title}
+            </Heading>
+            <ul className="space-y-3">
+              {section.content.map((item, itemIndex) => (
+                <li key={itemIndex} className="flex leading-relaxed text-v2-muted">
+                  <span aria-hidden className="mr-3 shrink-0 text-v2-primary">
+                    •
+                  </span>
+                  <span>{item}</span>
+                </li>
               ))}
-            </div>
+            </ul>
+          </section>
+        ))}
+      </div>
 
-            <div className="mt-12 p-8 bg-v2-surface-subtle rounded-v2-2xl border border-v2-border">
-              <h3 className="text-xl font-semibold mb-4">{t('terms.important.title')}</h3>
-              <p className="text-v2-muted leading-relaxed">{t('terms.important.text')}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      <div className="mt-6 rounded-v2-xl border border-v2-border bg-v2-surface-subtle p-5 md:mt-8 md:p-8">
+        <h2 className="mb-3 text-xl font-semibold">{t('terms.important.title')}</h2>
+        <p className="leading-relaxed text-v2-muted">{t('terms.important.text')}</p>
+      </div>
+    </Container>
   );
 }

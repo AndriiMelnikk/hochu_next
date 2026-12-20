@@ -47,7 +47,7 @@ export default function SupportContent() {
 
   return (
     <div className="ui-v2">
-      <Container className="py-6 md:py-8">
+      <Container className="pb-6 md:pb-8">
         <PageHero
           as="h2"
           title={t('support.hero.title')}
