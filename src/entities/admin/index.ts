@@ -49,7 +49,12 @@ export type {
 
 export { ALL_STAFF_PERMISSIONS, PERMISSION_GROUPS, SYSTEM_ADMIN_ROLE } from './const/permissions';
 export { adminRolesService } from './services/adminRolesService';
-export { ADMIN_NAV_ITEMS, ADMIN_NAV_GROUP_KEYS, type IAdminNavItem } from './const/nav';
+export {
+  ADMIN_NAV_ITEMS,
+  ADMIN_NAV_GROUP_KEYS,
+  isAdminNavActive,
+  type IAdminNavItem,
+} from './const/nav';
 export { hasPermission, hasAnyPermission } from './lib/can';
 export { useAdminPreviewStore } from './store/adminPreviewStore';
 export { useAdminPagesStore } from './store/adminPagesStore';
@@ -104,3 +109,14 @@ export {
   useAdminReports,
   useReportResolution,
 } from './hooks/useContentModeration';
+export type * from './types/logs';
+export { SECURITY_EVENT_TYPES } from './types/logs';
+export { adminLogsService } from './services/adminLogsService';
+export {
+  useLogsOverview,
+  useRequestLogs,
+  useErrorGroups,
+  useErrorOccurrences,
+  useSecurityEvents,
+  useActorLogs,
+} from './hooks/useAdminLogs';

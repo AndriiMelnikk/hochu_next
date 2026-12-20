@@ -5,7 +5,7 @@ export interface IAdminNavItem {
   href: string;
   labelKey: string;
   permission: StaffPermission;
-  group: 'analytics' | 'moderation' | 'content' | 'staff';
+  group: 'analytics' | 'moderation' | 'content' | 'system' | 'staff';
   /**
    * Джерело даних розділу: `true` — повністю заглушка (сторінка неактивна, сіра),
    * `'auto'` — розділ сам визначає, чи прийшли дані з бекенду (fallback на mock).
@@ -82,6 +82,34 @@ export const ADMIN_NAV_ITEMS: IAdminNavItem[] = [
     mock: true,
   },
   {
+    id: 'logs',
+    href: '/admin/logs',
+    labelKey: 'admin.nav.logs',
+    permission: 'logs.view',
+    group: 'system',
+  },
+  {
+    id: 'logs-requests',
+    href: '/admin/logs/requests',
+    labelKey: 'admin.nav.logsRequests',
+    permission: 'logs.view',
+    group: 'system',
+  },
+  {
+    id: 'logs-errors',
+    href: '/admin/logs/errors',
+    labelKey: 'admin.nav.logsErrors',
+    permission: 'logs.view',
+    group: 'system',
+  },
+  {
+    id: 'logs-security',
+    href: '/admin/logs/security',
+    labelKey: 'admin.nav.logsSecurity',
+    permission: 'logs.view',
+    group: 'system',
+  },
+  {
     id: 'staff',
     href: '/admin/staff',
     labelKey: 'admin.nav.staff',
@@ -101,5 +129,15 @@ export const ADMIN_NAV_GROUP_KEYS: Record<IAdminNavItem['group'], string> = {
   analytics: 'admin.nav.group.analytics',
   moderation: 'admin.nav.group.moderation',
   content: 'admin.nav.group.content',
+  system: 'admin.nav.group.system',
   staff: 'admin.nav.group.staff',
 };
+
+/** Розділи, у яких вкладені сторінки — окремі пункти меню (а не підсторінки самого розділу). */
+const SECTION_ROOTS = new Set(['/admin/analytics', '/admin/logs']);
+
+/** Чи активний пункт меню для поточного шляху (без локалі). */
+export function isAdminNavActive(href: string, currentPath: string): boolean {
+  if (currentPath === href) return true;
+  return !SECTION_ROOTS.has(href) && currentPath.startsWith(`${href}/`);
+}

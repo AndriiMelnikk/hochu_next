@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLingui } from '@lingui/react';
 import {
+  isAdminNavActive,
   ADMIN_NAV_GROUP_KEYS,
   ADMIN_NAV_ITEMS,
   hasPermission,
@@ -52,9 +53,7 @@ export function AdminNav({ onNavigate, className }: AdminNavProps) {
           <p className="px-3 text-sm font-[450] text-v2-muted">{t(ADMIN_NAV_GROUP_KEYS[group])}</p>
           <ul className="space-y-1">
             {items.map((item) => {
-              const isActive =
-                currentPath === item.href ||
-                (item.href !== '/admin/analytics' && currentPath.startsWith(item.href));
+              const isActive = isAdminNavActive(item.href, currentPath);
 
               return (
                 <li key={item.id}>

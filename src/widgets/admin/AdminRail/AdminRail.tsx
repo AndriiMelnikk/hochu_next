@@ -7,6 +7,7 @@ import { useLingui } from '@lingui/react';
 import {
   BarChart3,
   FileText,
+  ScrollText,
   Home,
   LogOut,
   ShieldCheck,
@@ -17,6 +18,7 @@ import {
 import {
   ADMIN_NAV_GROUP_KEYS,
   ADMIN_NAV_ITEMS,
+  isAdminNavActive,
   hasPermission,
   useAdminPreviewStore,
   useAdminPermissions,
@@ -33,6 +35,7 @@ const GROUP_ICONS: Record<IAdminNavItem['group'], LucideIcon> = {
   analytics: BarChart3,
   moderation: ShieldCheck,
   content: FileText,
+  system: ScrollText,
   staff: Users,
 };
 
@@ -72,9 +75,7 @@ export function AdminRail() {
     return Array.from(map.entries());
   }, [permissions]);
 
-  const isItemActive = (item: IAdminNavItem) =>
-    currentPath === item.href ||
-    (item.href !== '/admin/analytics' && currentPath.startsWith(`${item.href}/`));
+  const isItemActive = (item: IAdminNavItem) => isAdminNavActive(item.href, currentPath);
 
   return (
     <aside className="ui-v2 fixed inset-y-0 left-0 z-50 hidden w-20 flex-col items-center border-r border-v2-border bg-v2-surface py-4 md:flex">

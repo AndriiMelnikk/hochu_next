@@ -1,4 +1,5 @@
 import type { Messages } from '@lingui/core';
+import { logsMessages } from './admin-logs';
 
 export const messages: Messages = {
   'admin.title': 'Admin Panel',
@@ -541,4 +542,5 @@ export const messages: Messages = {
   'admin.requests.status.closed': 'Closed',
   'admin.requests.status.completed': 'Completed',
   'admin.requests.status.cancelled': 'Cancelled',
+  ...logsMessages,
 };

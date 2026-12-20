@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useLingui } from '@lingui/react';
 import { Button, ErrorState } from '@/ui-v2';
+import { reportClientError } from '@shared/api/reportClientError';
 
 /**
  * Межа помилок для сторінок: якщо серверний компонент чи рендер упав,
@@ -20,6 +21,13 @@ export default function RouteError({
 
   useEffect(() => {
     console.error(error);
+    reportClientError({
+      message: error.message,
+      name: error.name,
+      stack: error.stack,
+      digest: error.digest,
+      kind: 'react',
+    });
   }, [error]);
 
   return (

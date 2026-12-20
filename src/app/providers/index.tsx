@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Toaster } from 'sonner';
 import { LinguiProvider } from './LinguiProvider';
+import { ClientErrorReporter } from './ClientErrorReporter';
 import type { Locale } from '@/locales/locale';
 import type { Messages } from '@lingui/core';
 
@@ -26,6 +27,7 @@ export function Providers({ children, locale, messages }: ProvidersProps) {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             {children}
+            <ClientErrorReporter />
             <Toaster position="top-right" richColors closeButton />
           </AuthProvider>
         </QueryClientProvider>

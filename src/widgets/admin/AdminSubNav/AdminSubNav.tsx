@@ -7,6 +7,7 @@ import {
   ADMIN_NAV_GROUP_KEYS,
   ADMIN_NAV_ITEMS,
   hasPermission,
+  isAdminNavActive,
   useAdminPermissions,
 } from '@/entities/admin';
 import { MockTag } from '@/features/admin';
@@ -35,8 +36,7 @@ export function AdminSubNav() {
 
   if (!group || items.length < 2) return null;
 
-  const isActive = (href: string) =>
-    currentPath === href || (href !== '/admin/analytics' && currentPath.startsWith(`${href}/`));
+  const isActive = (href: string) => isAdminNavActive(href, currentPath);
 
   return (
     <nav aria-label={t(ADMIN_NAV_GROUP_KEYS[group])} className="mb-6 overflow-x-auto">

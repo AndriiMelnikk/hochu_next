@@ -45,6 +45,9 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 
     const locale = localStorage.getItem(LS_KEYS.LOCALE) || 'uk';
     config.headers['Accept-Language'] = locale;
+
+    // Сторінка, з якої зроблено запит: у журналі адмінки видно, де саме сталася помилка
+    config.headers['X-Page'] = window.location.pathname;
   }
 
   // Let the browser set multipart boundary; manual Content-Type breaks iOS uploads.

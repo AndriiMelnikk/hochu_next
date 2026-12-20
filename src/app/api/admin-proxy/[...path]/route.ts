@@ -34,6 +34,8 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ path
 
   const target = `${adminApiBaseUrl()}/api/admin/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`;
   const hasBody = !['GET', 'HEAD'].includes(request.method);
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  const userAgent = request.headers.get('user-agent');
 
   let upstream: Response;
   try {
@@ -43,6 +45,10 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ path
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        // Справжня адреса співробітника для журналу бекенду: бекенд довіряє лише 127.0.0.1,
+        // тому підробити її з браузера не вийде (nginx дописує реальний IP у кінець ланцюжка)
+        ...(forwardedFor ? { 'X-Forwarded-For': forwardedFor } : {}),
+        ...(userAgent ? { 'User-Agent': userAgent } : {}),
       },
       body: hasBody ? await request.text() : undefined,
       cache: 'no-store',

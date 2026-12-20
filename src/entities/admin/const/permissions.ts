@@ -15,6 +15,7 @@ export const PERMISSION_GROUPS: { key: string; permissions: StaffPermission[] }[
   },
   { key: 'content', permissions: ['content.blog', 'content.pricing', 'content.pages'] },
   { key: 'analytics', permissions: ['analytics.view', 'analytics.traffic'] },
+  { key: 'system', permissions: ['logs.view'] },
   { key: 'staff', permissions: ['staff.manage', 'roles.manage'] },
 ];
 
