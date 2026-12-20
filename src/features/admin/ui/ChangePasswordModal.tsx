@@ -19,7 +19,7 @@ export function ChangePasswordModal() {
     <>
       <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
         <KeyRound />
-        <span className="hidden sm:inline">{t('admin.password.changeOwn')}</span>
+        <span className="sr-only sm:not-sr-only">{t('admin.password.changeOwn')}</span>
       </Button>
       <PasswordFormModal
         open={open}

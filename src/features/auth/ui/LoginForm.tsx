@@ -83,6 +83,8 @@ export const LoginForm = () => {
                 <FormLabel>{t('auth.login.form.email.label')}</FormLabel>
                 <FormControl>
                   <Input
+                    autoComplete="email"
+                    spellCheck={false}
                     type="email"
                     placeholder={t('auth.login.form.email.placeholder')}
                     {...field}
@@ -102,6 +104,7 @@ export const LoginForm = () => {
                 <FormLabel>{t('auth.login.form.password.label')}</FormLabel>
                 <FormControl>
                   <Input
+                    autoComplete="current-password"
                     type="password"
                     placeholder={t('auth.login.form.password.placeholder')}
                     {...field}

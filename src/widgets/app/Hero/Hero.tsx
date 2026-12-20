@@ -135,13 +135,11 @@ const Hero = () => {
               />
               <button
                 type="submit"
+                aria-label={t(`common.home.hero.${mode}.cta`)}
                 className="inline-flex h-11 shrink-0 items-center gap-2 rounded-v2-pill bg-v2-primary px-5 text-base font-semibold text-white transition-[transform,background-color] duration-150 ease-v2-out hover:bg-v2-primary-hover active:scale-[0.97] sm:px-6"
               >
                 <span className="hidden sm:inline">{t(`common.home.hero.${mode}.cta`)}</span>
-                <ArrowRight
-                  className="size-5 sm:hidden"
-                  aria-label={t(`common.home.hero.${mode}.cta`)}
-                />
+                <ArrowRight className="size-5 sm:hidden" aria-hidden />
               </button>
             </form>
             <p className="mt-4 text-sm text-white/70">{t(`common.home.hero.${mode}.hint`)}</p>

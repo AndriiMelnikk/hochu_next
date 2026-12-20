@@ -80,13 +80,13 @@ export default function ProfileTabs({ user, isOwner }: ProfileTabsProps) {
     <Tabs value={activeTab} onValueChange={handleTabChange}>
       <TabsList className="mb-6">
         <TabsTrigger value={PROFILE_TAB.OVERVIEW} className="flex items-center gap-2">
-          <User className="h-4 w-4" />
-          <span className="hidden sm:inline">{t('profile.tabs.overview')}</span>
+          <User className="h-4 w-4" aria-hidden />
+          {t('profile.tabs.overview')}
         </TabsTrigger>
 
         <TabsTrigger value={PROFILE_TAB.REVIEWS} className="flex items-center gap-2">
-          <Star className="h-4 w-4" />
-          <span className="hidden sm:inline">{t('profile.tabs.reviews')}</span>
+          <Star className="h-4 w-4" aria-hidden />
+          {t('profile.tabs.reviews')}
         </TabsTrigger>
       </TabsList>
 

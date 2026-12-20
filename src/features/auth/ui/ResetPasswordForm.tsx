@@ -95,6 +95,7 @@ export const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
               <FormLabel>{t('auth.resetPassword.form.newPassword.label')}</FormLabel>
               <FormControl>
                 <Input
+                  autoComplete="new-password"
                   type="password"
                   placeholder={t('auth.resetPassword.form.newPassword.placeholder')}
                   {...field}
@@ -114,6 +115,7 @@ export const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
               <FormLabel>{t('auth.resetPassword.form.confirmPassword.label')}</FormLabel>
               <FormControl>
                 <Input
+                  autoComplete="new-password"
                   type="password"
                   placeholder={t('auth.resetPassword.form.confirmPassword.placeholder')}
                   {...field}

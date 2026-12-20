@@ -52,6 +52,28 @@ const CHANNEL_ICONS: Record<ContactChannel, React.ComponentType<React.SVGProps<S
   whatsapp: MessageCircle,
 };
 
+/** Тип поля під канал: правильна клавіатура на мобільному й автозаповнення */
+const PHONE_INPUT = { type: 'tel', inputMode: 'tel', autoComplete: 'tel' } as const;
+const HANDLE_INPUT = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } as const;
+const CHANNEL_INPUT_PROPS: Partial<
+  Record<
+    ContactChannel,
+    Pick<
+      React.InputHTMLAttributes<HTMLInputElement>,
+      'type' | 'inputMode' | 'autoComplete' | 'autoCapitalize' | 'autoCorrect' | 'spellCheck'
+    >
+  >
+> = {
+  phone: PHONE_INPUT,
+  viber: PHONE_INPUT,
+  whatsapp: PHONE_INPUT,
+  email: { type: 'email', autoComplete: 'email', spellCheck: false },
+  telegram: HANDLE_INPUT,
+  instagram: HANDLE_INPUT,
+  facebook: HANDLE_INPUT,
+  website: { type: 'url', inputMode: 'url', autoComplete: 'url', spellCheck: false },
+};
+
 const BUYER_CHANNELS: ContactChannel[] = ['phone', 'email', 'telegram'];
 const SELLER_CHANNELS: ContactChannel[] = [
   'phone',
@@ -129,6 +151,7 @@ export const EditContactChannelsForm = ({ user, onSuccess }: EditContactChannels
                     </FormLabel>
                     <FormControl>
                       <Input
+                        {...CHANNEL_INPUT_PROPS[channel]}
                         {...field}
                         value={field.value || ''}
                         disabled={isSubmitting}

@@ -169,7 +169,7 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
               <FormItem>
                 <FormLabel>{t('profile.edit.nameLabel') || "Ім'я"}</FormLabel>
                 <FormControl>
-                  <Input {...field} disabled={isSubmitting} />
+                  <Input autoComplete="given-name" {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -183,7 +183,12 @@ export const EditProfileForm = ({ user, onSuccess }: EditProfileFormProps) => {
               <FormItem>
                 <FormLabel>{t('profile.edit.lastNameLabel') || 'Прізвище'}</FormLabel>
                 <FormControl>
-                  <Input {...field} value={field.value || ''} disabled={isSubmitting} />
+                  <Input
+                    autoComplete="family-name"
+                    {...field}
+                    value={field.value || ''}
+                    disabled={isSubmitting}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>

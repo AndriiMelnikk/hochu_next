@@ -90,6 +90,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                   <FormLabel>{t('auth.register.form.nameLabel')}</FormLabel>
                   <FormControl>
                     <Input
+                      autoComplete="given-name"
                       placeholder={t('auth.register.form.namePlaceholder')}
                       {...field}
                       disabled={isLoading}
@@ -108,6 +109,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                   <FormLabel>{t('auth.register.form.lastNameLabel')}</FormLabel>
                   <FormControl>
                     <Input
+                      autoComplete="family-name"
                       placeholder={t('auth.register.form.lastNamePlaceholder')}
                       {...field}
                       disabled={isLoading}
@@ -127,6 +129,8 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                 <FormLabel>{t('auth.register.form.emailLabel')}</FormLabel>
                 <FormControl>
                   <Input
+                    autoComplete="email"
+                    spellCheck={false}
                     type="email"
                     placeholder={t('auth.register.form.emailPlaceholder')}
                     {...field}
@@ -146,6 +150,7 @@ export const RegisterForm = ({ defaultType = 'buyer' }: { defaultType?: 'buyer' 
                 <FormLabel>{t('auth.register.form.passwordLabel')}</FormLabel>
                 <FormControl>
                   <Input
+                    autoComplete="new-password"
                     type="password"
                     placeholder={t('auth.register.form.passwordPlaceholder')}
                     {...field}

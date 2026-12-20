@@ -98,6 +98,7 @@ export const ChangePasswordModal = ({
                   <FormLabel>{t('auth.oldPassword') || 'Старий пароль'}</FormLabel>
                   <FormControl>
                     <Input
+                      autoComplete="current-password"
                       {...field}
                       type="password"
                       placeholder="******"
@@ -116,6 +117,7 @@ export const ChangePasswordModal = ({
                   <FormLabel>{t('auth.newPassword') || 'Новий пароль'}</FormLabel>
                   <FormControl>
                     <Input
+                      autoComplete="new-password"
                       {...field}
                       type="password"
                       placeholder="******"

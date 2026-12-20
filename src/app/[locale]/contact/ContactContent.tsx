@@ -52,6 +52,7 @@ export default function ContactContent() {
                   </label>
                   <Input
                     id="name"
+                    autoComplete="name"
                     type="text"
                     placeholder={t('contact.form.namePlaceholder')}
                     value={formData.name}
@@ -69,6 +70,8 @@ export default function ContactContent() {
                   </label>
                   <Input
                     id="email"
+                    autoComplete="email"
+                    spellCheck={false}
                     type="email"
                     placeholder={t('contact.form.emailPlaceholder')}
                     value={formData.email}

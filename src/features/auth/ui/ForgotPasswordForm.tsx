@@ -69,6 +69,8 @@ export const ForgotPasswordForm = () => {
               <FormLabel>{t('auth.forgotPassword.form.email.label')}</FormLabel>
               <FormControl>
                 <Input
+                  autoComplete="email"
+                  spellCheck={false}
                   type="email"
                   placeholder={t('auth.forgotPassword.form.email.placeholder')}
                   {...field}

@@ -38,7 +38,10 @@ import { Ban, LogIn, Phone, UserPlus, Users } from 'lucide-react';
 import Link from '@/shared/ui/link';
 import { usePathname } from 'next/navigation';
 import { routes } from '@/app/router/routes';
+import { useUrlTab } from '@/shared/hooks';
 import { AuthPromptModal, getReturnUrlFromLocation } from '@/features/auth';
+
+const PROPOSAL_TABS = ['proposals', 'rejected', 'discussion'] as const;
 
 export default function RequestDetailContent({
   id,
@@ -85,6 +88,8 @@ export default function RequestDetailContent({
   const [activeLightboxImages, setActiveLightboxImages] = useState<string[]>([]);
   const [contactsModalOpen, setContactsModalOpen] = useState(false);
   const [switchProfileModalOpen, setSwitchProfileModalOpen] = useState(false);
+  // ?tab=rejected — «Відхилені» відкриваються посиланням і не скидаються після «Назад»
+  const [proposalsTab, setProposalsTab] = useUrlTab('tab', PROPOSAL_TABS, 'proposals');
 
   // Discussion state
   const [replyTo, setReplyTo] = useState<number | null>(null);
@@ -260,7 +265,7 @@ export default function RequestDetailContent({
           )}
 
           {/* Tabs for Proposals and Discussion */}
-          <Tabs defaultValue="proposals">
+          <Tabs value={proposalsTab} onValueChange={setProposalsTab}>
             <div className="overflow-x-auto">
               <TabsList className="min-w-max">
                 <TabsTrigger value="proposals">
