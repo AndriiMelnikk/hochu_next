@@ -4,9 +4,9 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { useLingui } from '@lingui/react';
 import { useForm, useWatch, type FieldError, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AxiosError } from 'axios';
 import Image from 'next/image';
 import { toast } from 'sonner';
+import { applyServerFieldErrors, getErrorMessage } from '@shared/api';
 import { FileText, Wallet, MapPin, Clock, Upload, Tag, Package, X } from 'lucide-react';
 
 import { MAX_IMAGES, ACCEPTED_IMAGE_ACCEPT_ATTR, isAcceptedImageFile } from '@/shared/utils';
@@ -15,8 +15,9 @@ import { cn } from '@/lib/utils';
 import { useCategories } from '@/entities/category';
 import {
   updateRequestSchema,
-  requestService,
-  useRequestStore,
+  useDeleteUploadedFile,
+  useUpdateRequest,
+  useUploadImages,
   ItemCondition,
   type IUpdateRequestRequest,
   type IRequest,
@@ -44,6 +45,19 @@ import {
   type CascadingSelectItem,
 } from '@/ui-v2';
 
+/** Поля, помилки яких бекенд може повернути й ми покажемо біля поля. */
+const SERVER_FIELDS = [
+  'title',
+  'description',
+  'category',
+  'budgetMin',
+  'budgetMax',
+  'location',
+  'urgency',
+  'itemCondition',
+  'images',
+] as const;
+
 const urgencyOptions = Object.values(REQUEST_URGENCY).map((value) => ({
   value,
   labelKey: REQUEST_URGENCY_LABELS[value],
@@ -69,9 +83,11 @@ type EditRequestFormValues = IUpdateRequestRequest & {
 export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFormProps) => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
-  const { updateRequest } = useRequestStore();
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const updateRequest = useUpdateRequest({ meta: { successMessage: t('request.edit.success') } });
+  const uploadImages = useUploadImages();
+  const deleteFile = useDeleteUploadedFile();
+  // Збереження = завантажити нові фото + оновити запит: кнопка в loading на весь цей час
+  const isSubmitting = uploadImages.isPending || updateRequest.isPending;
 
   const {
     data: categories = [],
@@ -209,15 +225,10 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
   };
 
   const onSubmit = async (data: EditRequestFormValues) => {
-    setIsSubmitting(true);
     try {
-      const newUrls: string[] = [];
-      if (newFiles.length > 0) {
-        for (const { file } of newFiles) {
-          const url = await requestService.uploadPostImage(file);
-          newUrls.push(url);
-        }
-      }
+      const newUrls = newFiles.length
+        ? await uploadImages.mutateAsync(newFiles.map(({ file }) => file))
+        : [];
       const finalImages = [...keptExistingUrls, ...newUrls];
 
       const payload: IUpdateRequestRequest = {
@@ -231,71 +242,15 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
         itemCondition: data.itemCondition,
         images: finalImages.length ? finalImages : undefined,
       };
-      await updateRequest(request._id, payload);
+      await updateRequest.mutateAsync({ id: request._id, data: payload });
 
-      if (urlsToDelete.length > 0) {
-        await Promise.all(urlsToDelete.map((url) => requestService.deleteFile(url)));
-      }
+      // Прибирання прибраних фото не блокує успіх: запит уже збережено
+      urlsToDelete.forEach((url) => deleteFile.mutate(url));
 
-      toast.success(t('request.edit.success'));
       onSuccess();
-    } catch (err: unknown) {
-      let handledAsFieldError = false;
-
-      if (
-        err instanceof AxiosError &&
-        err.response?.data &&
-        typeof err.response.data === 'object'
-      ) {
-        const serverErrors = err.response.data.errors || err.response.data;
-        if (typeof serverErrors === 'object') {
-          Object.keys(serverErrors).forEach((key) => {
-            if (
-              [
-                'title',
-                'description',
-                'category',
-                'budgetMin',
-                'budgetMax',
-                'location',
-                'urgency',
-                'itemCondition',
-                'images',
-              ].includes(key)
-            ) {
-              const message = Array.isArray(serverErrors[key])
-                ? serverErrors[key][0]
-                : serverErrors[key];
-              const errorMessage = typeof message === 'string' ? message : t('request.edit.error');
-              setError(key as keyof EditRequestFormValues, {
-                type: 'server',
-                message: errorMessage,
-              });
-              toast.error(errorMessage);
-              handledAsFieldError = true;
-            }
-          });
-        }
-      }
-
-      if (err instanceof AxiosError) {
-        const serverData = err.response?.data;
-        const serverMessage =
-          serverData?.error?.message || serverData?.message || serverData?.detail;
-        if (serverMessage && !handledAsFieldError) {
-          toast.error(serverMessage);
-          handledAsFieldError = true;
-        }
-      }
-
-      const friendlyMessage = (err as { friendlyMessage?: string }).friendlyMessage;
-      if (friendlyMessage && !handledAsFieldError) {
-        toast.error(friendlyMessage);
-      } else if (!handledAsFieldError) {
-        toast.error(t('request.edit.error'));
-      }
-    } finally {
-      setIsSubmitting(false);
+    } catch (err) {
+      const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
+      toast.error(fieldMessage ?? getErrorMessage(err, t('request.edit.error')));
     }
   };
 

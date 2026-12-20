@@ -28,7 +28,7 @@ function RequestRows({ pageSize }: { pageSize: number }) {
   const { i18n } = useLingui();
   const [page, setPage] = useState(1);
   const params = useMemo(() => ({ page, pageSize }), [page, pageSize]);
-  const { data, isLoading, isError } = useRequests(params);
+  const { data, isLoading, isError, isPlaceholderData } = useRequests(params);
 
   if (isLoading) return <RowSkeleton />;
   if (isError) return <ErrorState message={i18n._('request.list.requestsError')} />;
@@ -43,7 +43,8 @@ function RequestRows({ pageSize }: { pageSize: number }) {
   const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / pageSize));
 
   return (
-    <div>
+    // Поки вантажиться інша сторінка, лишаємо поточну, але приглушуємо її
+    <div className={isPlaceholderData ? 'opacity-70 transition-opacity' : undefined}>
       {results.map((request) => (
         <RequestCard
           key={request._id}

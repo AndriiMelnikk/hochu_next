@@ -32,7 +32,6 @@ import {
   REQUEST_STATUS_LABELS,
   REQUEST_URGENCY_LABELS,
   RequestStatus,
-  useRequestStore,
   useCancelRequest,
   requestKeys,
 } from '@/entities/request';
@@ -102,7 +101,6 @@ export const RequestInfo = ({
   const { i18n } = useLingui();
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
   const queryClient = useQueryClient();
-  const { updateRequest, updating } = useRequestStore();
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const { mutateAsync: cancelRequest, isPending: isCancelling } = useCancelRequest();
@@ -174,7 +172,7 @@ export const RequestInfo = ({
               <>
                 <DropdownMenu modal={false}>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" disabled={updating}>
+                    <Button variant="outline" size="sm">
                       {t('request.actions.menu')}
                       <ChevronDown />
                     </Button>

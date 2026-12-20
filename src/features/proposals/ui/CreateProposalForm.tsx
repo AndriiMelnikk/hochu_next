@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import Image from 'next/image';
 import { AxiosError } from 'axios';
 import { Wallet, Send, Upload, AlertCircle, Package, X, Loader2 } from 'lucide-react';
@@ -18,7 +18,12 @@ import {
   isAcceptedImageFile,
 } from '@/shared/utils';
 
-import { ItemCondition, requestService } from '@/entities/request';
+import {
+  ItemCondition,
+  useDeleteUploadedFile,
+  useDeletingFileUrls,
+  useUploadImages,
+} from '@/entities/request';
 import {
   createProposalSchema,
   useCreateProposal,
@@ -60,8 +65,10 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
   const t = (id: string, values?: Record<string, string | number>) => i18n._(id, values);
 
   const { mutateAsync: createProposal, isPending } = useCreateProposal(requestId);
-  const [isUploading, setIsUploading] = useState(false);
-  const [deletingUrls, setDeletingUrls] = useState<string[]>([]);
+  const uploadImages = useUploadImages();
+  const deleteFile = useDeleteUploadedFile();
+  const deletingUrls = useDeletingFileUrls();
+  const isUploading = uploadImages.isPending;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<CreateProposalFormValues>({
@@ -97,18 +104,12 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
       event.target.value = '';
       return;
     }
-    setIsUploading(true);
     try {
-      const urls: string[] = [];
-      for (const file of toUpload) {
-        const url = await requestService.uploadPostImage(file);
-        urls.push(url);
-      }
+      const urls = await uploadImages.mutateAsync(toUpload);
       setValue('images', [...current, ...urls]);
     } catch (error) {
       toast.error(t(getImageUploadErrorMessageKey(error)));
     } finally {
-      setIsUploading(false);
       event.target.value = '';
     }
   };
@@ -118,18 +119,15 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
     const urlToDelete = current[index];
     if (!urlToDelete) return;
 
-    setDeletingUrls((prev) => [...prev, urlToDelete]);
-
     try {
-      await requestService.deleteFile(urlToDelete);
+      await deleteFile.mutateAsync(urlToDelete);
+      // Беремо свіжий список: поки йшов запит, могли видалити інше фото
       setValue(
         'images',
-        current.filter((_, i) => i !== index),
+        (getValues('images') ?? []).filter((url) => url !== urlToDelete),
       );
     } catch {
       toast.error(t('request.create.deleteFileError'));
-    } finally {
-      setDeletingUrls((prev) => prev.filter((url) => url !== urlToDelete));
     }
   };
 

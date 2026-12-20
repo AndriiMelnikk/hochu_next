@@ -6,7 +6,7 @@ import { useLingui } from '@lingui/react';
 import { SearchX } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import {
-  useRequestStore,
+  useRequests,
   type IGetRequestsRequest,
   type IGetRequestsResponse,
 } from '@/entities/request';
@@ -73,31 +73,26 @@ export default function RequestContent({ initialData, initialParams }: RequestCo
     }));
   }, [categories]);
 
-  const {
-    requests: storeRequests,
-    loading: storeLoading,
-    error,
-    fetchRequests,
-  } = useRequestStore();
-
   const category = filters.category || undefined;
   const search = filters.search || undefined;
 
-  // Поки параметри збігаються з серверними, показуємо серверні дані без повторного запиту
-  const useServerData =
-    !!initialData &&
+  // Поки параметри збігаються з серверними, віддаємо серверні дані в кеш без повторного запиту
+  const isServerParams =
     !!initialParams &&
     initialParams.page === page &&
     initialParams.pageSize === pageSize &&
     initialParams.category === category &&
     initialParams.search === search;
-  const requests = useServerData ? initialData : storeRequests;
-  const loading = useServerData ? false : storeLoading;
-
-  useEffect(() => {
-    if (useServerData) return;
-    fetchRequests({ page, pageSize, category, search });
-  }, [useServerData, page, pageSize, category, search, fetchRequests]);
+  const params = useMemo(
+    () => ({ page, pageSize, category, search }),
+    [page, pageSize, category, search],
+  );
+  const {
+    data: requests,
+    isPending: loading,
+    isError: error,
+    isPlaceholderData,
+  } = useRequests(params, { initialData: isServerParams ? initialData : undefined });
 
   const requestResults = requests?.results || [];
   const totalCount = requests?.count ?? 0;
@@ -180,7 +175,8 @@ export default function RequestContent({ initialData, initialParams }: RequestCo
               {t('request.list.emptyHint')}
             </EmptyState>
           ) : (
-            <div>
+            // Поки вантажиться інша сторінка чи фільтр, лишаємо поточні дані, але приглушуємо
+            <div className={isPlaceholderData ? 'opacity-70 transition-opacity' : undefined}>
               {requestResults.map((request) => (
                 <RequestCard
                   key={request._id.toString()}

@@ -4,10 +4,10 @@ import { useMemo, useRef, useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { useForm, type FieldError, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AxiosError } from 'axios';
 import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import Image from 'next/image';
 import { toast } from 'sonner';
+import { applyServerFieldErrors, getErrorMessage } from '@shared/api';
 import { FileText, Wallet, MapPin, Clock, Upload, Tag, Package, X, Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -20,8 +20,10 @@ import {
 } from '@/shared/utils';
 import {
   createRequestSchema,
-  requestService,
-  useRequestStore,
+  useCreateRequest,
+  useDeleteUploadedFile,
+  useDeletingFileUrls,
+  useUploadImages,
   ItemCondition,
   type ICreateRequestRequest,
   REQUEST_URGENCY,
@@ -50,6 +52,18 @@ import {
   type CascadingSelectItem,
 } from '@/ui-v2';
 
+/** Поля, помилки яких бекенд може повернути й ми покажемо біля поля. */
+const SERVER_FIELDS = [
+  'title',
+  'description',
+  'category',
+  'budgetMin',
+  'budgetMax',
+  'location',
+  'urgency',
+  'images',
+] as const satisfies readonly (keyof ICreateRequestRequest)[];
+
 const urgencyOptions = Object.values(REQUEST_URGENCY).map((value) => ({
   value,
   labelKey: REQUEST_URGENCY_LABELS[value],
@@ -59,7 +73,12 @@ export const CreateRequestForm = () => {
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
   const router = useLocalizedRouter();
-  const { createRequest, creating: isSubmitting } = useRequestStore();
+  const createRequest = useCreateRequest({ meta: { successMessage: t('request.create.success') } });
+  const uploadImages = useUploadImages();
+  const deleteFile = useDeleteUploadedFile();
+  const deletingUrls = useDeletingFileUrls();
+  const isSubmitting = createRequest.isPending;
+  const isUploading = uploadImages.isPending;
 
   const {
     data: categories = [],
@@ -69,8 +88,6 @@ export const CreateRequestForm = () => {
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
 
-  const [isUploading, setIsUploading] = useState(false);
-  const [deletingUrls, setDeletingUrls] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ICreateRequestRequest>({
@@ -123,65 +140,12 @@ export const CreateRequestForm = () => {
 
   const onSubmit = async (data: ICreateRequestRequest) => {
     try {
-      const created = await createRequest(data);
+      const created = await createRequest.mutateAsync(data);
       clearCreateDraftTitle();
-      toast.success(t('request.create.success'));
       router.push(routes.REQUEST_ID(created._id));
-    } catch (err: unknown) {
-      let handledAsFieldError = false;
-
-      if (
-        err instanceof AxiosError &&
-        err.response?.data &&
-        typeof err.response.data === 'object'
-      ) {
-        const serverErrors = err.response.data.errors || err.response.data;
-        if (typeof serverErrors === 'object') {
-          Object.keys(serverErrors).forEach((key) => {
-            if (
-              [
-                'title',
-                'description',
-                'category',
-                'budgetMin',
-                'budgetMax',
-                'location',
-                'urgency',
-                'images',
-              ].includes(key)
-            ) {
-              const message = Array.isArray(serverErrors[key])
-                ? serverErrors[key][0]
-                : serverErrors[key];
-              const errorMessage =
-                typeof message === 'string' ? message : t('request.create.error');
-              setError(key as keyof ICreateRequestRequest, {
-                type: 'server',
-                message: errorMessage,
-              });
-              toast.error(errorMessage);
-              handledAsFieldError = true;
-            }
-          });
-        }
-      }
-
-      if (err instanceof AxiosError) {
-        const serverData = err.response?.data;
-        const serverMessage =
-          serverData?.error?.message || serverData?.message || serverData?.detail;
-        if (serverMessage && !handledAsFieldError) {
-          toast.error(serverMessage);
-          handledAsFieldError = true;
-        }
-      }
-
-      const friendlyMessage = (err as { friendlyMessage?: string }).friendlyMessage;
-      if (friendlyMessage && !handledAsFieldError) {
-        toast.error(friendlyMessage);
-      } else if (!handledAsFieldError) {
-        toast.error(t('request.create.error'));
-      }
+    } catch (err) {
+      const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
+      toast.error(fieldMessage ?? getErrorMessage(err, t('request.create.error')));
     }
   };
 
@@ -224,18 +188,12 @@ export const CreateRequestForm = () => {
       event.target.value = '';
       return;
     }
-    setIsUploading(true);
     try {
-      const urls: string[] = [];
-      for (const file of toUpload) {
-        const url = await requestService.uploadPostImage(file);
-        urls.push(url);
-      }
+      const urls = await uploadImages.mutateAsync(toUpload);
       setValue('images', [...current, ...urls]);
     } catch (error) {
       toast.error(t(getImageUploadErrorMessageKey(error)));
     } finally {
-      setIsUploading(false);
       event.target.value = '';
     }
   };
@@ -245,18 +203,15 @@ export const CreateRequestForm = () => {
     const urlToDelete = current[index];
     if (!urlToDelete) return;
 
-    setDeletingUrls((prev) => [...prev, urlToDelete]);
-
     try {
-      await requestService.deleteFile(urlToDelete);
+      await deleteFile.mutateAsync(urlToDelete);
+      // Беремо свіжий список: поки йшов запит, могли видалити інше фото
       setValue(
         'images',
-        current.filter((_, i) => i !== index),
+        (getValues('images') ?? []).filter((url) => url !== urlToDelete),
       );
     } catch {
       toast.error(t('request.create.deleteFileError'));
-    } finally {
-      setDeletingUrls((prev) => prev.filter((url) => url !== urlToDelete));
     }
   };
 

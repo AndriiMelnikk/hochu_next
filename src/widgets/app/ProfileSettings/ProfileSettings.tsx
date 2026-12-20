@@ -3,7 +3,6 @@ import { useLocalizedRouter } from '@/shared/hooks/useLocalizedRouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMe } from '@entities/user';
 import { useAuthStore } from '@entities/auth';
-import { useRequestStore } from '@entities/request';
 import { useLingui } from '@lingui/react';
 import { EditProfileForm, EditContactChannelsForm } from '@features/user';
 import { ChangePasswordModal } from '@features/auth';
@@ -29,7 +28,6 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
   const t = (id: string) => i18n._(id);
   const { data: user, isLoading, error } = useMe();
   const queryClient = useQueryClient();
-  const resetRequestStore = useRequestStore((s) => s.reset);
   const logout = useAuthStore((s) => s.logout);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -39,7 +37,6 @@ const ProfileSettings = ({ section }: { section: SettingsSection }) => {
     try {
       await logout();
       queryClient.clear();
-      resetRequestStore();
       router.push(routes.HOME);
       toast.success(t('auth.logoutSuccess') || 'Ви успішно вийшли з акаунту');
     } catch {

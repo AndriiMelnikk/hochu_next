@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 
 import { useLocalizedRouter } from '@shared/hooks/useLocalizedRouter';
 import { useAuthStore } from '@entities/auth';
-import { useRequestStore } from '@entities/request';
 import { userKeys } from '@entities/user';
 
 interface UseProfileSwitchOptions {
@@ -20,7 +19,6 @@ export function useProfileSwitch({ redirectTo, onSwitched }: UseProfileSwitchOpt
   const t = (id: string) => i18n._(id);
   const router = useLocalizedRouter();
   const queryClient = useQueryClient();
-  const resetRequestStore = useRequestStore((s) => s.reset);
   const { user, currentProfileId, switchProfile } = useAuthStore();
   const activeProfileId = currentProfileId ?? user?.profile?._id;
 
@@ -28,7 +26,6 @@ export function useProfileSwitch({ redirectTo, onSwitched }: UseProfileSwitchOpt
     if (profileId === activeProfileId) return false;
     try {
       await switchProfile(profileId);
-      resetRequestStore();
       const nextUser = useAuthStore.getState().user;
       if (nextUser) {
         queryClient.setQueryData(userKeys.me(), nextUser);

@@ -56,6 +56,16 @@ import { getErrorMessage } from '@shared/api';
 toast.error(getErrorMessage(err, t('profile.edit.error')));
 ```
 
+Помилки валідації бекенду для форми — `applyServerFieldErrors`: ставить їх біля полів
+і повертає першу, щоб показати її й у тості (поле може бути поза екраном):
+
+```ts
+} catch (err) {
+  const fieldMessage = applyServerFieldErrors(err, SERVER_FIELDS, setError);
+  toast.error(fieldMessage ?? getErrorMessage(err, t('request.create.error')));
+}
+```
+
 Не читати `err.message` (це технічний рядок axios) і не `err.response.data.friendlyMessage`
 (такого поля там немає). Для адмін-API — `getAdminErrorMessage` з `features/admin/lib`.
 
@@ -89,15 +99,23 @@ toast.error(getErrorMessage(err, t('profile.edit.error')));
 
 ## 7. Стани списку й сторінки
 
-`LoadingState` / `ErrorState` / `EmptyState` з `@/ui-v2`. Під час дозавантаження сторінки списку
-(`isFetching` при `keepPreviousData`) не ховаємо дані, а лише приглушуємо їх (див. адмінський `ListState`).
+`LoadingState` / `ErrorState` / `EmptyState` з `@/ui-v2`. Перше завантаження — `isPending`.
+Хуки списків (`useRequests`, `useRequestsByProposals`) мають `placeholderData: keepPreviousData`:
+під час переходу на іншу сторінку чи фільтр дані не ховаємо, а приглушуємо за `isPlaceholderData`
+(`opacity-70 transition-opacity`). Дані з SSR передаємо як `initialData` лише для тих самих параметрів.
+
+## 8. Фото
+
+`useUploadImages()` — завантажити файли (повертає URL у тому ж порядку), `useDeleteUploadedFile()` —
+видалити за URL, `useDeletingFileUrls()` — які URL зараз видаляються (спінер на конкретному фото).
+Усе з `@/entities/request`. Видалення прибраних фото після збереження не блокує успіх.
 
 ## Що ще не переведено
 
-- `entities/request/store/requestStore.ts`: створення/редагування запиту й `UserRequestsList`
-  (треба `useCreateRequest`, новий `useUpdateRequest`, `useRequests`).
 - Ручні `useState`-прапорці й прямі виклики сервісів: `EditProfileForm`, `EditContactChannelsForm`,
-  `EditRequestForm`, `EditProposalForm`, `ContactContent`, `ForgotPasswordForm`, `ResetPasswordForm`,
-  `NotificationSettingsContent`, адмінські `ApproveRejectActions`, `RejectReasonDialog`,
-  `PasswordFormModal`, `AdminLoginForm`; завантаження фото (`useUploadImage`).
+  `EditProposalForm` (і його завантаження фото), `ContactContent`, `ForgotPasswordForm`,
+  `ResetPasswordForm`, `NotificationSettingsContent`, вихід з акаунту в `ProfileSettings`;
+  адмінські `ApproveRejectActions`, `RejectReasonDialog`, `PasswordFormModal`, `AdminLoginForm`.
+- Форми входу/реєстрації: ще своя обробка помилок полів → `applyServerFieldErrors`.
 - Підтвердження скасування запиту в `RequestInfo` і адмінські `AlertDialog` → `ConfirmDialog`.
+- Маршрутні `loading.tsx` / `error.tsx`.

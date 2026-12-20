@@ -2,8 +2,9 @@ import { useMemo, useEffect, useState } from 'react';
 import { useLingui } from '@lingui/react';
 import { FileText, Inbox } from 'lucide-react';
 import { routes } from '@/app/router/routes';
+import { cn } from '@/lib/utils';
 import Link from '@/shared/ui/link';
-import { useRequestStore, REQUEST_STATUS_LABELS } from '@/entities/request';
+import { REQUEST_STATUS_LABELS, useRequests, useRequestsByProposals } from '@/entities/request';
 import { useCategories } from '@/entities/category';
 import { useDebounce, useQueryPagination } from '@shared/hooks';
 import { RequestStatus } from '@/entities/request/types/Request';
@@ -72,37 +73,26 @@ export default function UserRequestsList({ userId, userType }: UserRequestsListP
     }));
   }, [categories]);
 
-  const requests = useRequestStore((state) => state.requests);
-  const isRequestsLoading = useRequestStore((state) => state.loading);
-  const requestsError = useRequestStore((state) => state.error);
-  const fetchRequests = useRequestStore((state) => state.fetchRequests);
-  const fetchRequestsByProposals = useRequestStore((state) => state.fetchRequestsByProposals);
-
-  useEffect(() => {
-    const fetchParams = {
+  const listParams = useMemo(
+    () => ({
       page,
       pageSize,
       category: filters.category || undefined,
       search: filters.search || undefined,
       status: filters.status || undefined,
-    };
-
-    if (userType === 'seller') {
-      fetchRequestsByProposals(userId, fetchParams);
-    } else {
-      fetchRequests({ ...fetchParams, buyerId: userId });
-    }
-  }, [
-    page,
-    pageSize,
-    filters.category,
-    filters.search,
-    filters.status,
-    userId,
-    userType,
-    fetchRequests,
-    fetchRequestsByProposals,
-  ]);
+    }),
+    [page, pageSize, filters.category, filters.search, filters.status],
+  );
+  const isSeller = userType === 'seller';
+  // Обидва хуки викликаємо завжди (правила хуків), працює лише потрібний
+  const buyerQuery = useRequests({ ...listParams, buyerId: userId }, { enabled: !isSeller });
+  const sellerQuery = useRequestsByProposals(userId, listParams, { enabled: isSeller });
+  const {
+    data: requests,
+    isPending: isRequestsLoading,
+    isError: requestsError,
+    isPlaceholderData,
+  } = isSeller ? sellerQuery : buyerQuery;
 
   const requestResults = requests?.results || [];
   const totalCount = requests?.count ?? 0;
@@ -217,7 +207,8 @@ export default function UserRequestsList({ userId, userType }: UserRequestsListP
       ) : requestsError ? (
         <ErrorState variant="block" message={t('request.list.requestsError')} />
       ) : (
-        <div className="mb-8">
+        // Поки вантажиться інша сторінка чи фільтр, лишаємо поточні дані, але приглушуємо
+        <div className={cn('mb-8', isPlaceholderData && 'opacity-70 transition-opacity')}>
           {requestResults.length === 0 && (
             <EmptyState title={t('request.list.emptyTitle')}>
               {t('request.list.emptyHint')}
