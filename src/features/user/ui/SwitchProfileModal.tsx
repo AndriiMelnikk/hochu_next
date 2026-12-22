@@ -43,7 +43,7 @@ export const SwitchProfileModal = ({ open, onOpenChange, onSuccess }: SwitchProf
             <ModalTitle>{t('profile.profiles.title')}</ModalTitle>
             <ModalDescription>{t('profile.profiles.description')}</ModalDescription>
           </ModalHeader>
-          <ModalBody className="pb-6 pt-5">
+          <ModalBody className="pb-6">
             <ProfilesSwitcher
               compact
               embedCreateModal={false}

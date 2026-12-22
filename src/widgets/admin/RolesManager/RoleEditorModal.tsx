@@ -80,7 +80,7 @@ export function RoleEditorModal({
   return (
     <Modal open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <ModalContent className="max-w-[560px]">
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
           <ModalHeader>
             <ModalTitle>
               {role ? t('admin.rolesPage.editTitle') : t('admin.rolesPage.createTitle')}

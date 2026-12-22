@@ -32,18 +32,16 @@ export const EditProposalModal = ({
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <ModalContent className="max-w-2xl">
         <ModalHeader>
           <ModalTitle>{t('proposal.edit.title')}</ModalTitle>
         </ModalHeader>
-        <div className="flex-1 overflow-hidden">
-          <EditProposalForm
-            key={proposal._id}
-            proposal={proposal}
-            onSuccess={handleSuccess}
-            onCancel={handleCancel}
-          />
-        </div>
+        <EditProposalForm
+          key={proposal._id}
+          proposal={proposal}
+          onSuccess={handleSuccess}
+          onCancel={handleCancel}
+        />
       </ModalContent>
     </Modal>
   );

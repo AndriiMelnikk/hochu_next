@@ -64,7 +64,7 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onOpenChange={handleOpenChange}>
       <ModalContent>
-        <ModalHeader>
+        <ModalHeader className="pb-6">
           <ModalTitle>{title}</ModalTitle>
           {description && (
             <ModalDescription asChild>

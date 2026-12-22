@@ -44,7 +44,7 @@ export function EditStaffNameModal({
   return (
     <Modal open onOpenChange={(open) => !open && !update.isPending && onClose()}>
       <ModalContent className="max-w-[420px]">
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
           <ModalHeader>
             <ModalTitle>{t('admin.staff.editName')}</ModalTitle>
           </ModalHeader>

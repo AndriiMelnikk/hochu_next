@@ -71,7 +71,7 @@ export function CreateStaffModal({
   return (
     <Modal open={open} onOpenChange={close}>
       <ModalContent className="max-w-[480px]">
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
           <ModalHeader>
             <ModalTitle>{t('admin.staff.create.title')}</ModalTitle>
           </ModalHeader>

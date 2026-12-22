@@ -157,7 +157,7 @@ export const RequestSubscriptionModal = ({
           <ModalDescription>{t('profile.notifications.subscriptions.modalHint')}</ModalDescription>
         </ModalHeader>
 
-        <ModalBody className="space-y-6 pt-6">
+        <ModalBody className="space-y-6">
           <section className="space-y-2">
             <h3 className="text-base font-[550] text-v2-ink">
               {t('profile.notifications.subscriptions.categories')}
@@ -225,7 +225,7 @@ export const RequestSubscriptionModal = ({
           </section>
         </ModalBody>
 
-        <ModalFooter className="py-4">
+        <ModalFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>

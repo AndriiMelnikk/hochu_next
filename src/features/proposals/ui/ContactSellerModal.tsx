@@ -19,6 +19,7 @@ import {
   ErrorState,
   LoadingState,
   Modal,
+  ModalBody,
   ModalContent,
   ModalHeader,
   ModalTitle,
@@ -91,7 +92,7 @@ export const ContactSellerModal = ({ userId, open, onOpenChange }: ContactSeller
           <ModalTitle>{t('proposal.contact.title')}</ModalTitle>
         </ModalHeader>
 
-        <div className="py-4">
+        <ModalBody className="pb-6">
           {isLoading ? (
             <LoadingState className="py-8" />
           ) : isError ? (
@@ -133,7 +134,7 @@ export const ContactSellerModal = ({ userId, open, onOpenChange }: ContactSeller
               })}
             </div>
           )}
-        </div>
+        </ModalBody>
       </ModalContent>
     </Modal>
   );

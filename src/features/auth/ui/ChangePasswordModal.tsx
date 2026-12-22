@@ -20,6 +20,7 @@ import {
   FormMessage,
   Input,
   Modal,
+  ModalBody,
   ModalContent,
   ModalDescription,
   ModalFooter,
@@ -86,45 +87,47 @@ export const ChangePasswordModal = ({
           <ModalDescription>{t('profile.security.changePasswordDescription')}</ModalDescription>
         </ModalHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="oldPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('auth.oldPassword')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      autoComplete="current-password"
-                      {...field}
-                      type="password"
-                      placeholder="******"
-                      disabled={changePasswordMutation.isPending}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="newPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('auth.newPassword')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      autoComplete="new-password"
-                      {...field}
-                      type="password"
-                      placeholder="******"
-                      disabled={changePasswordMutation.isPending}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="flex min-h-0 flex-1 flex-col">
+            <ModalBody className="space-y-4">
+              <FormField
+                control={form.control}
+                name="oldPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('auth.oldPassword')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        autoComplete="current-password"
+                        {...field}
+                        type="password"
+                        placeholder="******"
+                        disabled={changePasswordMutation.isPending}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="newPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('auth.newPassword')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        autoComplete="new-password"
+                        {...field}
+                        type="password"
+                        placeholder="******"
+                        disabled={changePasswordMutation.isPending}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </ModalBody>
             <ModalFooter>
               <Button
                 type="button"

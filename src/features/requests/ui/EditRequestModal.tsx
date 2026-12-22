@@ -36,18 +36,16 @@ export const EditRequestModal = ({
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <ModalContent className="max-w-2xl">
         <ModalHeader>
           <ModalTitle>{t('request.edit.title')}</ModalTitle>
         </ModalHeader>
-        <div className="flex-1 overflow-hidden">
-          <EditRequestForm
-            key={request._id}
-            request={request}
-            onSuccess={handleSuccess}
-            onCancel={handleCancel}
-          />
-        </div>
+        <EditRequestForm
+          key={request._id}
+          request={request}
+          onSuccess={handleSuccess}
+          onCancel={handleCancel}
+        />
       </ModalContent>
     </Modal>
   );

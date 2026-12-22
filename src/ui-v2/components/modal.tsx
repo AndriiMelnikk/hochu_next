@@ -60,7 +60,12 @@ export const ModalContent = React.forwardRef<
 ModalContent.displayName = 'ModalContent';
 
 export function ModalHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-col gap-1 px-6 pb-0 pt-8 pr-16', className)} {...props} />;
+  return (
+    <div
+      className={cn('flex shrink-0 flex-col gap-1 px-6 pb-4 pt-8 pr-16', className)}
+      {...props}
+    />
+  );
 }
 
 export const ModalTitle = React.forwardRef<
@@ -88,14 +93,16 @@ export const ModalDescription = React.forwardRef<
 ModalDescription.displayName = 'ModalDescription';
 
 export function ModalBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex-1 overflow-y-auto px-6 py-4', className)} {...props} />;
+  return (
+    <div className={cn('min-h-0 flex-1 overflow-y-auto px-6 pb-4 pt-1', className)} {...props} />
+  );
 }
 
 export function ModalFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'flex items-center justify-end gap-2 border-t border-v2-border px-6 py-8',
+        'flex shrink-0 items-center justify-end gap-2 border-t border-v2-border px-6 py-4',
         className,
       )}
       {...props}

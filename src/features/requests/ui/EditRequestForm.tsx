@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import { applyServerFieldErrors, getErrorMessage } from '@shared/api';
-import { FileText, Wallet, MapPin, Clock, Upload, Tag, Package, X } from 'lucide-react';
+import { AlignLeft, FileText, Wallet, MapPin, Clock, Upload, Tag, Package, X } from 'lucide-react';
 
 import { MAX_IMAGES, ACCEPTED_IMAGE_ACCEPT_ATTR, isAcceptedImageFile } from '@/shared/utils';
 
@@ -35,6 +35,8 @@ import {
   FormLabel,
   FormMessage,
   Input,
+  ModalBody,
+  ModalFooter,
   Select,
   SelectContent,
   SelectItem,
@@ -270,230 +272,229 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={handleSubmit(onSubmit, onInvalid)}
-        className="space-y-6 max-h-[70vh] overflow-y-auto pr-1 pl-1"
-      >
-        <FormField
-          control={control}
-          name="title"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.titleLabel')}
-              </FormLabel>
-              <FormControl>
-                <Input
-                  maxLength={255}
-                  placeholder={t('request.create.titlePlaceholder')}
-                  className="text-base"
-                  disabled={isSubmitting}
-                  {...field}
-                />
-              </FormControl>
-              <FormDescription>{t('request.create.titleHint')}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name="category"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Tag className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.categoryLabel')}
-              </FormLabel>
-              <FormControl>
-                <CascadingSelect
-                  items={cascadingCategoryItems}
-                  value={selectedCategoryId}
-                  onValueChange={(categoryId) => {
-                    handleCategorySelect(categoryId, field.onChange);
-                  }}
-                  clearable
-                  placeholder={categoryPlaceholder}
-                  emptyLabel={categoryEmptyLabel}
-                  disabled={isCategoryDisabled || isSubmitting}
-                  className="text-base"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold">
-                {t('request.create.descriptionLabel')}
-              </FormLabel>
-              <FormControl>
-                <Textarea
-                  maxLength={5000}
-                  placeholder={t('request.create.descriptionPlaceholder')}
-                  rows={6}
-                  className="text-base"
-                  disabled={isSubmitting}
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex min-h-0 flex-1 flex-col">
+        <ModalBody className="space-y-6">
           <FormField
             control={control}
-            name="budgetMin"
+            name="title"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-base font-semibold flex items-center">
-                  <Wallet className="h-5 w-5 mr-2 text-v2-primary" />
-                  {t('request.create.budgetMinLabel')}
+                  <FileText className="h-5 w-5 mr-2 text-v2-primary" />
+                  {t('request.create.titleLabel')}
                 </FormLabel>
                 <FormControl>
                   <Input
-                    type="number"
-                    placeholder={t('request.create.budgetMinPlaceholder')}
+                    maxLength={255}
+                    placeholder={t('request.create.titlePlaceholder')}
                     className="text-base"
                     disabled={isSubmitting}
-                    value={field.value ?? ''}
-                    onChange={(event) =>
-                      field.onChange(event.target.value === '' ? '' : Number(event.target.value))
-                    }
+                    {...field}
                   />
                 </FormControl>
+                <FormDescription>{t('request.create.titleHint')}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
+
           <FormField
             control={control}
-            name="budgetMax"
+            name="category"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-base font-semibold">
-                  {t('request.create.budgetMaxLabel')}
+                <FormLabel className="text-base font-semibold flex items-center">
+                  <Tag className="h-5 w-5 mr-2 text-v2-primary" />
+                  {t('request.create.categoryLabel')}
                 </FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    placeholder={t('request.create.budgetMaxPlaceholder')}
+                  <CascadingSelect
+                    items={cascadingCategoryItems}
+                    value={selectedCategoryId}
+                    onValueChange={(categoryId) => {
+                      handleCategorySelect(categoryId, field.onChange);
+                    }}
+                    clearable
+                    placeholder={categoryPlaceholder}
+                    emptyLabel={categoryEmptyLabel}
+                    disabled={isCategoryDisabled || isSubmitting}
                     className="text-base"
-                    disabled={isSubmitting}
-                    value={field.value ?? ''}
-                    onChange={(event) =>
-                      field.onChange(event.target.value === '' ? '' : Number(event.target.value))
-                    }
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-        </div>
 
-        <FormField
-          control={control}
-          name="location"
-          render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel className="text-base font-semibold flex items-center">
-                <MapPin className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.locationLabel')}
-              </FormLabel>
-              <FormControl>
-                <CityCombobox
-                  value={field.value || null}
-                  onValueChange={(city) => field.onChange(city ?? '')}
+          <FormField
+            control={control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-base font-semibold flex items-center">
+                  <AlignLeft className="h-5 w-5 mr-2 text-v2-primary" />
+                  {t('request.create.descriptionLabel')}
+                </FormLabel>
+                <FormControl>
+                  <Textarea
+                    maxLength={5000}
+                    placeholder={t('request.create.descriptionPlaceholder')}
+                    rows={6}
+                    className="text-base"
+                    disabled={isSubmitting}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField
+              control={control}
+              name="budgetMin"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base font-semibold flex items-center">
+                    <Wallet className="h-5 w-5 mr-2 text-v2-primary" />
+                    {t('request.create.budgetMinLabel')}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder={t('request.create.budgetMinPlaceholder')}
+                      className="text-base"
+                      disabled={isSubmitting}
+                      value={field.value ?? ''}
+                      onChange={(event) =>
+                        field.onChange(event.target.value === '' ? '' : Number(event.target.value))
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={control}
+              name="budgetMax"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base font-semibold flex items-center">
+                    <Wallet className="h-5 w-5 mr-2 text-v2-primary" />
+                    {t('request.create.budgetMaxLabel')}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder={t('request.create.budgetMaxPlaceholder')}
+                      className="text-base"
+                      disabled={isSubmitting}
+                      value={field.value ?? ''}
+                      onChange={(event) =>
+                        field.onChange(event.target.value === '' ? '' : Number(event.target.value))
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormField
+            control={control}
+            name="location"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel className="text-base font-semibold flex items-center">
+                  <MapPin className="h-5 w-5 mr-2 text-v2-primary" />
+                  {t('request.create.locationLabel')}
+                </FormLabel>
+                <FormControl>
+                  <CityCombobox
+                    value={field.value || null}
+                    onValueChange={(city) => field.onChange(city ?? '')}
+                    disabled={isSubmitting}
+                    placeholder={t('request.create.locationPlaceholder')}
+                    searchPlaceholder={t('request.create.locationPlaceholder')}
+                    searchingLabel={t('request.create.locationSearching')}
+                    notFoundLabel={t('request.create.locationNotFound')}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={control}
+            name="urgency"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-base font-semibold flex items-center">
+                  <Clock className="h-5 w-5 mr-2 text-v2-primary" />
+                  {t('request.create.urgencyLabel')}
+                </FormLabel>
+                <Select
+                  value={field.value?.toString()}
+                  onValueChange={(val) => field.onChange(Number(val))}
                   disabled={isSubmitting}
-                  placeholder={t('request.create.locationPlaceholder')}
-                  searchPlaceholder={t('request.create.locationPlaceholder')}
-                  searchingLabel={t('request.create.locationSearching')}
-                  notFoundLabel={t('request.create.locationNotFound')}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                >
+                  <SelectTrigger id="urgency" className="text-base">
+                    <SelectValue placeholder={t('request.create.urgencyPlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {urgencyOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value.toString()}>
+                        {t(option.labelKey)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        <FormField
-          control={control}
-          name="urgency"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Clock className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.urgencyLabel')}
-              </FormLabel>
-              <Select
-                value={field.value?.toString()}
-                onValueChange={(val) => field.onChange(Number(val))}
-                disabled={isSubmitting}
-              >
-                <SelectTrigger id="urgency" className="text-base">
-                  <SelectValue placeholder={t('request.create.urgencyPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {urgencyOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value.toString()}>
-                      {t(option.labelKey)}
+          <FormField
+            control={control}
+            name="itemCondition"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-base font-semibold flex items-center">
+                  <Package className="h-5 w-5 mr-2 text-v2-primary" />
+                  {t('request.create.itemConditionLabel')}
+                </FormLabel>
+                <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
+                  <SelectTrigger id="itemCondition" className="text-base">
+                    <SelectValue placeholder={t('request.create.itemConditionPlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ItemCondition.NEW}>
+                      {t('request.create.itemConditionNew')}
                     </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                    <SelectItem value={ItemCondition.USED}>
+                      {t('request.create.itemConditionUsed')}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        <FormField
-          control={control}
-          name="itemCondition"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Package className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.itemConditionLabel')}
-              </FormLabel>
-              <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
-                <SelectTrigger id="itemCondition" className="text-base">
-                  <SelectValue placeholder={t('request.create.itemConditionPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ItemCondition.NEW}>
-                    {t('request.create.itemConditionNew')}
-                  </SelectItem>
-                  <SelectItem value={ItemCondition.USED}>
-                    {t('request.create.itemConditionUsed')}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={control}
-          name="images"
-          render={() => (
-            <FormItem>
-              <FormLabel className="text-base font-semibold flex items-center">
-                <Upload className="h-5 w-5 mr-2 text-v2-primary" />
-                {t('request.create.filesLabel')}
-              </FormLabel>
-              <FormControl>
-                <>
+          <FormField
+            control={control}
+            name="images"
+            render={() => (
+              <FormItem>
+                <FormLabel className="text-base font-semibold flex items-center">
+                  <Upload className="h-5 w-5 mr-2 text-v2-primary" />
+                  {t('request.create.filesLabel')}
+                </FormLabel>
+                <div>
                   <input
                     ref={fileInputRef}
                     id="files"
@@ -504,38 +505,40 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                     disabled={isSubmitting || displayItems.length >= MAX_IMAGES}
                     onChange={handleFilesChange}
                   />
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    className={cn(
-                      'border-2 border-dashed border-v2-border rounded-v2-lg p-8 text-center transition-colors cursor-pointer',
-                      isSubmitting || displayItems.length >= MAX_IMAGES
-                        ? 'opacity-60 cursor-not-allowed'
-                        : 'hover:border-v2-primary',
-                    )}
-                    onClick={() =>
-                      !isSubmitting &&
-                      displayItems.length < MAX_IMAGES &&
-                      fileInputRef.current?.click()
-                    }
-                    onKeyDown={(e) =>
-                      e.key === 'Enter' &&
-                      !isSubmitting &&
-                      displayItems.length < MAX_IMAGES &&
-                      fileInputRef.current?.click()
-                    }
-                  >
-                    <Upload className="h-12 w-12 text-v2-muted mx-auto mb-4" />
-                    <p className="text-v2-muted mb-2">{t('request.create.filesHintPrimary')}</p>
-                    <p className="text-sm text-v2-muted">
-                      {i18n._('request.create.filesHintSecondary', { max: MAX_IMAGES })}
-                    </p>
-                    {displayItems.length > 0 && (
-                      <p className="text-sm text-v2-muted mt-2">
-                        {displayItems.length}/{MAX_IMAGES}
+                  <FormControl>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      className={cn(
+                        'border-2 border-dashed border-v2-border rounded-v2-lg p-8 text-center transition-colors cursor-pointer',
+                        isSubmitting || displayItems.length >= MAX_IMAGES
+                          ? 'opacity-60 cursor-not-allowed'
+                          : 'hover:border-v2-primary',
+                      )}
+                      onClick={() =>
+                        !isSubmitting &&
+                        displayItems.length < MAX_IMAGES &&
+                        fileInputRef.current?.click()
+                      }
+                      onKeyDown={(e) =>
+                        e.key === 'Enter' &&
+                        !isSubmitting &&
+                        displayItems.length < MAX_IMAGES &&
+                        fileInputRef.current?.click()
+                      }
+                    >
+                      <Upload className="h-12 w-12 text-v2-muted mx-auto mb-4" />
+                      <p className="text-v2-muted mb-2">{t('request.create.filesHintPrimary')}</p>
+                      <p className="text-sm text-v2-muted">
+                        {i18n._('request.create.filesHintSecondary', { max: MAX_IMAGES })}
                       </p>
-                    )}
-                  </div>
+                      {displayItems.length > 0 && (
+                        <p className="text-sm text-v2-muted mt-2">
+                          {displayItems.length}/{MAX_IMAGES}
+                        </p>
+                      )}
+                    </div>
+                  </FormControl>
                   {displayItems.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4">
                       {displayItems.map((item, index) => (
@@ -564,29 +567,23 @@ export const EditRequestForm = ({ request, onSuccess, onCancel }: EditRequestFor
                       ))}
                     </div>
                   )}
-                </>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </ModalBody>
 
-        <div className="flex flex-col sm:flex-row gap-4 pt-6">
-          <Button type="submit" className="text-lg shadow-glow flex-1" loading={isSubmitting}>
-            {t('request.edit.submit')}
-          </Button>
+        <ModalFooter className="flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center">
           {onCancel && (
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              disabled={isSubmitting}
-              onClick={onCancel}
-            >
+            <Button type="button" variant="outline" disabled={isSubmitting} onClick={onCancel}>
               {t('request.edit.cancel')}
             </Button>
           )}
-        </div>
+          <Button type="submit" loading={isSubmitting}>
+            {t('request.edit.submit')}
+          </Button>
+        </ModalFooter>
       </form>
     </Form>
   );

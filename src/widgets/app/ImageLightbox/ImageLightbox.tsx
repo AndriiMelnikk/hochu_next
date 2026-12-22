@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Image from 'next/image';
-import { Button, Modal, ModalContent } from '@/ui-v2';
+import { Button, Modal, ModalClose, ModalContent, ModalTitle } from '@/ui-v2';
 
 interface ImageLightboxProps {
   images: string[];
@@ -42,7 +42,23 @@ const ImageLightbox = ({ images, initialIndex = 0, open, onOpenChange }: ImageLi
       <ModalContent
         className="max-w-7xl w-full h-[90vh] p-0 bg-black/95 border-0"
         onKeyDown={handleKeyDown}
+        hideClose
+        aria-describedby={undefined}
       >
+        <ModalTitle className="sr-only">
+          {`Image ${currentIndex + 1} / ${images.length}`}
+        </ModalTitle>
+        {/* Власний хрестик: стандартний темний не видно на чорному тлі */}
+        <ModalClose asChild>
+          <Button
+            variant="ghost"
+            shape="circle"
+            aria-label="Close"
+            className="absolute right-4 top-4 z-40 bg-v2-surface"
+          >
+            <X className="h-6 w-6" />
+          </Button>
+        </ModalClose>
         <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
           {/* Previous Button */}
           {images.length > 1 && (

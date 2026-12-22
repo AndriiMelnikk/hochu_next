@@ -38,7 +38,7 @@ export function AuthPromptModal({
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
       <ModalContent className="max-w-[440px]">
-        <ModalHeader>
+        <ModalHeader className="pb-6">
           <ModalTitle>{title}</ModalTitle>
           <ModalDescription>{description}</ModalDescription>
         </ModalHeader>

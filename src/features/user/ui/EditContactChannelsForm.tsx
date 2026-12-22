@@ -183,13 +183,13 @@ export const EditContactChannelsForm = ({
     return (
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-          <ModalBody className="pt-6">
+          <ModalBody>
             <p className="mb-5 rounded-v2-lg bg-v2-surface-subtle px-3 py-2 text-sm text-v2-muted">
               {t('profile.contacts.hintOne')}
             </p>
             {fields}
           </ModalBody>
-          <ModalFooter className="py-4">
+          <ModalFooter>
             {onCancel && (
               <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
                 {t('common.cancel')}

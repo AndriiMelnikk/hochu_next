@@ -87,7 +87,7 @@ export function PasswordFormModal({
   return (
     <Modal open={open} onOpenChange={close}>
       <ModalContent className="max-w-[460px]">
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
           <ModalHeader>
             <ModalTitle>{title}</ModalTitle>
             {description && <ModalDescription>{description}</ModalDescription>}
