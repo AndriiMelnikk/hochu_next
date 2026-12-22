@@ -108,7 +108,13 @@ class AuthService {
   }
 
   async changePassword(data: IChangePasswordRequest, config?: AxiosRequestConfig): Promise<void> {
-    await api.patch(ENDPOINTS.AUTH.CHANGE_PASSWORD, data, config);
+    // Зміна пароля завершує всі сесії; бекенд одразу видає нову пару для цього пристрою
+    const response = await api.patch(ENDPOINTS.AUTH.CHANGE_PASSWORD, data, config);
+    const tokens = response.data as { access_token?: string; refresh_token?: string } | undefined;
+    if (tokens?.access_token && tokens.refresh_token && typeof window !== 'undefined') {
+      localStorage.setItem(LS_KEYS.ACCESS_TOKEN, tokens.access_token);
+      localStorage.setItem(LS_KEYS.REFRESH_TOKEN, tokens.refresh_token);
+    }
   }
 
   async forgotPassword(data: IForgotPasswordRequest, config?: AxiosRequestConfig): Promise<void> {

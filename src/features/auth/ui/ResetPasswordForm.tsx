@@ -26,7 +26,7 @@ import {
 const getResetPasswordFormSchema = (t: (id: string) => string) =>
   z
     .object({
-      newPassword: z.string().min(6, t('auth.validation.passwordMin')),
+      newPassword: z.string().min(8, t('auth.validation.passwordMin')),
       confirmPassword: z.string().min(1, t('auth.validation.confirmPasswordRequired')),
     })
     .refine((data) => data.newPassword === data.confirmPassword, {

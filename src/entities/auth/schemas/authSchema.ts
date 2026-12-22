@@ -13,7 +13,7 @@ export const loginSchema = z.object({
 
 export const registerSchema = z.object({
   email: z.string().email('Невірний формат email'),
-  password: z.string().min(6, 'Пароль має бути мінімум 6 символів'),
+  password: z.string().min(8, 'Пароль має бути мінімум 8 символів'),
   name: z.string().min(2, "Ім'я має бути мінімум 2 символи"),
   lastName: z.string().optional(),
   type: z.enum(UserRoleEnum as [string, ...string[]]),
@@ -21,7 +21,7 @@ export const registerSchema = z.object({
 
 export const changePasswordSchema = z.object({
   oldPassword: z.string().min(1, "Старий пароль обов'язковий"),
-  newPassword: z.string().min(6, 'Новий пароль має бути мінімум 6 символів'),
+  newPassword: z.string().min(8, 'Новий пароль має бути мінімум 8 символів'),
 });
 
 export const forgotPasswordSchema = z.object({
@@ -31,7 +31,7 @@ export const forgotPasswordSchema = z.object({
 export const resetPasswordSchema = z
   .object({
     token: z.string().min(1, 'Токен обовʼязковий'),
-    newPassword: z.string().min(6, 'Пароль має бути мінімум 6 символів'),
+    newPassword: z.string().min(8, 'Пароль має бути мінімум 8 символів'),
     confirmPassword: z.string().min(1, 'Підтвердіть пароль'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {

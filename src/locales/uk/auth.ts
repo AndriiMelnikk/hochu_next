@@ -63,7 +63,7 @@ export const messages: Messages = {
   'auth.resetPassword.rememberPassword': 'Памʼятаєте пароль? ',
   'auth.resetPassword.loginLink': 'Увійти',
   'auth.resetPassword.info.title': 'Безпечний пароль',
-  'auth.resetPassword.info.subtitle': 'Оберіть надійний пароль мінімум з 6 символів',
+  'auth.resetPassword.info.subtitle': 'Оберіть надійний пароль мінімум з 8 символів',
   'auth.resetPassword.info.security.title': 'Захист акаунту',
   'auth.resetPassword.info.security.desc': 'Після зміни паролю за потреби увійдіть знову',
   'auth.resetPassword.form.newPassword.label': 'Новий пароль',
@@ -82,7 +82,7 @@ export const messages: Messages = {
 
   // Validation (forgot/reset password)
   'auth.validation.emailInvalid': 'Невірний формат email',
-  'auth.validation.passwordMin': 'Пароль має бути мінімум 6 символів',
+  'auth.validation.passwordMin': 'Пароль має бути мінімум 8 символів',
   'auth.validation.confirmPasswordRequired': 'Підтвердіть пароль',
   'auth.validation.passwordsMismatch': 'Паролі не співпадають',
 };

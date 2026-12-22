@@ -63,7 +63,7 @@ export const messages: Messages = {
   'auth.resetPassword.rememberPassword': 'Remember your password? ',
   'auth.resetPassword.loginLink': 'Log in',
   'auth.resetPassword.info.title': 'Secure password',
-  'auth.resetPassword.info.subtitle': 'Choose a strong password with at least 6 characters',
+  'auth.resetPassword.info.subtitle': 'Choose a strong password with at least 8 characters',
   'auth.resetPassword.info.security.title': 'Account protection',
   'auth.resetPassword.info.security.desc': 'After changing your password, log in again if needed',
   'auth.resetPassword.form.newPassword.label': 'New password',
@@ -81,7 +81,7 @@ export const messages: Messages = {
 
   // Validation (forgot/reset password)
   'auth.validation.emailInvalid': 'Invalid email format',
-  'auth.validation.passwordMin': 'Password must be at least 6 characters',
+  'auth.validation.passwordMin': 'Password must be at least 8 characters',
   'auth.validation.confirmPasswordRequired': 'Confirm password',
   'auth.validation.passwordsMismatch': 'Passwords do not match',
 };
