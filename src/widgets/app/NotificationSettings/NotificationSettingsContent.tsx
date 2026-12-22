@@ -128,7 +128,6 @@ export default function NotificationSettingsContent() {
   const savePreferences = useUpdateNotificationPreferencesBatch({
     meta: { errorMessage: t('profile.notifications.saveError') },
   });
-  const isSaving = savePreferences.isPending;
 
   /** Будує зміни для кожного профілю й зберігає їх (оптимістично, див. хук). */
   const apply = (
@@ -275,12 +274,12 @@ export default function NotificationSettingsContent() {
           description={t('profile.notifications.channels.emailHint')}
           checked={channelOn(NotificationChannel.EMAIL)}
           onCheckedChange={(on) => toggleChannel(NotificationChannel.EMAIL, on)}
-          disabled={isSaving || !hasEnabledTopics}
+          disabled={!hasEnabledTopics}
         />
         <TelegramConnectSection
           checked={telegramLinked && channelOn(NotificationChannel.TELEGRAM)}
           onCheckedChange={(on) => toggleChannel(NotificationChannel.TELEGRAM, on)}
-          disabled={isSaving || !hasEnabledTopics}
+          disabled={!hasEnabledTopics}
         />
       </Section>
 
@@ -303,7 +302,6 @@ export default function NotificationSettingsContent() {
                 description={t(`profile.notifications.topic.${topic.id}.description`)}
                 checked={topicEnabled(topic)}
                 onCheckedChange={(on) => toggleTopic(topic, on)}
-                disabled={isSaving}
               >
                 {topic.id === 'newRequests' && sellerProfile && (
                   <NewRequestsFilters

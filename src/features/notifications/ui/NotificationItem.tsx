@@ -35,8 +35,9 @@ export const NotificationItem = ({ notification }: NotificationItemProps) => {
       type="button"
       onClick={handleClick}
       className={cn(
-        'w-full rounded-v2-lg border p-4 text-left transition-colors hover:bg-v2-hover',
-        !notification.read && 'border-v2-primary bg-v2-primary',
+        'w-full rounded-v2-lg border border-v2-border p-4 text-left transition-colors hover:bg-v2-hover',
+        // Непрочитане: світлий фон і крапка, текст лишається темним
+        !notification.read && 'border-v2-info-bg bg-v2-info-bg',
       )}
     >
       <div className="flex items-start gap-3">

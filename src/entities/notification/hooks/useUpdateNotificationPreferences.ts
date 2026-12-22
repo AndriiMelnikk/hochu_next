@@ -36,15 +36,21 @@ function mergePreferences(
   return next as unknown as INotificationPreferences;
 }
 
+const SAVE_PREFERENCES = ['save-notification-preferences'];
+
 /**
  * Зміна налаштувань кількох профілів однією дією (один PATCH на профіль).
  * Оптимістична: UI змінюється одразу, при помилці повертається попередній стан.
+ * Перемикачі можна клацати підряд: запити йдуть по черзі (`scope`), а дані з сервера
+ * перечитуються після останнього, щоб проміжна відповідь не смикала повзунки.
  */
 export const useUpdateNotificationPreferencesBatch = (options?: MutationUiOptions) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     ...options,
+    mutationKey: SAVE_PREFERENCES,
+    scope: { id: SAVE_PREFERENCES[0] },
     mutationFn: (jobs: PreferencesPatchJob[]) =>
       Promise.all(
         jobs.map(({ profileId, patch }) => notificationPreferenceService.update(profileId, patch)),
@@ -64,6 +70,7 @@ export const useUpdateNotificationPreferencesBatch = (options?: MutationUiOption
       context?.previous.forEach(({ queryKey, prefs }) => queryClient.setQueryData(queryKey, prefs));
     },
     onSettled: (_data, _error, jobs) => {
+      if (queryClient.isMutating({ mutationKey: SAVE_PREFERENCES }) > 1) return;
       jobs.forEach(({ profileId }) => {
         void queryClient.invalidateQueries({ queryKey: notificationKeys.preferences(profileId) });
       });
