@@ -92,6 +92,12 @@ export {
 export { adminTrafficService } from './services/adminTrafficService';
 export { useTrafficAnalytics } from './hooks/useTrafficAnalytics';
 export { useAdminLogin, AdminLoginError } from './hooks/useAdminSession';
+export { adminTelegramService } from './services/adminTelegramService';
+export type {
+  IAdminTelegramStatus,
+  IAdminTelegramLinkToken,
+} from './services/adminTelegramService';
+export { useAdminTelegramStatus, useAdminTelegramMutations } from './hooks/useAdminTelegram';
 export { adminProductAnalyticsService } from './services/adminProductAnalyticsService';
 export { useProductAnalytics } from './hooks/useProductAnalytics';
 export {

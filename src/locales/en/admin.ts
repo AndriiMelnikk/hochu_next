@@ -542,5 +542,22 @@ export const messages: Messages = {
   'admin.requests.status.closed': 'Closed',
   'admin.requests.status.completed': 'Completed',
   'admin.requests.status.cancelled': 'Cancelled',
+  'admin.telegram.button': 'Telegram',
+  'admin.telegram.title': 'Telegram notifications',
+  'admin.telegram.description':
+    'The bot writes as soon as a new or edited request needs moderation: with its title, description and a button to review it.',
+  'admin.telegram.connected': 'Connected',
+  'admin.telegram.notConnected': 'Not connected',
+  'admin.telegram.permissionHint':
+    'Only staff allowed to moderate requests get these notifications.',
+  'admin.telegram.connect': 'Connect',
+  'admin.telegram.openBot': 'Open the bot',
+  'admin.telegram.waiting': 'Press Start in the bot. This window updates by itself.',
+  'admin.telegram.disconnect': 'Disconnect',
+  'admin.telegram.disconnected': 'Telegram disconnected',
+  'admin.telegram.linkedToast': 'Telegram connected',
+  'admin.telegram.unavailable': 'The bot is not set up on the server yet.',
+  'admin.telegram.error': 'Something went wrong. Please try again.',
+  'admin.telegram.close': 'Close',
   ...logsMessages,
 };

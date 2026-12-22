@@ -5,7 +5,8 @@ import { notificationKeys } from './queryKeys';
 
 const UNLINKED: ITelegramLinkStatus = { linked: false };
 
-export const useTelegramLinkStatus = (enabled = true) => {
+/** `poll` — поки чекаємо, що людина натисне Start у боті. */
+export const useTelegramLinkStatus = (enabled = true, poll = false) => {
   return useQuery({
     queryKey: notificationKeys.telegramLink(),
     queryFn: async () => {
@@ -19,5 +20,6 @@ export const useTelegramLinkStatus = (enabled = true) => {
     enabled,
     staleTime: 30_000,
     retry: false,
+    refetchInterval: (query) => (poll && !query.state.data?.linked ? 3000 : false),
   });
 };

@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useLingui } from '@lingui/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ExternalLink } from 'lucide-react';
 import {
@@ -27,20 +29,32 @@ export const TelegramConnectSection = ({
   const { i18n } = useLingui();
   const t = (id: string) => i18n._(id);
 
-  const { data: status, isLoading, refetch, isFetching } = useTelegramLinkStatus();
+  const queryClient = useQueryClient();
+  // Після «Підключити» перевіряємо статус кожні кілька секунд, поки людина тисне Start у боті
+  const [waiting, setWaiting] = useState(false);
+  const { data: status, isLoading, refetch, isFetching } = useTelegramLinkStatus(true, waiting);
   const { mutateAsync: createToken, isPending: isCreatingToken } = useCreateTelegramLinkToken();
   const { mutateAsync: unlink, isPending: isUnlinking } = useUnlinkTelegram();
 
   const linked = status?.linked ?? false;
+
+  useEffect(() => {
+    if (!waiting) return;
+    if (linked) {
+      // Бекенд сам увімкнув канал Telegram у темах і підписках: перечитуємо їх
+      void queryClient.invalidateQueries({ queryKey: ['notification-preferences'] });
+      void queryClient.invalidateQueries({ queryKey: ['request-subscriptions'] });
+    }
+    const stop = window.setTimeout(() => setWaiting(false), 3 * 60 * 1000);
+    return () => window.clearTimeout(stop);
+  }, [waiting, linked, queryClient]);
 
   const handleConnect = async () => {
     try {
       const token = await createToken();
       window.open(token.deepLink, '_blank', 'noopener,noreferrer');
       toast.success(t('profile.notifications.telegram.openBotSuccess'));
-      window.setTimeout(() => {
-        void refetch();
-      }, 2500);
+      setWaiting(true);
     } catch {
       toast.error(t('profile.notifications.telegram.linkError'));
     }
@@ -48,6 +62,7 @@ export const TelegramConnectSection = ({
 
   const handleUnlink = async () => {
     try {
+      setWaiting(false);
       await unlink();
       toast.success(t('profile.notifications.telegram.unlinkSuccess'));
     } catch {

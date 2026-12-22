@@ -12,7 +12,12 @@ import {
   useAdminRole,
   useRoleName,
 } from '@/entities/admin';
-import { ChangePasswordModal, MockZone, RolePreviewSelect } from '@/features/admin';
+import {
+  AdminTelegramModal,
+  ChangePasswordModal,
+  MockZone,
+  RolePreviewSelect,
+} from '@/features/admin';
 import { AdminNav } from '@/widgets/admin/AdminNav';
 import { AdminRail } from '@/widgets/admin/AdminRail';
 import { AdminSubNav } from '@/widgets/admin/AdminSubNav';
@@ -113,6 +118,7 @@ export function AdminShell({ children }: AdminShellProps) {
             {roleBadge}
             <span className="hidden text-sm text-v2-muted sm:inline">{me.name || me.login}</span>
             <ChangePasswordModal />
+            <AdminTelegramModal />
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>

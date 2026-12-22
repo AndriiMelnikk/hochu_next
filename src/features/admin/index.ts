@@ -7,4 +7,5 @@ export { MockZone, MockTag } from './ui/MockZone';
 export { RejectReasonDialog } from './ui/RejectReasonDialog';
 export { getAdminErrorMessage } from './lib/errorMessage';
 export { ChangePasswordModal } from './ui/ChangePasswordModal';
+export { AdminTelegramModal } from './ui/AdminTelegramModal';
 export { PasswordFormModal, PASSWORD_MIN } from './ui/PasswordFormModal';

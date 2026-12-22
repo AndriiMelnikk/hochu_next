@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Eye, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLingui } from '@lingui/react';
@@ -50,7 +51,11 @@ export function ModerationRequests() {
   const [searchInput, setSearchInput] = useState('');
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [detailId, setDetailId] = useState<string | null>(null);
+  // Кнопка «Перевірити» в Telegram веде сюди з ?request=<id>: одразу відкриваємо цей запит
+  const linkedRequest = useSearchParams().get('request');
+  const [detailId, setDetailId] = useState<string | null>(
+    linkedRequest && /^[a-f0-9]{24}$/i.test(linkedRequest) ? linkedRequest : null,
+  );
   const [bulkRejectOpen, setBulkRejectOpen] = useState(false);
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
