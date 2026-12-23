@@ -27,7 +27,7 @@ export const DiscussionForm = ({ replyTo, onCancelReply, onSubmit }: DiscussionF
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       {replyTo && (
-        <div className="bg-v2-primary border border-v2-primary rounded-v2-lg p-3 flex items-center justify-between">
+        <div className="bg-v2-info-bg border border-v2-info-bg rounded-v2-lg p-3 flex items-center justify-between">
           <span className="text-sm">{t('discussion.form.replyTo', { id: replyTo })}</span>
           <Button type="button" variant="ghost" size="sm" onClick={onCancelReply} className="h-6">
             {t('discussion.form.cancel')}

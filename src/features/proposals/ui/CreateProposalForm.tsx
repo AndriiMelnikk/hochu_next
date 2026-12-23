@@ -164,7 +164,7 @@ export const CreateProposalForm = ({ budget, requestId, onSuccess }: CreatePropo
   const onInvalid = () => focusFirstInvalidField();
 
   return (
-    <div className="bg-v2-primary rounded-v2-2xl p-1 ">
+    <div className="bg-v2-info-bg rounded-v2-2xl p-1">
       <div className="bg-v2-surface rounded-v2-xl p-6">
         <h2 className="text-2xl font-[550] mb-2 flex items-center">
           <Send className="h-6 w-6 mr-2 text-v2-primary" />

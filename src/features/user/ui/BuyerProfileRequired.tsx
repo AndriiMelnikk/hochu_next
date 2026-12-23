@@ -15,7 +15,7 @@ export function BuyerProfileRequired() {
   return (
     <>
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="bg-v2-primary p-6 rounded-full mb-6">
+        <div className="bg-v2-info-bg p-6 rounded-full mb-6">
           <UserCircle className="h-16 w-16 text-v2-primary" />
         </div>
         <h2 className="text-2xl font-[550] mb-4">

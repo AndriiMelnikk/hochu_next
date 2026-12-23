@@ -34,7 +34,7 @@ export function ArticleSection({ section }: Props) {
                   className={cn(
                     'p-2 rounded-full',
                     section.type === 'tip'
-                      ? 'bg-v2-primary text-v2-primary'
+                      ? 'bg-v2-info-bg text-v2-primary'
                       : 'bg-v2-info-bg text-v2-link',
                   )}
                 >
@@ -65,7 +65,7 @@ export function ArticleSection({ section }: Props) {
           <ul className="space-y-3">
             {section.items.map((item, i) => (
               <li key={i} className="flex items-start gap-3 p-4 bg-v2-surface rounded-v2-lg border">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-v2-primary text-xs font-[550] text-v2-primary">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-v2-info-bg text-xs font-[550] text-v2-primary">
                   {i + 1}
                 </span>
                 <span>{item}</span>
