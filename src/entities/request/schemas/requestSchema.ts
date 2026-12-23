@@ -36,6 +36,7 @@ export const requestSchema = z.object({
   rejectedProposalsCount: z.number(),
   pendingProposalsCount: z.number(),
   status: z.nativeEnum(RequestStatus),
+  rejectionReason: z.string().nullish(),
   edits: z.array(z.any()),
   createdAt: z.string(),
   updatedAt: z.string(),
